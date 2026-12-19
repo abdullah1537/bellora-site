@@ -95,12 +95,8 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .anim .rg{position:absolute;left:50%;top:58%;height:62%;transform:translate(-50%,-50%)}
 .anim .rg img{position:absolute;max-width:none}
 .anim .fl{position:absolute;left:50%;top:92%;width:60%;height:7%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(59,36,48,.22),transparent)}
-.anim .lift{animation:lift 5s cubic-bezier(.6,0,.3,1) infinite}
-@keyframes lift{0%,8%{transform:none}28%{transform:translate(0,var(--ly))}40%,78%{transform:translate(var(--lx),calc(var(--ly) + var(--dy)))}92%,100%{transform:none}}
-.anim .dp{position:absolute;width:30px;height:42px;margin-left:-15px;opacity:0;animation:dp 5s linear infinite;transform-origin:50% 10%}
-@keyframes dp{0%,44%{opacity:0;transform:scale(.2)}52%{opacity:1;transform:scale(1)}58%{opacity:1;transform:translateY(0) scale(1,1.1)}70%{opacity:1;transform:translateY(var(--fall)) scale(1)}72%,100%{opacity:0;transform:translateY(var(--fall)) scale(1)}}
-.anim .sp{position:absolute;width:90px;height:16px;margin:-8px 0 0 -45px;border-radius:50%;border:2px solid;opacity:0;animation:sp 5s ease-out infinite}
-@keyframes sp{0%,69%{opacity:0;transform:scale(.2)}72%{opacity:.8}90%,100%{opacity:0;transform:scale(1.8)}}
+.anim .dp{position:absolute;width:30px;height:42px;margin-left:-15px;opacity:0;transform-origin:50% 10%}
+.anim .sp{position:absolute;width:90px;height:16px;margin:-8px 0 0 -45px;border-radius:50%;border:2px solid;opacity:0}
 .thumbs{display:flex;gap:10px;margin-top:12px}
 .thumbs button{width:72px;height:72px;border-radius:16px;border:2px solid transparent;background:#fff;cursor:pointer;padding:0;overflow:hidden}
 .thumbs button.on{border-color:var(--ink)}
@@ -118,7 +114,7 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 #film .stage{background:radial-gradient(120% 90% at 50% 38%,#fff 0%,#fff6f8 38%,#fbe4eb 72%,#f4cdd9 100%)}
 .studio{position:absolute;inset:0;transform-origin:50% 45%;will-change:transform}
 .floor{position:absolute;left:50%;top:79%;width:70vmin;height:9vmin;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(59,36,48,.28),rgba(59,36,48,.08) 60%,transparent)}
-.rig{position:absolute;left:50%;top:50%;width:min(19vmin,190px);aspect-ratio:405/1284;transform:translate(-50%,-50%);will-change:transform}
+.rig{position:absolute;left:50%;top:50%;width:min(19vmin,190px);aspect-ratio:423/1284;transform:translate(-50%,-50%);will-change:transform}
 .rig img{position:absolute;display:block;max-width:none}
 .rig .body{left:0;width:100%}
 .rig .cap,.rig .pip{will-change:transform}
@@ -132,9 +128,9 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .cap-t h2{font-size:clamp(30px,4.4vw,58px);font-weight:600}
 .cap-t p{color:var(--mute);margin:14px 0 0;font-size:clamp(15px,1.4vw,18px)}
 .cap-t.end{inset-inline-start:auto;inset-inline-end:clamp(20px,7vw,110px);text-align:end}
-.words{position:absolute;inset:0;pointer-events:none}
-.words span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:clamp(34px,7vw,104px);color:rgba(59,36,48,.9);opacity:0;will-change:transform}
-.words span.o{color:transparent;-webkit-text-stroke:1.2px rgba(152,108,59,.7)}
+.words{position:absolute;inset:0;pointer-events:none;z-index:6}
+.words span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:clamp(26px,4.6vw,72px);color:var(--ink);opacity:0;will-change:transform;text-shadow:0 0 18px #fff,0 0 40px rgba(255,255,255,.9),0 2px 0 rgba(255,255,255,.6)}
+.words span.o{color:var(--bronze);font-family:'Readex Pro',sans-serif;letter-spacing:.02em}
 .pool{position:absolute;left:-10%;right:-10%;top:100%;height:60vh;will-change:transform}
 .pool .surf{position:absolute;left:0;right:0;top:0;height:22vh;border-radius:50%;background:radial-gradient(60% 100% at 50% 0%,#fff 0%,#fde7ee 40%,#f6cbd8 80%);box-shadow:0 -1px 0 rgba(255,255,255,.9) inset}
 .pool .deep{position:absolute;left:0;right:0;top:11vh;bottom:0;background:linear-gradient(#f9d6e0,#f3c3d1)}
@@ -355,13 +351,14 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
 <div class="view" id="v-home">
   <section class="scene" id="film">
     <div class="stage" id="filmStage">
-      <div class="words" id="words"><span>يفتح التصبغات</span><span class="o">Vitamin C</span><span>يوحد لون البشرة</span><span class="o">30 ml</span><span>إشراقة صحية</span></div>
+      <div class="words" id="words"><span>يفتح التصبغات</span><span class="o" dir="ltr">Vitamin C</span><span>يوحد لون البشرة</span><span class="o" dir="ltr">30 ml</span><span>إشراقة صحية</span></div>
 
       <div class="studio" id="studio">
         <div class="floor" id="floor"></div>
         <div class="rig" id="rig">
           <img class="pip" id="pip" src="img/pipette.png" alt="">
           <img class="body" id="rbody" src="img/body-C.png" alt="سيروم فيتامين سي من بيلورا">
+          <img id="rneck" src="img/neck.png" alt="">
           <img class="cap" id="rcap" src="img/cap-C.png" alt="">
         </div>
       </div>
@@ -585,23 +582,34 @@ function showProd(id){
 }
 
 /* serum animated gallery */
-const SRM={'2004031838':{k:'C',W:405,H:1284,split:458,collar:303,nx:211/405,c:['#fff1d6','#f9b552','#e2840f','#9c4d06'],ring:'#f29d22'},
+const SRM={'2004031838':{k:'C',W:423,H:1284,split:458,collar:303,nx:211/423,c:['#fff1d6','#f9b552','#e2840f','#9c4d06'],ring:'#f29d22'},
   '1608267579':{k:'H',W:340,H:757,split:297,collar:197,nx:173/340,c:['#ffffff','#e6f4ff','#b9dcf7','#7fb6e0'],ring:'#2e9be6'},
   '522012410':{k:'B',W:425,H:1283,split:457,collar:302,nx:211/425,c:['#f6edff','#d3b4f5','#a979e0','#6d3fae'],ring:'#8a55c4'}};
 const dropSVG=(c,id)=>`<svg viewBox="0 0 100 140" width="100%" height="100%"><defs><radialGradient id="${id}" cx="42%" cy="66%" r="62%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".75" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></radialGradient></defs><path d="M50 2C50 2 90 62 90 92A40 40 0 1 1 10 92C10 62 50 2 50 2Z" fill="url(#${id})" opacity=".95"/><path d="M50 2C50 2 90 62 90 92A40 40 0 1 1 10 92C10 62 50 2 50 2Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><ellipse cx="35" cy="84" rx="8" ry="15" fill="#fff" opacity=".85" transform="rotate(18 35 84)"/></svg>`;
-function serumAnim(p){const S=SRM[p.id];return `<div class="anim" id="anim"><div class="fl"></div><div class="rg" id="rg" style="aspect-ratio:${S.W}/${S.H}"><img class="pip lift" id="aPip" src="img/pipette.png" alt=""><img id="aBody" src="img/body-${S.k}.png" alt="${esc(p.name)}"><img class="lift" id="aCap" src="img/cap-${S.k}.png" alt=""></div><div class="dp" id="aDrop">${dropSVG(S.c,'g'+S.k)}</div><div class="sp" id="aSp" style="border-color:${S.ring}"></div></div>`;}
+function serumAnim(p){const S=SRM[p.id];return `<div class="anim" id="anim"><div class="fl"></div><div class="rg" id="rg" style="aspect-ratio:${S.W}/${S.H}"><img class="pip lift" id="aPip" src="img/pipette.png" alt=""><img id="aBody" src="img/body-${S.k}.png" alt="${esc(p.name)}"><img id="aNeck" src="img/neck.png" alt=""><img class="lift" id="aCap" src="img/cap-${S.k}.png" alt=""></div><div class="dp" id="aDrop">${dropSVG(S.c,'g'+S.k)}</div><div class="sp" id="aSp" style="border-color:${S.ring}"></div></div>`;}
 function rigUp(p){const S=SRM[p.id],rg=$('rg'),an=$('anim');if(!rg)return;
   const rh=rg.offsetHeight,rw=rg.offsetWidth,capH=rh*S.split/S.H,pipH=rh*PIP.H*S.collar/PIP.collar/S.H,pipW=rw*PIP.W*S.collar/PIP.collar/S.W;
   const cap=$('aCap'),body=$('aBody'),pip=$('aPip');
   cap.style.cssText=`left:0;top:0;width:100%;height:${capH}px`;body.style.cssText=`left:0;top:${capH}px;width:100%;height:${rh-capH}px`;
+  {const nw=rw*.355,nh=nw*.8;$('aNeck').style.cssText=`left:${rw*S.nx-nw/2}px;top:${capH+rh*.006-nh}px;width:${nw}px;height:${nh}px`;}
   pip.style.cssText=`left:${rw*S.nx-pipW/2}px;top:${capH-2}px;width:${pipW}px;height:${pipH}px`;
   const ly=-(pipH+rh*.05),lx=-rw*1.05,dy=rh*.1;
-  rg.style.setProperty('--ly',ly+'px');rg.style.setProperty('--lx',lx+'px');rg.style.setProperty('--dy',dy+'px');
   const r=rg.getBoundingClientRect(),a=an.getBoundingClientRect();
   const tx=r.left-a.left+rw*S.nx+lx,ty=r.top-a.top+capH+pipH+ly+dy;
   const d=$('aDrop');d.style.left=tx+'px';d.style.top=(ty-4)+'px';
   const floorY=a.height*.92;d.style.setProperty('--fall',(floorY-ty-20)+'px');
-  const sp=$('aSp');sp.style.left=tx+'px';sp.style.top=floorY+'px';}
+  const sp=$('aSp');sp.style.left=tx+'px';sp.style.top=floorY+'px';
+  const fallD=floorY-ty-20,t0=performance.now(),me=rigUp.id=(rigUp.id||0)+1;
+  (function tick(now){if(me!==rigUp.id||!document.body.contains(an))return;
+    const t=((now-t0)/5200)%1,seg=(a,b)=>ease(clamp((t-a)/(b-a)));
+    const up=seg(.06,.26),out=seg(.28,.40),back=seg(.80,.94);
+    const k=1-back,X=lx*out*k,Y=(ly*up+dy*out)*k;
+    cap.style.transform=pip.style.transform=`translate(${X}px,${Y}px)`;
+    const f=clamp((t-.44)/.1),fl=clamp((t-.56)/.14);
+    d.style.opacity=t>.44&&t<.71?1:0;
+    d.style.transform=`translateY(${fallD*fl*fl}px) scale(${.2+.8*f},${(.2+.8*f)*(1+.15*Math.sin(Math.min(1,fl*3)*Math.PI))})`;
+    const r=clamp((t-.70)/.2);sp.style.opacity=r>0&&r<1?.8*(1-r):0;sp.style.transform=`scale(${.2+1.6*r})`;
+    requestAnimationFrame(tick);})(t0);}
 addEventListener('resize',()=>{const h=location.hash.slice(3);if(location.hash.startsWith('#p-')&&SRM[h])rigUp(byId[h]);});
 
 /* bag */
@@ -656,8 +664,8 @@ $('burger').addEventListener('click',()=>$('menu').classList.toggle('open'));
 const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight));};
 const len=$('squig').getTotalLength();$('squig').style.strokeDasharray=len;
 const RING={W:998,H:989,cx:506.04,cy:331.19,r:104};
-const RIG={C:{W:405,H:1284,split:458,collar:303,nx:211/405}};
-const PIP={W:34,H:167,collar:105};
+const RIG={C:{W:423,H:1284,split:458,collar:303,nx:211/423}};
+const PIP={W:40,H:167,collar:105};
 const CROWN=9;let lastY=scrollY,V=0;const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('crown').innerHTML='<b></b>'.repeat(CROWN);
 /* falling streaks */
@@ -699,6 +707,7 @@ function frame(){
   const lift=ease(clamp((p-.22)/.14));
   const capH=rh*R.split/R.H,pipH=rh*PIP.H*R.collar/PIP.collar/R.H,pipW=rw*PIP.W*R.collar/PIP.collar/R.W;
   const pipX=rw*R.nx-pipW/2,liftY=-(pipH+rh*.05)*lift,side=ease(clamp((p-.31)/.07)),liftX=-rw*1.05*side;
+  {const nw=rw*.355,nh=nw*.8,nk=$('rneck');nk.style.cssText=`left:${rw*R.nx-nw/2}px;top:${capH+rh*.006-nh}px;width:${nw}px;height:${nh}px`;}
   $('rcap').style.height=capH+'px';$('rbody').style.top=capH+'px';$('rbody').style.height=(rh-capH)+'px';
   const pp=$('pip');pp.style.width=pipW+'px';pp.style.height=pipH+'px';pp.style.left=pipX+'px';pp.style.top=(capH-2)+'px';
   const tilt=-6*lift;
@@ -708,16 +717,17 @@ function frame(){
   const intro=1.9-ease(clamp((p-.1)/.12))*.9;
   const push=ease(clamp((p-.3)/.12));
   const fall=clamp((p-.45)/.27),fe=fall**1.35;
-  const sc=intro*(1+push*.18);
+  const sc=intro*(1+push*(innerWidth<=700?-.1:.18)),oy=innerWidth<=700?H*.12*(1-push):0;
   const tipRX=rw*R.nx+liftX,tipRY=capH+pipH+liftY+side*rh*.12;
   const tipX0=W/2-rw/2+tipRX,tipY0=H/2-rh/2+tipRY;
-  const Tx=(W/2-W/2-(tipX0-W/2)*sc)*push,Ty=(H*.62-H/2-(tipY0-H/2)*sc)*push;
+  const Tx=(W/2-W/2-(tipX0-W/2)*sc)*push,Ty=((innerWidth<=700?.78:.62)*H-H/2-(tipY0-H/2)*sc)*push;
   st.style.transformOrigin='50% 50%';
-  st.style.transform=`translate(${Tx}px,${Ty-fe*H*1.3}px) scale(${sc})`;
+  st.style.transform=`translate(${Tx}px,${Ty+oy-fe*H*1.3}px) scale(${sc})`;
+  st.style.opacity=1-.45*clamp(fall/.2);
   st.style.filter=fall>0&&fall<1?`blur(${Math.min(6,vel*5*(1-fall*.3))}px)`:'none';
   /* drop */
   const d=$('drop'),form=clamp((p-.36)/.09);
-  const tipSX=W/2+Tx+(tipX0-W/2)*sc,tipSY=H/2+Ty+(tipY0-H/2)*sc;
+  const tipSX=W/2+Tx+(tipX0-W/2)*sc,tipSY=H/2+Ty+oy+(tipY0-H/2)*sc;
   let dx=tipSX,dy=tipSY,ds=(.25+form*.75)*Math.min(1.2,sc*.9),dsy=1;
   if(fall>0){const t=ease(clamp(fall/.2));dy=tipSY+(H*.5-tipSY)*t;ds=ds+fe*2.2;dsy=1+vel*.25;}
   const imp=clamp((p-.72)/.08);
@@ -727,9 +737,9 @@ function frame(){
   /* passing words */
   const ws=$('words').children;
   [...ws].forEach((w,i)=>{const lp=clamp((fall-.08-i*.13)/.42);w.style.opacity=lp>0&&lp<1?Math.sin(lp*Math.PI):0;
-    w.style.transform=`translate(${(i%2?-1:1)*W*.1+W/2}px,${H*1.1-lp*H*1.5}px) translateX(-50%) scale(${.8+lp*.5})`;});
+    w.style.transform=`translate(${(i%2?-1:1)*W*.25+W/2}px,${H*1.1-lp*H*1.5}px) translateX(-50%) scale(${.8+lp*.5})`;});
   /* captions */
-  const c1=clamp((p-.16)/.05)*(1-clamp((p-.33)/.05)),c2=clamp((p-.38)/.04)*(1-clamp((p-.47)/.04));
+  const NAR=innerWidth<=700,c1=clamp((p-.16)/.05)*(1-clamp(NAR?(p-.2)/.03:(p-.33)/.05)),c2=clamp((p-.38)/.04)*(1-clamp((p-.47)/.04));
   $('t1').style.opacity=c1;$('t1').style.transform=`translateY(calc(-50% + ${(1-c1)*30}px))`;
   $('t2').style.opacity=c2;$('t2').style.transform=`translateY(calc(-50% + ${(1-c2)*30}px))`;
   if(innerWidth<=700){$('t1').style.transform=$('t2').style.transform='none';}
@@ -759,7 +769,7 @@ let tk=false;
 addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{frame();tk=false;});}},{passive:true});
 addEventListener('resize',frame);
 
-const KEY=['img/logo-hi.png','img/body-C.png','img/cap-C.png','img/pipette.png','img/bottle-H.png','img/bottle-C.png','img/bottle-B.png'];
+const KEY=['img/logo-hi.png','img/body-C.png','img/cap-C.png','img/pipette.png','img/neck.png','img/bottle-H.png','img/bottle-C.png','img/bottle-B.png'];
 const pre=Promise.all(KEY.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{r();const b=$('ldbar');if(b)b.style.width=(+b.dataset.n+1)/KEY.length*100+'%',b.dataset.n=+b.dataset.n+1;};i.src=u;})));
 Promise.all([fetch('products.json').then(r=>r.json()),pre]).then(([d])=>{
   P=d;P.forEach(p=>byId[p.id]=p);buildHome();drawBag();route();
