@@ -116,7 +116,8 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 #tryon{padding:clamp(70px,10vw,140px) clamp(16px,5vw,80px);background:radial-gradient(70% 60% at 30% 40%,#fff 0%,#fff6f8 45%,#fbe4eb 100%)}
 .to{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}
 .face{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fffaf7,#fdeee9 70%,#f8dfe3);box-shadow:0 40px 90px rgba(59,36,48,.12),inset 0 0 0 1px rgba(201,161,115,.45)}
-.face svg{position:absolute;inset:6%;width:88%;height:88%;overflow:visible}
+.face{overflow:hidden}.face svg{position:absolute;inset:0;width:100%;height:100%}.face .skd{fill:var(--sk2)}.face .ln3{fill:none;stroke:var(--sk3);stroke-width:1.4;stroke-linecap:round}.face .brN{fill:none;stroke:#5a3d31;stroke-width:4.5;stroke-linecap:round;opacity:.28}.face #lNat{fill:var(--lipn)}
+.skins{display:flex;align-items:center;gap:10px;margin-bottom:26px;flex-wrap:wrap}.skins span{font-size:14px;color:var(--mute);margin-inline-end:6px}.skins button{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.skins button.on{outline:1px solid var(--ink);outline-offset:3px}
 .face .ln{fill:none;stroke:#8a6255;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .face .gd{fill:none;stroke:#c9a17366;stroke-width:1;stroke-dasharray:2 5}
 .tt .ix{display:flex;align-items:center;gap:14px;font:italic 400 20px/1 'Cormorant Garamond',serif;color:var(--bronze);margin-bottom:18px;direction:ltr;justify-content:flex-end}
@@ -135,7 +136,7 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .sel .row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.sel .row b{font-size:22px;font-weight:300}
 .sel .row a{font-size:14px;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:3px;text-decoration:none}
 .tnote{font-size:12px;color:var(--mute);margin-top:18px}
-@media(max-width:860px){.to{grid-template-columns:1fr;gap:18px}.tt{display:contents}.tt .ix,.tt h2,.tt>p{order:1}.to>.face{order:2;max-width:min(320px,78vw);margin:0 auto 10px;width:100%}.tabs,.shades,.sel,.tnote{order:3}.tt>p{margin-bottom:6px}}
+@media(max-width:860px){.to{grid-template-columns:1fr;gap:18px}.tt{display:contents}.tt .ix,.tt h2,.tt>p{order:1}.skins{order:3}.to>.face{order:2;max-width:min(320px,78vw);margin:0 auto 10px;width:100%}.tabs,.shades,.sel,.tnote{order:3}.tt>p{margin-bottom:6px}}
 /* views */
 .view{display:none}.view.on{display:block}
 
@@ -150,7 +151,7 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .grain{position:absolute;inset:-50%;background:url(img/grain.png);opacity:.045;mix-blend-mode:multiply;pointer-events:none;z-index:8;animation:gr 1.2s steps(6) infinite}
 @keyframes gr{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 .jp{position:absolute;inset:0;z-index:7;pointer-events:none}
-.jp .jb{position:absolute;bottom:10vh;height:min(62vh,600px);display:flex;justify-content:center;align-items:flex-end;opacity:0;will-change:transform,opacity,filter}
+.jp .jb{position:absolute;bottom:24vh;height:min(54vh,520px);display:flex;justify-content:center;align-items:flex-end;opacity:0;will-change:transform,opacity,filter}
 .jp.L .jb{left:8vw}.jp.R .jb{right:8vw}
 .jb img{height:100%;width:auto;-webkit-box-reflect:below 0 linear-gradient(transparent 80%,rgba(255,255,255,.25))}
 .jb .sh{position:absolute;bottom:-16px;left:50%;width:90%;height:30px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(59,36,48,.22),transparent);z-index:-1}
@@ -172,6 +173,13 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 @media(max-width:760px){.jp .jb{left:34%!important;right:auto!important;top:17vh;bottom:auto;height:30vh}
 .jp .jt{top:auto;bottom:3.5vh;transform:none;left:22px!important;right:22px!important;width:auto}
 .jt .lt{font-size:42px;margin:10px 0 4px}.jt h3{font-size:17px;margin-bottom:6px}.jt .sb{display:none}.jt dl{margin-bottom:14px}.jt dl div{padding:7px 0;font-size:12px}.jt dl div:nth-child(n+3){display:none}}
+.jb .lt{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:34px;white-space:nowrap;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(42px,4.8vw,76px);line-height:1;color:var(--ac);direction:ltr}
+.jix{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;font:italic 400 clamp(26px,2.6vw,38px)/1 'Cormorant Garamond',serif;color:var(--mute);opacity:0;z-index:7}
+.jix b{font-weight:400;color:var(--ink);transition:color .4s}.jix i{width:56px;height:1px;background:currentColor;opacity:.5}
+.jt h3{font-size:clamp(22px,2.2vw,32px)!important;font-weight:400!important}.jt .sb{font-size:clamp(15px,1.25vw,17px)!important;color:#6f525b!important}
+.jt dl div{font-size:15px!important;padding:12px 0!important}.jt .pr b{font-size:30px!important}.jt .pr a{font-size:15px!important}
+.jp .jt{width:min(470px,36vw)!important}
+@media(max-width:760px){.jp .jt{width:auto!important}.jb .lt{font-size:34px;margin-top:10px}.jix{top:11%;font-size:24px}.jt h3{font-size:20px!important}.jt dl div{font-size:13.5px!important;padding:8px 0!important}}
 .capshine{position:absolute;pointer-events:none;opacity:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 9px,rgba(255,255,255,.55) 12px,rgba(255,255,255,0) 15px 22px);mix-blend-mode:screen}
 #film .stage{background:radial-gradient(120% 90% at 50% 38%,#fff 0%,#fff6f8 38%,#fbe4eb 72%,#f4cdd9 100%)}
 .studio{position:absolute;inset:0;transform-origin:50% 45%;will-change:transform}
@@ -435,7 +443,8 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
 <clipPath id="cpC"><rect id="rC" x="-5" y="-5" width="110" height="150"/></clipPath><clipPath id="cpB"><rect id="rB" x="-5" y="145" width="110" height="0"/></clipPath><clipPath id="cpH"><rect id="rH" x="-5" y="145" width="110" height="0"/></clipPath></defs>
 <path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="url(#dg)" clip-path="url(#cpC)"/><path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="url(#dgB)" clip-path="url(#cpB)"/><path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="url(#dgH)" clip-path="url(#cpH)"/>
 <path id="dEdge" d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><ellipse cx="35" cy="84" rx="8" ry="15" fill="#fff" opacity=".85" transform="rotate(18 35 84)"/><ellipse cx="64" cy="114" rx="9" ry="4" fill="#fff" opacity=".35"/><path d="M22 104 Q30 124 52 128" stroke="url(#dr)" stroke-width="3" fill="none"/></svg></div>
-      <div class="jp L" id="jp0"></div><div class="jp R" id="jp1"></div><div class="jp L" id="jp2"></div>
+      <div class="jix" id="jix" dir="ltr"><b id="jixN">01</b><i></i><span>03</span></div>
+      <div class="jp L" id="jp0"></div><div class="jp L" id="jp1"></div><div class="jp L" id="jp2"></div>
       <div class="pool" id="pool"><div class="deep"></div><div class="surf"></div><div class="rings" id="rings"><i></i><i></i><i></i><i></i></div><div class="crown" id="crown"></div></div>
       <div class="flash" id="flash"></div>
       <div class="cap-t" id="t1"><span class="k"><i></i>إشراقة تبدأ اليوم</span><h2>سيروم فيتامين سي</h2><p>يفتح التصبغات، يوحد لون البشرة، ويمنحها إشراقة صحية بتركيبة مستقرة</p></div>
@@ -451,23 +460,43 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
   </section>
 
 <section id="tryon"><div class="to">
-  <div class="face"><svg viewBox="0 0 400 500" aria-label="وجه مرسوم لتجربة الألوان">
-<path class="ln" d="M200 40 C120 30 62 92 56 200 C50 300 74 382 44 470" opacity=".55"/><path class="ln" d="M200 40 C282 28 342 100 346 208 C350 318 328 392 358 470" opacity=".55"/>
-<path class="ln" d="M200 52 C292 52 326 136 322 222 C318 318 276 414 200 444 C124 414 82 318 78 222 C74 136 108 52 200 52 Z" style="fill:#fff6f2"/>
-<path class="ln" d="M168 436 C171 466 168 486 160 500 M232 436 C229 466 232 486 240 500"/>
-<path class="ln" id="bl0" d="M114 206 C130 191 160 187 182 197" opacity=".45"/><path class="ln" id="br0" d="M218 197 C240 187 270 191 286 206" opacity=".45"/>
-<path id="bL" d="M114 206 C130 191 160 187 182 197" fill="none" stroke-width="6.5" stroke-linecap="round"/><path id="bR" d="M218 197 C240 187 270 191 286 206" fill="none" stroke-width="6.5" stroke-linecap="round"/>
-<path class="ln" d="M118 238 C132 221 168 221 182 236 M118 238 C135 250 165 250 182 236 M218 236 C232 221 268 221 282 238 M218 236 C235 250 265 250 282 238"/>
-<circle cx="150" cy="235" r="9" fill="#5a3f3a" opacity=".85"/><circle cx="250" cy="235" r="9" fill="#5a3f3a" opacity=".85"/><circle cx="153" cy="232" r="2.2" fill="#fff"/><circle cx="253" cy="232" r="2.2" fill="#fff"/>
+  <div class="face"><svg viewBox="0 0 400 500" aria-label="رسمة وجه لتجربة الألوان"><defs>
+<radialGradient id="skG" cx="48%" cy="40%" r="62%"><stop id="sk0" offset="0"/><stop id="sk1" offset=".62"/><stop id="sk2" offset="1"/></radialGradient>
+<linearGradient id="hrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2f26"/><stop offset="1" stop-color="#24150f"/></linearGradient>
+<radialGradient id="irG"><stop offset="0" stop-color="#7a4f33"/><stop offset=".7" stop-color="#4a2c1c"/><stop offset="1" stop-color="#2a170e"/></radialGradient>
+<linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c7744"/><stop offset=".32" stop-color="#f3dcaa"/><stop offset=".6" stop-color="#c9a06a"/><stop offset="1" stop-color="#7d5a2e"/></linearGradient>
+<filter id="bl8"><feGaussianBlur stdDeviation="9"/></filter><filter id="bl1"><feGaussianBlur stdDeviation=".7"/></filter>
+<clipPath id="ceL"><path d="M118 238 C132 222 168 222 182 236 C166 249 134 249 118 238 Z"/></clipPath><clipPath id="ceR"><path d="M282 238 C268 222 232 222 218 236 C234 249 266 249 282 238 Z"/></clipPath></defs>
+<g id="fz">
+<path d="M200 28 C92 28 40 120 46 240 C50 340 34 430 14 500 L386 500 C366 430 350 340 354 240 C360 120 308 28 200 28 Z" fill="url(#hrG)"/>
+<path class="skd" d="M40 500 C70 466 130 456 166 460 L234 460 C270 456 330 466 360 500 Z"/>
+<path class="skd" d="M164 396 C166 436 162 462 152 480 L248 480 C238 462 234 436 236 396 Z"/>
+<ellipse cx="200" cy="420" rx="40" ry="14" fill="#000" opacity=".12" filter="url(#bl8)"/>
+<path d="M200 62 C285 62 318 140 314 222 C310 310 272 398 200 424 C128 398 90 310 86 222 C82 140 115 62 200 62 Z" fill="url(#skG)"/>
+<ellipse cx="130" cy="300" rx="30" ry="18" fill="#e48b93" class="bls" opacity=".22" filter="url(#bl8)"/><ellipse cx="270" cy="300" rx="30" ry="18" fill="#e48b93" class="bls" opacity=".22" filter="url(#bl8)"/>
+<path class="ln3" d="M194 252 C191 282 186 298 186 308" opacity=".45"/><path class="ln3" d="M184 312 C188 318 194 318 198 314 M216 312 C212 318 206 318 202 314" opacity=".6"/><ellipse cx="200" cy="303" rx="7" ry="4" fill="#fff" opacity=".22"/>
+<path class="brN" d="M114 206 C130 191 160 187 182 197"/><path class="brN" d="M218 197 C240 187 270 191 286 206"/>
+<path class="ln3" d="M122 225 C136 211 166 211 180 224 M278 225 C264 211 234 211 220 224" opacity=".45"/>
+<path d="M118 238 C132 222 168 222 182 236 C166 249 134 249 118 238 Z" fill="#fbf6f3"/><path d="M282 238 C268 222 232 222 218 236 C234 249 266 249 282 238 Z" fill="#fbf6f3"/>
+<g clip-path="url(#ceL)"><circle cx="150" cy="235" r="11" fill="url(#irG)"/><circle cx="150" cy="235" r="4.6" fill="#120a07"/><circle cx="154" cy="231" r="2.4" fill="#fff"/></g>
+<g clip-path="url(#ceR)"><circle cx="250" cy="235" r="11" fill="url(#irG)"/><circle cx="250" cy="235" r="4.6" fill="#120a07"/><circle cx="254" cy="231" r="2.4" fill="#fff"/></g>
+<path class="ln3" d="M122 241 C138 250 162 250 178 240 M278 241 C262 250 238 250 222 240" opacity=".4"/>
+<path d="M116 238 C130 219 168 219 184 235 M284 238 C270 219 232 219 216 235" fill="none" stroke="#24150f" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M121 233 L114 229 M127 229 L122 223 M134 225 L131 219 M279 233 L286 229 M273 229 L278 223 M266 225 L269 219" fill="none" stroke="#24150f" stroke-width="1" stroke-linecap="round"/>
+<path id="lNat" d="M162 364 C176 350 190 346 200 354 C210 346 224 350 238 364 C222 388 178 388 162 364 Z"/><path d="M164 364 C186 369 214 369 236 364" fill="none" stroke="#5a2a2c" stroke-width="1.4" opacity=".55" stroke-linecap="round"/><ellipse cx="200" cy="376" rx="14" ry="3.5" fill="#fff" opacity=".22"/>
+<path id="bL" d="M114 206 C130 191 160 187 182 197" fill="none" stroke-width="6" stroke-linecap="round" filter="url(#bl1)" opacity=".92"/><path id="bR" d="M218 197 C240 187 270 191 286 206" fill="none" stroke-width="6" stroke-linecap="round" filter="url(#bl1)" opacity=".92"/>
 <path id="eL" d="M184 234 C168 218 132 218 117 237 L104 228" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path id="eR" d="M216 234 C232 218 268 218 283 237 L296 228" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path id="wL" d="M121 240 C136 249 164 249 179 239" fill="none" stroke-width="2.4" stroke-linecap="round"/><path id="wR" d="M221 239 C236 249 264 249 279 240" fill="none" stroke-width="2.4" stroke-linecap="round"/>
-<path class="ln" d="M200 248 C197 280 191 298 188 310 C195 317 205 317 212 310" opacity=".8"/>
-<path id="lF" d="M160 362 C175 349 190 345 200 353 C210 345 225 349 240 362 C221 384 179 384 160 362 Z" opacity="0"/>
-<path class="ln" d="M160 362 C175 349 190 345 200 353 C210 345 225 349 240 362 C221 384 179 384 160 362 Z" opacity=".55"/><path class="ln" d="M163 362 C185 366 215 366 237 362" opacity=".7"/>
-<path id="lU" d="M160 362 C175 349 190 345 200 353 C210 345 225 349 240 362" fill="none" stroke-width="2.6" stroke-linecap="round"/><path id="lD" d="M240 362 C221 384 179 384 160 362" fill="none" stroke-width="2.6" stroke-linecap="round"/>
-<g id="pen" opacity="0"><rect x="0" y="-4.5" width="120" height="9" rx="2" fill="#2b1f24"/><rect x="18" y="-4.5" width="5" height="9" fill="#c9a173"/><path d="M0 -4.5 L-16 -1 L-20 0 L-16 1 L0 4.5 Z" fill="#e9cfb8"/><path id="penTip" d="M-14 -1.3 L-20 0 L-14 1.3 Z"/></g>
+<path id="lF" d="M162 364 C176 350 190 346 200 354 C210 346 224 350 238 364 C222 388 178 388 162 364 Z" opacity="0"/>
+<path id="lU" d="M162 364 C176 350 190 346 200 354 C210 346 224 350 238 364" fill="none" stroke-width="2.4" stroke-linecap="round"/><path id="lD" d="M238 364 C222 388 178 388 162 364" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M84 196 C80 110 128 54 200 52 C272 54 320 110 316 196 C304 146 276 110 236 100 C210 94 182 100 160 114 C128 134 104 162 84 196 Z" fill="url(#hrG)"/>
+<path d="M86 150 C70 250 84 360 60 470 L98 478 C112 380 100 270 106 192 Z" fill="url(#hrG)"/><path d="M314 150 C330 250 316 360 340 470 L302 478 C288 380 300 270 294 192 Z" fill="url(#hrG)"/>
+<path d="M170 80 C210 66 262 76 296 120" fill="none" stroke="#8a6050" stroke-width="3" opacity=".28" stroke-linecap="round"/>
+</g>
+<g id="penW"><g id="pen" opacity="0"><path id="penTip" d="M0 0 L9 -2.3 L9 2.3 Z"/><path d="M9 -2.3 L24 -5.6 L24 5.6 L9 2.3 Z" fill="#e9cba6"/><rect x="24" y="-6" width="118" height="12" rx="1.5" fill="url(#goldG)"/><text x="58" y="2.4" font-size="6.6" letter-spacing="2" fill="#3b2a20" font-family="Readex Pro" font-weight="500">BELLORA</text><rect id="penEnd" x="142" y="-6" width="18" height="12" rx="2.5"/><rect x="142" y="-6" width="18" height="4" rx="2" fill="#fff" opacity=".18"/></g></g>
 </svg></div>
-  <div class="tt"><div class="ix">Try-on <i></i></div><h2>ارسمي ملامحك<br>بألوان بيلورا</h2><p>اختاري القسم والدرجة، وشوفي القلم يرسم اللون على الملامح.</p>
+  <div class="tt"><div class="ix">Try-on <i></i></div><h2>شوفي اللون<br>عليكِ قبل ما تختارين</h2><p>اختاري لون بشرتك، بعدها القسم والدرجة، والقلم يرسم اللون على الملامح.</p>
+    <div class="skins" id="skins"><span>لون البشرة</span></div>
     <div class="tabs" role="tablist"><button class="on" data-t="brow" role="tab">الحواجب</button><button data-t="kohl" role="tab">الكحل</button><button data-t="liner" role="tab">تحديد الشفاه</button></div>
     <div class="shades" id="shades"></div>
     <div class="sel" id="tsel"></div>
@@ -621,7 +650,7 @@ function buildJourney(){JRN.forEach((j,i)=>{const p=byId[j.id];if(!p)return;
   const info=Object.fromEntries(p.info||[]);
   const rows=[['الحجم',info['الحجم']],['المكونات الطبيعية المنشأ',info['المكونات الطبيعية المنشأ']],['التركيبة',info['التركيبة']],['بلد الصنع',info['بلد الصنع']]].filter(r=>r[1]);
   const el=$('jp'+i);el.style.setProperty('--ac',j.ac);
-  el.innerHTML=`<div class="jb"><img src="img/bottle-${j.b}.png" alt="${esc(p.name)}"><i class="sh"></i></div><div class="jt"><div class="ix it">0${i+1} <i></i> 03</div><div class="lt it">${esc(j.k)}</div><h3 class="it">${esc(p.name)}</h3><p class="sb it">${esc(p.sub)}</p><dl class="it">${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl><div class="pr it"><b>${esc(p.price)} <small>${esc(p.cur)}</small></b><a href="#p-${esc(p.id)}">اكتشفي المنتج</a></div></div>`;});}
+  el.innerHTML=`<div class="jb"><img src="img/bottle-${j.b}.png" alt="${esc(p.name)}"><i class="sh"></i><div class="lt">${esc(j.k)}</div></div><div class="jt"><h3 class="it">${esc(p.name)}</h3><p class="sb it">${esc(p.sub)}</p><dl class="it">${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl><div class="pr it"><b>${esc(p.price)} <small>${esc(p.cur)}</small></b><a href="#p-${esc(p.id)}">اكتشفي المنتج</a></div></div>`;});}
 function buildHome(){buildJourney();buildTryon();
   $('trow').innerHTML=[['1608267579','H','#2e9be6'],['2004031838','C','#f29d22'],['522012410','B','#8a55c4']].map(([id,k,c])=>{const p=byId[id];return `<a class="tb" href="#p-${esc(id)}"><div class="bw"><span class="glow" style="background:${c}"></span><img src="img/bottle-${k}.png" alt="${esc(p.name)}"></div><h3>${esc(p.name)}</h3><span class="price">${esc(p.price)}<small>${esc(p.cur)}</small></span><span class="go">اكتشفي ←</span></a>`;}).join('');
   const liners=P.filter(p=>p.type==='liner');
@@ -749,13 +778,20 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){openP($('bag'),false);openP(
 const TO={brow:null,kohl:null,liner:null},TOT={t:'brow'};
 function strokeDraw(ids,color,dur,done){const els=ids.map(i=>$(i));const L=els.map(e=>e.getTotalLength());const tot=L.reduce((a,b)=>a+b,0);
   els.forEach((e,n)=>{e.style.stroke=color;e.style.strokeDasharray=L[n];e.style.strokeDashoffset=L[n];});
-  const pen=$('pen');$('penTip').setAttribute('fill',color);pen.setAttribute('opacity',1);const t0=performance.now();
+  const pen=$('pen');$('penTip').setAttribute('fill',color);$('penEnd').setAttribute('fill',color);pen.setAttribute('opacity',1);const t0=performance.now();
   (function f(now){let k=Math.min(1,(now-t0)/dur),d=ease(k)*tot,acc=0;
     for(let n=0;n<els.length;n++){const seg=Math.max(0,Math.min(L[n],d-acc));els[n].style.strokeDashoffset=L[n]-seg;
-      if(d>=acc&&d<=acc+L[n]+.01){const pt=els[n].getPointAtLength(seg),p2=els[n].getPointAtLength(Math.min(L[n],seg+1));const a=Math.atan2(p2.y-pt.y,p2.x-pt.x)*180/Math.PI;pen.setAttribute('transform',`translate(${pt.x} ${pt.y}) rotate(${a+200})`);}
+      if(d>=acc&&d<=acc+L[n]+.01){const pt=els[n].getPointAtLength(seg),p2=els[n].getPointAtLength(Math.min(L[n],seg+1));const a=Math.atan2(p2.y-pt.y,p2.x-pt.x)*180/Math.PI;pen.setAttribute('transform',`translate(${pt.x} ${pt.y}) rotate(${-50+Math.sin(k*18)*4})`);}
       acc+=L[n];}
     if(k<1)requestAnimationFrame(f);else{pen.setAttribute('opacity',0);done&&done();}})(t0);}
-function toApply(type,cb){const p=byId[TO[type]];if(!p)return cb&&cb();
+const ZM={cx:200,cy:250,s:1};
+function zoomTo(cx,cy,sc,dur,cb){const a={...ZM},t0=performance.now();(function f(n){const k=ease(Math.min(1,(n-t0)/dur));ZM.cx=a.cx+(cx-a.cx)*k;ZM.cy=a.cy+(cy-a.cy)*k;ZM.s=a.s+(sc-a.s)*k;
+  const tr=`translate(200 250) scale(${ZM.s}) translate(${-ZM.cx} ${-ZM.cy})`;$('fz').setAttribute('transform',tr);
+  if(k<1)requestAnimationFrame(f);else cb&&cb();})(t0);}
+function toApply(type,cb){const R={brow:[200,206,2.1],kohl:[200,234,2.3],liner:[200,366,2.4]}[type];
+  zoomTo(R[0],R[1],R[2],850,()=>toDraw(type,()=>setTimeout(()=>zoomTo(200,250,1,900,cb),700)));}
+function penSync(){const pen=$('pen');pen.parentNode.appendChild(pen);}
+function toDraw(type,cb){const p=byId[TO[type]];if(!p)return cb&&cb();
   if(type==='brow')strokeDraw(['bL','bR'],p.sw,1300,cb);
   else if(type==='kohl'){const wl=p.code==='102';['eL','eR','wL','wR'].forEach(i=>{$(i).style.strokeDashoffset=9999;});strokeDraw(wl?['wL','wR']:['eL','eR'],p.sw,1100,cb);}
   else{$('lF').setAttribute('opacity',0);strokeDraw(['lU','lD'],p.sw,1200,()=>{const f=$('lF');f.setAttribute('fill',p.sw);let o=0;(function g(){o+=.03;f.setAttribute('opacity',Math.min(.42,o));if(o<.42)requestAnimationFrame(g);})();cb&&cb();});}}
@@ -763,7 +799,14 @@ function toRender(){const t=TOT.t,list=P.filter(p=>p.type===t).sort((a,b)=>a.cod
   $('shades').innerHTML=list.map(p=>`<button style="background:${esc(p.sw)}" data-id="${esc(p.id)}" data-c="${esc(p.code)}" class="${p.id===TO[t]?'on':''}" aria-label="${esc(p.name)}"></button>`).join('');
   const p=byId[TO[t]];$('tsel').innerHTML=p?`<h3>${esc(p.name)}</h3><p>${esc(p.sub)}</p><div class="row"><b>${esc(p.price)} <small style="font-size:13px;color:var(--mute)">${esc(p.cur)}</small></b><button class="btn" type="button" id="toAdd">أضيفي إلى السلة</button><a href="#p-${esc(p.id)}">تفاصيل المنتج</a></div>`:'';
   const a=$('toAdd');if(a)a.onclick=()=>bagAdd(p.id,1);}
-function buildTryon(){const def={brow:'302',kohl:'101',liner:'202'};
+const SKINS=[['فاتحة','#f6dccb'],['حنطية فاتحة','#ebc2a2'],['حنطية','#d4a07a'],['سمراء','#ac7250'],['داكنة','#7b4b32']];
+const mixC=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+function setSkin(c){const f=document.querySelector('#tryon .face');$('sk0').setAttribute('stop-color',mixC(c,'#ffffff',.18));$('sk1').setAttribute('stop-color',c);$('sk2').setAttribute('stop-color',mixC(c,'#3b1d14',.22));
+  f.style.setProperty('--sk2',mixC(c,'#3b1d14',.18));f.style.setProperty('--sk3',mixC(c,'#3b1d14',.55));f.style.setProperty('--lipn',mixC(c,'#a24a55',.42));
+  const si=SKINS.findIndex(x=>x[1]===c);document.querySelectorAll('#tryon .bls').forEach(e=>{e.setAttribute('opacity',[.22,.2,.16,.1,.07][si]);e.setAttribute('fill',si>2?'#b5545e':'#e48b93');});document.querySelectorAll('#skins button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));}
+function buildTryon(){$('skins').insertAdjacentHTML('beforeend',SKINS.map(([n,c])=>`<button style="background:${c}" data-c="${c}" aria-label="${n}" title="${n}"></button>`).join(''));
+  $('skins').onclick=e=>{const b=e.target.closest('button');if(b)setSkin(b.dataset.c);};setSkin(SKINS[1][1]);
+  $('fz').appendChild($('penW'));const def={brow:'302',kohl:'101',liner:'202'};
   for(const t in def){const p=P.find(x=>x.type===t&&x.code===def[t])||P.find(x=>x.type===t);TO[t]=p&&p.id;}
   ['bL','bR','eL','eR','wL','wR','lU','lD'].forEach(i=>{const e=$(i);const l=e.getTotalLength();e.style.strokeDasharray=l;e.style.strokeDashoffset=l;});
   document.querySelectorAll('#tryon .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tryon .tabs button').forEach(x=>x.classList.toggle('on',x===b));TOT.t=b.dataset.t;toRender();});
@@ -888,6 +931,8 @@ function frame(){
    $('rH').setAttribute('y',yH);$('rH').setAttribute('height',150);
    $('rB').setAttribute('y',yB);$('rB').setAttribute('height',Math.max(0,yH-yB));
    $('rC').setAttribute('y',-5);$('rC').setAttribute('height',Math.max(0,yB+5));
+   {const ai=J<.4?0:J<.7?1:2,jx=$('jix');if(jx.dataset.a!=ai){jx.dataset.a=ai;$('jixN').textContent='0'+(ai+1);$('jixN').style.color=JRN[ai].ac;}
+    jx.style.opacity=PR>JA&&PR<JB?Math.min(1,(J-.08)/.06)*(1-clamp((J-.95)/.05)):0;}
    const ji=bH>.5?2:bB>.5?1:0;ACC=ji;d.style.filter=`drop-shadow(0 10px 18px ${JRN[ji].sh})`;
    $('dEdge').setAttribute('stroke-opacity',.45+bH*.4);$('dEdge').setAttribute('stroke',bH>.5?'#8fbfe8':'#fff');
    const tv=PR>JA&&PR<JB?Math.min(1,J/.1)*(1-clamp((J-.95)/.05)):0;const t=$('tint');t.style.opacity=tv;
