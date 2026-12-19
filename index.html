@@ -83,8 +83,8 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .sres img{width:54px;height:64px;object-fit:cover;border-radius:10px}
 .sres h4{margin:0;font-size:14px;font-weight:500;line-height:1.5}
 .sres span{font-size:13px;color:var(--mute)}
-.toast{position:fixed;bottom:24px;left:50%;z-index:95;transform:translate(-50%,140%);background:var(--ink);color:#fff;border-radius:99px;padding:12px 22px;font-size:15px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.toast.on{transform:translate(-50%,0)}
+.toast{position:fixed;bottom:24px;left:50%;z-index:95;transform:translate(-50%,calc(100% + 60px));visibility:hidden;background:var(--ink);color:#fff;border-radius:99px;padding:12px 22px;font-size:15px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
 /* product buy row */
 .buy{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
 .buy .qty button{width:44px;height:46px}
@@ -160,12 +160,12 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 
 /* veil (zoom through the B ring) */
 .veil{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 30%,#fff9fa,#fde9ef 45%,#f8d5df 100%);will-change:-webkit-mask-image}
-.veil::before{content:"";position:absolute;inset:16px;border:1px solid rgba(201,161,115,.55);border-radius:22px;pointer-events:none}
+.veil::before{content:"";position:absolute;inset:92px 16px 16px;border:1px solid rgba(201,161,115,.55);border-radius:22px;pointer-events:none}
 .veil .corner{position:absolute;font-size:12.5px;color:var(--mute);letter-spacing:.06em}
 .veil .c1{bottom:30px;right:40px}.veil .c2{bottom:30px;left:40px;direction:ltr}
 .mono{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.hero-t{position:absolute;left:0;right:0;top:70%;text-align:center;padding:0 20px;will-change:transform,opacity}
-.hero-t h1{font-size:clamp(30px,5vw,64px);font-weight:600}
+.hero-t{position:absolute;left:0;right:0;top:70%;text-align:center;padding:0 40px;will-change:transform,opacity}
+.hero-t h1{font-size:clamp(24px,5vw,64px);font-weight:600;text-wrap:balance}
 .hero-t p{margin:14px auto 0;max-width:560px;color:var(--mute);font-size:clamp(14px,1.4vw,17px)}
 .hint{margin-top:26px;font-size:13px;color:var(--bronze)}
 .hint i{display:block;width:1px;height:40px;margin:8px auto 0;background:linear-gradient(var(--bronze),transparent);animation:drip 1.8s infinite}
