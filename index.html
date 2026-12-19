@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellora</title>
+<meta name="claude:search" content="A baby-pink luxury storefront for the Bellora beauty brand in Arabic: makeup pencils for lips, eyes and brows, and skincare serums and cleansers. Visitors scroll through zoom-in and zoom-out scenes, zoom through the logo ring, watch a real serum dropper open and follow the falling drop into a splash, see lip liner shades slide sideways, then browse category grids and full product detail pages with prices, ingredients and usage. An e-commerce brand site like a high-end cosmetics shop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fdebf0;--pink:#fbe4eb;--pink2:#f7d2dd;--rose:#e7a1b6;--ink:#3b2430;--mute:#87656f;--line:#f0d3dc;--bronze:#986c3b;--bronze2:#c9a173;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0;font-weight:600}
+a{color:inherit}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:500;font-size:15px;text-decoration:none;cursor:pointer;transition:transform .3s,background .3s,color .3s}
+.btn:hover{transform:translateY(-2px);background:var(--bronze);border-color:var(--bronze)}
+.btn.line{background:transparent;color:var(--ink)}
+.btn.line:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.wa{background:#1fa855;border-color:#1fa855}
+:focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
+.muted{color:var(--mute)}
+.price{font-weight:600;color:var(--ink)}
+.price small{font-weight:400;font-size:.8em;color:var(--mute);margin-inline-start:4px}
+
+/* header */
+header{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s,box-shadow .4s}
+header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px}
+.logo img{height:54px;width:auto}
+.menu{display:flex;gap:clamp(14px,2.4vw,34px);list-style:none;margin:0;padding:0}
+.menu a{text-decoration:none;font-size:15px;padding:8px 0;position:relative}
+.menu a::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--bronze);transform:scaleX(0);transition:transform .35s}
+.menu a:hover::after,.menu a.on::after{transform:scaleX(1)}
+.burger{display:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}
+@media(max-width:860px){.menu{position:fixed;inset:76px 0 auto;flex-direction:column;gap:0;background:var(--bg);padding:10px 24px 24px;box-shadow:0 20px 40px rgba(59,36,48,.08);display:none}.menu.open{display:flex}.menu a{display:block;padding:14px 0;border-bottom:1px solid var(--line)}.burger{display:grid;place-items:center}.bar .btn{display:none}}
+
+/* views */
+.view{display:none}.view.on{display:block}
+
+/* scroll scenes */
+.scene{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+
+/* film: intro → drop → trio */
+#film{height:820vh}
+#film .stage{background:radial-gradient(120% 90% at 50% 38%,#fff 0%,#fff6f8 38%,#fbe4eb 72%,#f4cdd9 100%)}
+.studio{position:absolute;inset:0;transform-origin:50% 45%;will-change:transform}
+.floor{position:absolute;left:50%;top:79%;width:70vmin;height:9vmin;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(59,36,48,.28),rgba(59,36,48,.08) 60%,transparent)}
+.rig{position:absolute;left:50%;top:50%;width:min(19vmin,190px);aspect-ratio:405/1284;transform:translate(-50%,-50%);will-change:transform}
+.rig img{position:absolute;display:block;max-width:none}
+.rig .body{left:0;width:100%}
+.rig .cap,.rig .pip{will-change:transform}
+.cap{left:0;top:0;width:100%}
+.dropx{position:absolute;left:0;top:0;width:64px;height:90px;margin:-6px 0 0 -32px;transform-origin:50% 10%;opacity:0;will-change:transform;z-index:5;filter:drop-shadow(0 8px 14px rgba(160,82,10,.35))}
+.dropx svg{width:100%;height:100%;overflow:visible}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cap-t{position:absolute;inset-inline-start:clamp(20px,7vw,110px);top:50%;transform:translateY(-50%);max-width:min(400px,38vw);opacity:0;will-change:transform,opacity}
+.cap-t .k{display:inline-flex;align-items:center;gap:10px;color:var(--bronze);font-size:15px;margin-bottom:12px}
+.cap-t .k i{width:28px;height:1px;background:var(--bronze)}
+.cap-t h2{font-size:clamp(30px,4.4vw,58px);font-weight:600}
+.cap-t p{color:var(--mute);margin:14px 0 0;font-size:clamp(15px,1.4vw,18px)}
+.cap-t.end{inset-inline-start:auto;inset-inline-end:clamp(20px,7vw,110px);text-align:end}
+.words{position:absolute;inset:0;pointer-events:none}
+.words span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:clamp(34px,7vw,104px);color:rgba(59,36,48,.9);opacity:0;will-change:transform}
+.words span.o{color:transparent;-webkit-text-stroke:1.2px rgba(152,108,59,.7)}
+.pool{position:absolute;left:-10%;right:-10%;top:100%;height:60vh;will-change:transform}
+.pool .surf{position:absolute;left:0;right:0;top:0;height:22vh;border-radius:50%;background:radial-gradient(60% 100% at 50% 0%,#fff 0%,#fde7ee 40%,#f6cbd8 80%);box-shadow:0 -1px 0 rgba(255,255,255,.9) inset}
+.pool .deep{position:absolute;left:0;right:0;top:11vh;bottom:0;background:linear-gradient(#f9d6e0,#f3c3d1)}
+.rings{position:absolute;left:50%;top:0;width:0;height:0}
+.rings i{position:absolute;left:0;top:0;width:30vmin;height:6vmin;margin:-3vmin 0 0 -15vmin;border-radius:50%;border:2px solid rgba(242,157,34,.55);opacity:0;will-change:transform,opacity}
+.crown{position:absolute;left:50%;top:0}
+.crown b{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe2b3,#f29d22 60%,#b8600c);opacity:0;will-change:transform}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(255,214,150,.85),rgba(255,214,150,0) 60%);opacity:0;pointer-events:none}
+.trio{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;justify-items:center;padding:96px 16px 4vh;pointer-events:none;opacity:0}
+.trio.live{pointer-events:auto}
+.trio h2{font-size:clamp(30px,4.6vw,60px);text-align:center}
+.trio>p{margin:8px 0 0;color:var(--mute);text-align:center}
+.trow{display:flex;align-items:flex-end;justify-content:center;gap:clamp(18px,5vw,80px);width:100%;max-width:1100px;align-self:end}
+.tb{flex:1 1 0;display:flex;flex-direction:column;align-items:center;text-decoration:none;will-change:transform}
+.tb .bw{position:relative;height:min(40vh,380px);display:flex;align-items:flex-end;justify-content:center}
+.tb .bw img{height:100%;width:auto;-webkit-box-reflect:below 2px linear-gradient(transparent 72%,rgba(255,255,255,.35));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tb:hover .bw img{transform:translateY(-12px) rotate(-2deg)}
+.tb .glow{position:absolute;bottom:-10px;left:50%;width:150%;height:40px;transform:translateX(-50%);border-radius:50%;filter:blur(14px);opacity:.55}
+.tb h3{font-size:clamp(14px,1.5vw,18px);font-weight:500;margin-top:26px;text-align:center}
+.tb .price{font-size:15px}
+.tb .go{margin-top:8px;font-size:14px;color:var(--bronze)}
+@media(max-width:700px){.tb .bw{height:26vh}.tb h3{font-size:13px}.cap-t{top:88px;transform:none;max-width:none;inset-inline:20px;text-align:center}.cap-t.end{text-align:center}.cap-t h2{font-size:28px}.cap-t p{font-size:14px}.veil .corner{display:none}}
+
+/* veil (zoom through the B ring) */
+.veil{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 30%,#fff9fa,#fde9ef 45%,#f8d5df 100%);will-change:-webkit-mask-image}
+.veil::before{content:"";position:absolute;inset:16px;border:1px solid rgba(201,161,115,.55);border-radius:22px;pointer-events:none}
+.veil .corner{position:absolute;font-size:12.5px;color:var(--mute);letter-spacing:.06em}
+.veil .c1{bottom:30px;inset-inline-start:40px}.veil .c2{bottom:30px;inset-inline-end:40px;direction:ltr}
+.mono{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.hero-t{position:absolute;left:0;right:0;top:70%;text-align:center;padding:0 20px;will-change:transform,opacity}
+.hero-t h1{font-size:clamp(30px,5vw,64px);font-weight:600}
+.hero-t p{margin:14px auto 0;max-width:560px;color:var(--mute);font-size:clamp(14px,1.4vw,17px)}
+.hint{margin-top:26px;font-size:13px;color:var(--bronze)}
+.hint i{display:block;width:1px;height:40px;margin:8px auto 0;background:linear-gradient(var(--bronze),transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+#spark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* liners horizontal */
+#liners{height:440vh;background:var(--pink)}
+#liners .stage{display:flex;flex-direction:column;justify-content:center;padding-top:76px}
+.lhead{position:relative;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;padding:0 clamp(16px,5vw,70px) 3vh}
+.lhead h2{font-size:clamp(32px,5vw,64px);position:relative;z-index:1}
+.lhead p{margin:0;max-width:400px;color:var(--mute)}
+.squig{position:absolute;inset-inline-start:clamp(8px,3vw,50px);top:-30px;width:min(520px,80vw);height:auto;overflow:visible;pointer-events:none}
+.squig path{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke .6s}
+.track{display:flex;gap:clamp(14px,2vw,26px);padding:0 clamp(16px,5vw,70px);will-change:transform}
+.lcard{flex:0 0 clamp(210px,21vw,290px);background:var(--white);border-radius:28px;padding:14px 14px 18px;text-decoration:none;box-shadow:0 20px 50px rgba(59,36,48,.07);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.lcard:hover{transform:translateY(-10px);box-shadow:0 30px 60px rgba(59,36,48,.13)}
+.lcard .ph{border-radius:20px;background:#fff;overflow:hidden}
+.lcard .ph img{aspect-ratio:3/4;object-fit:cover;width:100%;transition:transform .8s}
+.lcard:hover .ph img{transform:scale(1.07)}
+.lcard .meta{display:flex;align-items:center;gap:10px;margin-top:14px}
+.sw{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 0 0 1px rgba(59,36,48,.12)}
+.lcard h3{font-size:16px;font-weight:500}
+.lcard .price{display:block;margin-top:4px;font-size:15px}
+.pbar{margin:3vh clamp(16px,5vw,70px) 0;height:2px;background:rgba(59,36,48,.1)}
+.pbar i{display:block;height:100%;width:0;background:var(--ink)}
+
+/* mosaic */
+#mosaic{height:320vh}
+#mosaic .stage{display:grid;place-items:center}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(92vw,1080px);height:min(82vh,780px);will-change:transform}
+.mt{border-radius:22px;overflow:hidden;background:#fff}
+.mt img{width:100%;height:100%;object-fit:cover}
+.mt.c{display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 35%,#fff,var(--pink) 60%,var(--pink2));padding:14px}
+.mt.c img{mix-blend-mode:normal;width:min(46%,150px);height:auto;margin:0 auto 10px}
+.mt.c p{margin:0;font-size:clamp(12px,1.3vw,16px);color:var(--mute)}
+.mcap{position:absolute;bottom:5vh;inset-inline:0;text-align:center;opacity:0;padding:0 16px}
+
+/* home blocks */
+.block{padding:clamp(70px,10vw,130px) 0}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+.sec-h h2{font-size:clamp(30px,4.2vw,52px)}
+.sec-h a{font-size:15px;color:var(--bronze);text-decoration:none}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cat{position:relative;border-radius:32px;overflow:hidden;min-height:clamp(300px,38vw,470px);display:flex;align-items:flex-end;padding:30px;text-decoration:none;background:#fff;box-shadow:0 20px 50px rgba(59,36,48,.06)}
+.cat .imgs{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:4%;padding:8% 10% 30%}
+.cat .imgs img{width:30%;border-radius:16px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.cat:hover .imgs img:nth-child(1){transform:translateY(-14px) rotate(-5deg)}
+.cat:hover .imgs img:nth-child(2){transform:translateY(-24px)}
+.cat:hover .imgs img:nth-child(3){transform:translateY(-14px) rotate(5deg)}
+.cat .t{position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);border-radius:20px;padding:16px 22px}
+.cat h3{font-size:clamp(22px,2.4vw,30px)}
+.cat span{color:var(--mute);font-size:14px}
+.cat .arr{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;font-size:20px}
+@media(max-width:700px){.cats{grid-template-columns:1fr}}
+.promise{background:var(--ink);color:#fff;padding:clamp(50px,7vw,80px) 0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.pgrid div{border-top:1px solid rgba(255,255,255,.2);padding-top:18px}
+.pgrid b{display:block;font-size:clamp(20px,2vw,24px);font-weight:500;color:var(--pink2);margin-bottom:6px}
+.pgrid span{color:#e9d6dc;font-size:15px}
+
+/* product grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;text-decoration:none;background:#fff;border-radius:26px;padding:12px 12px 18px;box-shadow:0 14px 40px rgba(59,36,48,.06);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s;opacity:0;transform:translateY(40px)}
+.card.in{opacity:1;transform:none}
+.card:hover{transform:translateY(-8px);box-shadow:0 26px 60px rgba(59,36,48,.12)}
+.card .ph{position:relative;border-radius:18px;background:#fff;overflow:hidden}
+.card .ph img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .8s}
+.card:hover .ph img{transform:scale(1.06)}
+.card .tag{position:absolute;top:10px;right:10px;font-size:12px;padding:3px 12px;border-radius:99px;background:var(--pink);color:var(--bronze)}
+.card h3{font-size:16px;font-weight:500;margin:14px 4px 4px}
+.card p{margin:0 4px 10px;font-size:13.5px;color:var(--mute);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .foot{margin:auto 4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* category page */
+.phead{padding:140px 0 40px;background:linear-gradient(var(--pink),var(--bg))}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:14px}
+.crumb a{text-decoration:none}.crumb a:hover{color:var(--bronze)}
+.phead h1{font-size:clamp(34px,5vw,60px)}
+.phead p{max-width:640px;color:var(--mute);margin:12px 0 0}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 30px}
+.chip{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* product page */
+.pd{padding:120px 0 60px}
+.pgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:start}
+.gal{position:sticky;top:96px}
+.zoom{position:relative;border-radius:30px;overflow:hidden;background:#fff;cursor:zoom-in;aspect-ratio:4/5}
+.zoom img{width:100%;height:100%;object-fit:contain;transition:transform .25s ease-out}
+.zoom.z img{transform:scale(2.2)}
+.zoom small{position:absolute;bottom:14px;left:14px;background:rgba(255,255,255,.85);border-radius:99px;padding:4px 12px;font-size:12px}
+.pinfo .promo{display:inline-block;background:var(--pink);color:var(--bronze);border-radius:99px;padding:4px 14px;font-size:14px;margin-bottom:14px}
+.pinfo h1{font-size:clamp(26px,3.2vw,40px)}
+.pinfo .sub{color:var(--mute);margin:12px 0 18px;font-size:17px}
+.pinfo .price{font-size:28px}
+.shades{margin:22px 0 4px}
+.shades p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.shades div{display:flex;gap:10px;flex-wrap:wrap}
+.shades a{width:40px;height:40px;border-radius:50%;display:block;box-shadow:inset 0 0 0 3px #fff,0 0 0 1px var(--line);transition:transform .25s}
+.shades a:hover{transform:scale(1.12)}
+.shades a.on{box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:24px 0}
+.facts div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.facts small{display:block;color:var(--mute);font-size:13px}
+.facts b{font-weight:500;font-size:15px}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+.ship{font-size:14px;color:var(--mute);margin:8px 0 0}
+.desc{margin-top:34px;border-top:1px solid var(--line);padding-top:26px}
+.desc h2{font-size:21px;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.desc h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rose)}
+.desc h3{font-size:18px;margin:22px 0 8px}
+.desc p{margin:0 0 12px}
+.desc ul,.desc ol{margin:0 0 14px;padding-inline-start:22px}
+.desc li{margin-bottom:6px}
+.desc li::marker{color:var(--bronze)}
+.desc .ingr{background:linear-gradient(135deg,var(--pink),#fff);border:1px solid var(--line);border-radius:22px;padding:18px 22px 18px 18px;list-style:none;padding-inline-start:22px}
+.desc .ingr li{padding-inline-start:4px}
+.desc .ingr li strong,.desc .ingr li b{color:var(--bronze)}
+.rel{padding:40px 0 100px}
+@media(max-width:860px){.pgrid2{grid-template-columns:1fr}.gal{position:static}}
+
+/* about */
+.about{padding:40px 0 100px}
+.about .intro{font-size:clamp(20px,2.4vw,28px);line-height:1.7;max-width:900px;margin:0 0 50px}
+.policy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.policy article{background:#fff;border:1px solid var(--line);border-radius:26px;padding:26px}
+.policy h3{font-size:19px;margin-bottom:12px;color:var(--bronze)}
+.policy ol{margin:0;padding-inline-start:20px}.policy li{margin-bottom:8px}
+.policy p{margin:0}
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;padding:30px 0 100px}
+.contact a{display:block;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;text-decoration:none;transition:transform .3s,border-color .3s}
+.contact a:hover{transform:translateY(-4px);border-color:var(--rose)}
+.contact small{display:block;color:var(--mute);font-size:14px}
+.contact b{font-weight:500;font-size:17px;direction:ltr;display:inline-block}
+
+/* footer */
+footer{background:var(--pink);padding:70px 0 26px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:34px}
+footer img{height:70px;width:auto;margin-bottom:16px}
+footer p{margin:0;color:var(--mute);font-size:15px;max-width:420px}
+footer h4{margin:0 0 12px;font-size:16px;font-weight:600}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
+.ltr{direction:ltr;display:inline-block}
+.copy{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--pink2);margin-top:44px;padding-top:20px;font-size:13.5px;color:var(--mute)}
+@media(max-width:800px){.fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}}
+
+.loading{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:var(--bg);transition:opacity .6s}
+.loading img{width:120px;margin:0 auto;animation:pulse 1.4s ease-in-out infinite}.ld{display:block;width:160px;height:1px;background:var(--line);margin:22px auto 0}.ld i{display:block;height:100%;width:0;background:var(--bronze);transition:width .3s}
+@keyframes pulse{50%{opacity:.4;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div><img src="img/logo.png" alt="Bellora"><span class="ld"><i id="ldbar" data-n="0"></i></span></div></div>
+
+<header id="hdr">
+  <div class="wrap bar">
+    <a class="logo" href="#home" aria-label="بيلورا الرئيسية"><img src="img/logo.png" alt="Bellora بيلورا"></a>
+    <ul class="menu" id="menu">
+      <li><a href="#home" data-r="home">الرئيسية</a></li>
+      <li><a href="#makeup" data-r="makeup">مكياج</a></li>
+      <li><a href="#skincare" data-r="skincare">العناية بالبشرة</a></li>
+      <li><a href="#about" data-r="about">من نحن</a></li>
+      <li><a href="#contact" data-r="contact">تواصل معنا</a></li>
+    </ul>
+    <a class="btn line" href="#makeup">تسوّقي الآن</a>
+    <button class="burger" id="burger" aria-label="القائمة">☰</button>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<div class="view" id="v-home">
+  <section class="scene" id="film">
+    <div class="stage" id="filmStage">
+      <div class="words" id="words"><span>يفتح التصبغات</span><span class="o">Vitamin C</span><span>يوحد لون البشرة</span><span class="o">30 ml</span><span>إشراقة صحية</span></div>
+
+      <div class="studio" id="studio">
+        <div class="floor" id="floor"></div>
+        <div class="rig" id="rig">
+          <img class="pip" id="pip" src="img/pipette.png" alt="">
+          <img class="body" id="rbody" src="img/body-C.png" alt="سيروم فيتامين سي من بيلورا">
+          <img class="cap" id="rcap" src="img/cap-C.png" alt="">
+        </div>
+      </div>
+      <canvas id="fx"></canvas>
+      <div class="dropx" id="drop"><svg viewBox="0 0 100 140" aria-hidden="true"><defs><radialGradient id="dg" cx="42%" cy="66%" r="62%"><stop offset="0" stop-color="#fff1d6"/><stop offset=".35" stop-color="#f9b552"/><stop offset=".75" stop-color="#e2840f"/><stop offset="1" stop-color="#9c4d06"/></radialGradient><linearGradient id="dr" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="url(#dg)" opacity=".95"/><path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><ellipse cx="35" cy="84" rx="8" ry="15" fill="#fff" opacity=".85" transform="rotate(18 35 84)"/><ellipse cx="64" cy="114" rx="9" ry="4" fill="#fff" opacity=".35"/><path d="M22 104 Q30 124 52 128" stroke="url(#dr)" stroke-width="3" fill="none"/></svg></div>
+      <div class="pool" id="pool"><div class="deep"></div><div class="surf"></div><div class="rings" id="rings"><i></i><i></i><i></i><i></i></div><div class="crown" id="crown"></div></div>
+      <div class="flash" id="flash"></div>
+      <div class="cap-t" id="t1"><span class="k"><i></i>إشراقة تبدأ اليوم</span><h2>سيروم فيتامين سي</h2><p>يفتح التصبغات، يوحد لون البشرة، ويمنحها إشراقة صحية بتركيبة مستقرة</p></div>
+      <div class="cap-t end" id="t2"><span class="k"><i></i>30 مل · نباتي · صُنع في إسبانيا</span><h2>3–4 قطرات<br>كل يوم</h2><p>ضعي 3–4 قطرات من السيروم على الوجه والرقبة، مع تجنب منطقة العينين.</p></div>
+      <div class="trio" id="trio"><div><h2>سيرومات بيلورا</h2><p>تركيبات نباتية بمكونات طبيعية المنشأ، صُنعت في إسبانيا</p></div><div class="trow" id="trow"></div></div>
+      <div class="veil" id="veil">
+        <canvas id="spark"></canvas>
+        <span class="corner c1">BELLORA SKINCARE</span><span class="corner c2">Jeddah · KSA</span>
+        <img class="mono" id="mono" src="img/logo-hi.png" alt="Bellora بيلورا">
+        <div class="hero-t" id="heroT"><h1>انطلقي بإطلالة ساحرة كل يوم</h1><p>وجهتك الموثوقة لاكتشاف منتجات تجميل وعناية بالبشرة تجمع بين الجودة، الفخامة، والنتائج الملموسة.</p><div class="hint">مرّري للأسفل وادخلي عالم بيلورا<i></i></div></div>
+      </div>
+    </div>
+  </section>
+
+<section class="scene" id="liners">
+    <div class="stage">
+      <div class="lhead">
+        <svg class="squig" viewBox="0 0 520 140" aria-hidden="true"><path id="squig" d="M10 110 C 80 10, 140 10, 160 70 S 230 140, 270 60 S 360 -10, 380 70 S 470 130, 510 40"/></svg>
+        <h2>أقلام تحديد الشفاه</h2>
+        <p>قوام كريمي سهل الدمج بدرجات من النود حتى الأحمر الكلاسيكي. مرّري للأسفل لتنساب الدرجات أمامك.</p>
+      </div>
+      <div class="track" id="track"></div>
+      <div class="pbar"><i id="pbar"></i></div>
+    </div>
+  </section>
+
+  <section class="scene" id="mosaic">
+    <div class="stage">
+      <div class="mgrid" id="mgrid"></div>
+      <p class="mcap muted" id="mcap">في Bellora نؤمن أن الجمال يبدأ من العناية الصحيحة</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-h"><h2>تسوّقي حسب القسم</h2></div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-h"><h2>العيون والحواجب</h2><a href="#makeup">عرض كل المكياج ←</a></div>
+      <div class="grid" id="eyes"></div>
+    </div>
+  </section>
+
+  <section class="promise">
+    <div class="wrap pgrid">
+      <div><b>شحن سريع</b><span>لجميع مناطق السعودية</span></div>
+      <div><b>مكونات طبيعية المنشأ</b><span>تصل إلى 97% في منتجات العناية بالبشرة</span></div>
+      <div><b>تركيبات نباتية</b><span>منتجات العناية بالبشرة نباتية (Vegan) ومصنوعة في إسبانيا</span></div>
+      <div><b>استبدال واسترجاع</b><span>خلال 7 أيام من الاستلام وفق سياسة المتجر</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- CATEGORY -->
+<div class="view" id="v-cat">
+  <div class="phead"><div class="wrap">
+    <div class="crumb"><a href="#home">الرئيسية</a> / <span id="catCrumb"></span></div>
+    <h1 id="catTitle"></h1><p id="catDesc"></p>
+  </div></div>
+  <div class="wrap">
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="catGrid" style="padding-bottom:100px"></div>
+  </div>
+</div>
+
+<!-- PRODUCT -->
+<div class="view" id="v-prod">
+  <div class="wrap pd" id="pd"></div>
+  <div class="wrap rel"><div class="sec-h"><h2>قد يعجبك أيضًا</h2></div><div class="grid" id="relGrid"></div></div>
+</div>
+
+<!-- ABOUT -->
+<div class="view" id="v-about">
+  <div class="phead"><div class="wrap">
+    <div class="crumb"><a href="#home">الرئيسية</a> / من نحن</div>
+    <h1>من نحن</h1>
+  </div></div>
+  <div class="wrap about">
+    <p class="intro">مرحبًا بك في Bellora — وجهتك الموثوقة لاكتشاف منتجات تجميل وعناية بالبشرة تجمع بين الجودة، الفخامة، والنتائج الملموسة. في Bellora نؤمن أن الجمال يبدأ من العناية الصحيحة، لذلك اخترنا لك منتجات بعناية.</p>
+    <div class="sec-h"><h2>سياسة الاستبدال والاسترجاع</h2></div>
+    <p class="muted" style="margin:-16px 0 26px">في بيلورا، نسعى لتقديم تجربة تسوق مميزة، ونحرص على رضا عملائنا وجودة المنتجات المقدمة لهم.</p>
+    <div class="policy">
+      <article><h3>أولًا: شروط الاستبدال والاسترجاع</h3><ol>
+        <li>يمكن طلب الاستبدال أو الاسترجاع خلال 7 أيام من تاريخ استلام المنتج، وفقًا للشروط والاستثناءات النظامية.</li>
+        <li>يشترط للاستبدال الاختياري أن يكون المنتج غير مفتوح، وغير مستخدم وبعبوته الأصلية المغلقة، مع سلامة أختام الحماية إن وجدت.</li>
+        <li>لا يُقبل استرجاع المنتجات المفتوحة أو التي أزيلت أختام الحماية عنها، متى ترتب على ذلك عدم إمكانية إعادة بيعها لأسباب صحية، وفقاً للأنظمة المعمول بها.</li>
+        <li>يحق للمتجر فحص المنتج قبل قبول الاستبدال أو الاسترجاع للتحقق من استيفائه للشروط.</li>
+        <li>لا تؤثر هذه الشروط على حقوق العميل النظامية في حال وجود عيب مصنعي أو تلف أو استلام منتج غير مطابق للطلب.</li></ol></article>
+      <article><h3>ثانيًا: تكاليف الشحن</h3><ol>
+        <li>يتحمل العميل تكاليف الشحن الفعلية عند الاستبدال أو الاسترجاع الاختياري، داخل المملكة أو خارجها، وفقاً للأنظمة المطبقة.</li>
+        <li>يتحمل متجر بيلورا تكاليف الشحن اللازمة لمعالجة الحالات الناتجة عن عيب في المنتج أو خطأ من المتجر، وفقاً للحقوق النظامية للعميل.</li>
+        <li>يجب التنسيق مع خدمة العملاء قبل إعادة شحن أي منتج.</li></ol></article>
+      <article><h3>ثالثًا: استرداد المبالغ</h3><ol>
+        <li>تبدأ إجراءات استرداد المبلغ خلال 7 أيام عمل من تاريخ قبول الاسترجاع، مع مراعاة المدد النظامية.</li>
+        <li>يتم استرداد المبلغ عن طريق التحويل البنكي، أو من خلال وسيلة الدفع الأصلية إذا تطلبت الأنظمة أو إجراءات مزود الدفع ذلك.</li>
+        <li>قد تختلف مدة وصول المبلغ بحسب إجراءات البنك أو مزود خدمة الدفع.</li></ol></article>
+      <article><h3>رابعًا: المنتجات المشمولة بالعروض والهدايا</h3><p>عند استرجاع منتج مشمول بعرض ترويجي أو هدية، تتم تسوية قيمة الطلب وفقًا لشروط العرض المعلنة عند الشراء، وبما لا يتعارض مع حقوق العميل النظامية.</p></article>
+      <article><h3>خامسًا: طريقة تقديم الطلب</h3><p>لطلب الاستبدال أو الاسترجاع، يرجى التواصل مع خدمة عملاء بيلورا عبر واتساب المتجر، مع توضيح رقم الطلب واسم المنتج وسبب الاستبدال أو الاسترجاع، وإرفاق صور عند الحاجة.</p></article>
+      <article><h3>أحكام عامة</h3><p>تخضع هذه السياسة لنظام التجارة الإلكترونية السعودي ولائحته التنفيذية، ولا تؤثر على الحقوق النظامية للمستهلك، بما في ذلك حقوقه في حالات العيوب أو عدم مطابقة المنتجات.</p></article>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="view" id="v-contact">
+  <div class="phead"><div class="wrap">
+    <div class="crumb"><a href="#home">الرئيسية</a> / تواصل معنا</div>
+    <h1>تواصل معنا</h1><p>فريق بيلورا جاهز لخدمتك.</p>
+  </div></div>
+  <div class="wrap contact">
+    <a href="https://wa.me/966569543359"><small>واتساب</small><b>+966 56 954 3359</b></a>
+    <a href="mailto:online.bellora@gmail.com"><small>البريد الإلكتروني</small><b>online.bellora@gmail.com</b></a>
+    <a href="https://www.instagram.com/Bellora.sa"><small>انستقرام</small><b>@Bellora.sa</b></a>
+    <a href="https://www.tiktok.com/@Bellora.sa"><small>تيك توك</small><b>@Bellora.sa</b></a>
+    <a href="https://www.snapchat.com/add/Bellora.sa"><small>سناب شات</small><b>Bellora.sa</b></a>
+    <a href="https://x.com/Bellora.sa"><small>إكس</small><b>@Bellora.sa</b></a>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap fgrid">
+    <div><img src="img/logo.png" alt="Bellora بيلورا"><p>مرحبًا بك في Bellora ✨ وجهتك الموثوقة لاكتشاف منتجات تجميل وعناية بالبشرة تجمع بين الجودة، الفخامة، والنتائج الملموسة.</p></div>
+    <div><h4>تسوّقي</h4><ul><li><a href="#makeup">مكياج</a></li><li><a href="#skincare">العناية بالبشرة</a></li></ul></div>
+    <div><h4>روابط مهمة</h4><ul><li><a href="#about">من نحن</a></li><li><a href="#about">سياسة الاستبدال والاسترجاع</a></li><li><a href="#contact">تواصل معنا</a></li></ul></div>
+    <div><h4>تابعينا</h4><ul><li><a href="https://www.instagram.com/Bellora.sa">انستقرام</a></li><li><a href="https://www.tiktok.com/@Bellora.sa">تيك توك</a></li><li><a href="https://www.snapchat.com/add/Bellora.sa">سناب شات</a></li><li><a href="https://x.com/Bellora.sa">إكس</a></li><li>واتساب: <span class="ltr">+966 56 954 3359</span></li></ul></div>
+  </div>
+  <div class="wrap copy"><span>جميع الحقوق محفوظة | 2026 Bellora</span><span>الرقم الضريبي: <span class="ltr">312802888200003</span></span></div>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WA='966569543359';
+let P=[],byId={};
+
+const card=p=>`<a class="card" href="#p-${esc(p.id)}"><div class="ph">${p.promo?`<span class="tag">${esc(p.promo)}</span>`:''}<img loading="lazy" src="${esc(p.img)}" alt="${esc(p.name)}"></div><h3>${esc(p.name)}</h3><p>${esc(p.sub)}</p><div class="foot"><span class="price">${esc(p.price)}<small>${esc(p.cur)}</small></span>${p.sw?`<span class="sw" style="background:${esc(p.sw)}"></span>`:''}</div></a>`;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:0,rootMargin:"0px 0px -5% 0px"});
+const fill=(el,list)=>{el.innerHTML=list.map(card).join('');el.querySelectorAll('.card').forEach((c,i)=>{c.style.transitionDelay=(i%4)*70+'ms';io.observe(c);});};
+
+
+
+function buildHome(){
+  $('trow').innerHTML=[['1608267579','H','#2e9be6'],['2004031838','C','#f29d22'],['522012410','B','#8a55c4']].map(([id,k,c])=>{const p=byId[id];return `<a class="tb" href="#p-${esc(id)}"><div class="bw"><span class="glow" style="background:${c}"></span><img src="img/bottle-${k}.png" alt="${esc(p.name)}"></div><h3>${esc(p.name)}</h3><span class="price">${esc(p.price)}<small>${esc(p.cur)}</small></span><span class="go">اكتشفي ←</span></a>`;}).join('');
+  const liners=P.filter(p=>p.type==='liner');
+  $('track').innerHTML=liners.map(p=>`<a class="lcard" href="#p-${esc(p.id)}" data-sw="${esc(p.sw)}"><div class="ph"><img loading="lazy" src="${esc(p.img)}" alt="${esc(p.name)}"></div><div class="meta"><span class="sw" style="background:${esc(p.sw)}"></span><div><h3>${esc(p.name.replace('قلم تحديد الشفاه بيلورا',''))}</h3><span class="price">${esc(p.price)}<small>${esc(p.cur)}</small></span></div></div></a>`).join('');
+  const m=['1898122881','2004031838','83612555','1608267579',null,'1188792248','722549823','1091590562','522012410'];
+  $('mgrid').innerHTML=m.map(id=>id?`<div class="mt"><img loading="lazy" src="${esc(byId[id].img)}" alt="${esc(byId[id].name)}"></div>`:`<div class="mt c"><div><img src="img/logo.png" alt="Bellora"><p>مكياج · عناية بالبشرة</p></div></div>`).join('');
+  const mk=P.filter(p=>p.cat==='makeup'),sk=P.filter(p=>p.cat==='skincare');
+  $('cats').innerHTML=[['makeup','مكياج',mk,['1898122881','83612555','1188792248']],['skincare','العناية بالبشرة',sk,['2004031838','1859316901','522012410']]].map(([h,t,l,ims])=>`<a class="cat" href="#${h}"><div class="imgs">${ims.map(i=>`<img loading="lazy" src="${esc(byId[i].img)}" alt="">`).join('')}</div><div class="t"><div><h3>${t}</h3><span>${l.length} منتجًا</span></div><span class="arr">←</span></div></a>`).join('');
+  fill($('eyes'),P.filter(p=>p.type==='kohl'||p.type==='brow'));
+}
+
+/* category */
+const CATS={makeup:{t:'مكياج بيلورا',d:'تسوقي تشكيلة مكياج بيلورا: أقلام تحديد شفاه، كحل، وحواجب بألوان متنوعة وجودة عالية. شحن سريع لجميع مناطق السعودية.',chips:[['all','الكل'],['liner','أقلام تحديد الشفاه'],['kohl','أقلام الكحل'],['brow','أقلام الحواجب']]},
+  skincare:{t:'العناية بالبشرة من بيلورا',d:'منظفات وسيرومات بتركيبات نباتية، مصنوعة في إسبانيا.',chips:[['all','الكل'],['cleanse','التنظيف'],['serum','السيرومات']]}};
+let curCat='makeup',curChip='all';
+function showCat(c){
+  curCat=c;curChip='all';const C=CATS[c];
+  $('catCrumb').textContent=c==='makeup'?'مكياج':'العناية بالبشرة';$('catTitle').textContent=C.t;$('catDesc').textContent=C.d;
+  $('chips').innerHTML=C.chips.map(([k,l])=>`<button class="chip${k==='all'?' on':''}" data-k="${k}">${l}</button>`).join('');
+  drawCat();
+}
+function drawCat(){fill($('catGrid'),P.filter(p=>p.cat===curCat&&(curChip==='all'||p.type===curChip)));}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;curChip=b.dataset.k;$('chips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));drawCat();});
+
+/* product */
+function showProd(id){
+  const p=byId[id];if(!p){location.hash='#home';return;}
+  const sib=p.sw?P.filter(x=>x.type===p.type):[];
+  const catName=p.cat==='makeup'?'مكياج':'العناية بالبشرة';
+  const facts=p.info.filter(([k])=>!/العلامة التجارية/.test(k));
+  const wa=`https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، أرغب في طلب: '+p.name)}`;
+  $('pd').innerHTML=`<div class="crumb"><a href="#home">الرئيسية</a> / <a href="#${p.cat}">${catName}</a> / ${esc(p.name)}</div>
+  <div class="pgrid2">
+    <div class="gal"><div class="zoom" id="zoom"><img src="${esc(p.img)}" alt="${esc(p.name)}"><small>مرّري المؤشر للتكبير</small></div></div>
+    <div class="pinfo">
+      ${p.promo?`<span class="promo">${esc(p.promo)}</span>`:''}
+      <h1>${esc(p.name)}</h1>
+      <p class="sub">${esc(p.sub)}</p>
+      <div class="price">${esc(p.price)}<small>${esc(p.cur)}</small></div>
+      ${sib.length>1?`<div class="shades"><p>الدرجات المتوفرة${p.code?` · الدرجة ${esc(p.code)}`:''}</p><div>${sib.map(s=>`<a href="#p-${esc(s.id)}" class="${s.id===p.id?'on':''}" style="background:${esc(s.sw)}" title="${esc(s.name)}" aria-label="${esc(s.name)}"></a>`).join('')}</div></div>`:''}
+      ${facts.length?`<div class="facts">${facts.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}
+      <div class="acts"><a class="btn" href="${esc(p.url)}">اشتري الآن من المتجر</a><a class="btn wa" href="${wa}">اطلبي عبر واتساب</a></div>
+      <p class="ship">شحن سريع لجميع مناطق السعودية · استبدال واسترجاع خلال 7 أيام وفق <a href="#about">سياسة المتجر</a></p>
+      <div class="desc" id="desc">${p.desc}</div>
+    </div>
+  </div>`;
+  $('desc').querySelectorAll('h2').forEach(h=>{if(/المكونات/.test(h.textContent)){const n=h.nextElementSibling;if(n&&/UL|OL/.test(n.tagName))n.classList.add('ingr');}});
+  const z=$('zoom'),zi=z.querySelector('img');
+  z.addEventListener('pointermove',e=>{const r=z.getBoundingClientRect();zi.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;z.classList.add('z');});
+  z.addEventListener('pointerleave',()=>z.classList.remove('z'));
+  const rel=P.filter(x=>x.id!==p.id&&x.cat===p.cat&&x.type!==p.type).concat(P.filter(x=>x.id!==p.id&&x.type===p.type)).slice(0,4);
+  fill($('relGrid'),rel);
+  document.title=p.name+' | Bellora';
+}
+
+/* router */
+function route(){
+  const h=location.hash.slice(1)||'home';
+  let v='home';
+  if(h==='makeup'||h==='skincare'){v='cat';showCat(h);}
+  else if(h.startsWith('p-')){v='prod';showProd(h.slice(2));}
+  else if(h==='about'||h==='contact')v=h;
+  if(v!=='prod')document.title='Bellora';
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('#menu a').forEach(a=>a.classList.toggle('on',a.dataset.r===(v==='cat'?h:v)));
+  $('menu').classList.remove('open');
+  scrollTo(0,0);frame();
+}
+addEventListener('hashchange',route);
+$('burger').addEventListener('click',()=>$('menu').classList.toggle('open'));
+
+/* scroll engine */
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight));};
+const len=$('squig').getTotalLength();$('squig').style.strokeDasharray=len;
+const RING={W:998,H:989,cx:506.04,cy:331.19,r:104};
+const RIG={C:{W:405,H:1284,split:458,collar:303,nx:211/405}};
+const PIP={W:34,H:167,collar:105};
+const CROWN=9;let lastY=scrollY,V=0;const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('crown').innerHTML='<b></b>'.repeat(CROWN);
+/* falling streaks */
+const fx=$('fx'),fc=fx.getContext('2d');let FP=[];
+function fxSize(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio;FP=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),z:Math.random()*.8+.2}));}
+fxSize();addEventListener('resize',fxSize);
+function fxTick(f,v,p){fc.clearRect(0,0,fx.width,fx.height);if(!f)return;const W=fx.width,H=fx.height,a=Math.sin(f*Math.PI);
+  for(const s of FP){s.y-=(.004+v*.03)*s.z;if(s.y<-.1)s.y=1.1;const len=(8+v*90)*s.z*devicePixelRatio;
+    fc.strokeStyle=`rgba(${s.z>.6?'242,157,34':'201,161,115'},${a*.55*s.z})`;fc.lineWidth=s.z*2.2*devicePixelRatio;fc.lineCap='round';
+    fc.beginPath();fc.moveTo(s.x*W,s.y*H);fc.lineTo(s.x*W,s.y*H+len);fc.stroke();}}
+(function loop(){V=V*.82+clamp(Math.abs(scrollY-lastY)/40,0,1.6)*.18;lastY=scrollY;if($('v-home').classList.contains('on')&&scrollY<$('film').offsetHeight)frame();requestAnimationFrame(loop);})();
+/* hero sparkle */
+const sp=$('spark'),sx=sp.getContext('2d');let SP=[];
+function spSize(){sp.width=innerWidth*devicePixelRatio;sp.height=innerHeight*devicePixelRatio;SP=Array.from({length:50},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.4,t:Math.random()*6}));}
+spSize();addEventListener('resize',spSize);
+(function spl(){if(!REDUCE&&$('veil').style.visibility!=='hidden'){sx.clearRect(0,0,sp.width,sp.height);for(const s of SP){s.t+=.02;s.y-=.0004;if(s.y<0)s.y=1;sx.globalAlpha=.25+Math.sin(s.t)*.25+.25;sx.fillStyle='#c9a173';sx.beginPath();sx.arc(s.x*sp.width,s.y*sp.height,s.r*devicePixelRatio,0,7);sx.fill();}}requestAnimationFrame(spl);})();
+function frame(){
+  $('hdr').classList.toggle('solid',scrollY>30||!$('v-home').classList.contains('on'));
+  if(!$('v-home').classList.contains('on')||!P.length)return;
+  /* film */
+  let p=prog($('film'));
+  const vel=V;
+  const W=innerWidth,H=innerHeight,cxs=W/2,cys=H*.36;
+  /* 1 · through the ring */
+  const zp=clamp(p/.17),Z=Math.exp(Math.log(46)*(zp**1.6));
+  const L=$('mono'),lw=Math.min(W*.5,H*.36,380),ls=lw/RING.W;
+  $('heroT').style.top=(cys+(RING.H-RING.cy)*ls+22)+'px';
+  L.style.width=lw+'px';
+  L.style.transform=`translate(${cxs}px,${cys}px) scale(${Z}) translate(${-RING.cx*ls}px,${-RING.cy*ls}px)`;
+  const hole=RING.r*ls*Z*.98;
+  const mk=`radial-gradient(circle at ${cxs}px ${cys}px, transparent ${hole}px, #000 ${hole+1}px)`;
+  $('veil').style.webkitMaskImage=mk;$('veil').style.maskImage=mk;
+  $('veil').style.visibility=zp>=1?'hidden':'visible';
+  $('heroT').style.opacity=1-clamp(zp*5);$('heroT').style.transform=`translateY(${zp*120}px)`;
+  /* studio camera */
+  const st=$('studio'),rig=$('rig');
+  const rh=rig.offsetHeight,rw=rig.offsetWidth,R=RIG.C;
+  const lift=ease(clamp((p-.22)/.14));
+  const capH=rh*R.split/R.H,pipH=rh*PIP.H*R.collar/PIP.collar/R.H,pipW=rw*PIP.W*R.collar/PIP.collar/R.W;
+  const pipX=rw*R.nx-pipW/2,liftY=-(pipH+rh*.05)*lift,side=ease(clamp((p-.31)/.07)),liftX=-rw*1.05*side;
+  $('rcap').style.height=capH+'px';$('rbody').style.top=capH+'px';$('rbody').style.height=(rh-capH)+'px';
+  const pp=$('pip');pp.style.width=pipW+'px';pp.style.height=pipH+'px';pp.style.left=pipX+'px';pp.style.top=(capH-2)+'px';
+  const tilt=-6*lift;
+  $('rcap').style.transform=pp.style.transform=`translate(${liftX}px,${liftY+side*rh*.12}px) rotate(${tilt*(1-side)}deg)`;
+  $('rcap').style.transformOrigin=pp.style.transformOrigin=`${rw*R.nx}px ${capH}px`;
+  /* camera: zoom out from ring → frame → push to tip → fall */
+  const intro=1.9-ease(clamp((p-.1)/.12))*.9;
+  const push=ease(clamp((p-.3)/.12));
+  const fall=clamp((p-.45)/.27),fe=fall**1.35;
+  const sc=intro*(1+push*.18);
+  const tipRX=rw*R.nx+liftX,tipRY=capH+pipH+liftY+side*rh*.12;
+  const tipX0=W/2-rw/2+tipRX,tipY0=H/2-rh/2+tipRY;
+  const Tx=(W/2-W/2-(tipX0-W/2)*sc)*push,Ty=(H*.62-H/2-(tipY0-H/2)*sc)*push;
+  st.style.transformOrigin='50% 50%';
+  st.style.transform=`translate(${Tx}px,${Ty-fe*H*1.3}px) scale(${sc})`;
+  st.style.filter=fall>0&&fall<1?`blur(${Math.min(6,vel*5*(1-fall*.3))}px)`:'none';
+  /* drop */
+  const d=$('drop'),form=clamp((p-.36)/.09);
+  const tipSX=W/2+Tx+(tipX0-W/2)*sc,tipSY=H/2+Ty+(tipY0-H/2)*sc;
+  let dx=tipSX,dy=tipSY,ds=(.25+form*.75)*Math.min(1.2,sc*.9),dsy=1;
+  if(fall>0){const t=ease(clamp(fall/.2));dy=tipSY+(H*.5-tipSY)*t;ds=ds+fe*2.2;dsy=1+vel*.25;}
+  const imp=clamp((p-.72)/.08);
+  if(imp>0){dy=H*.5+imp*H*.26;ds*=1-imp*.6;}
+  d.style.opacity=form>0&&imp<.9?1:0;
+  d.style.transform=`translate(${dx}px,${dy}px) scale(${ds*.6},${ds*.6*dsy*(form<1?(.8+form*.2):1)})`;
+  /* passing words */
+  const ws=$('words').children;
+  [...ws].forEach((w,i)=>{const lp=clamp((fall-.08-i*.13)/.42);w.style.opacity=lp>0&&lp<1?Math.sin(lp*Math.PI):0;
+    w.style.transform=`translate(${(i%2?-1:1)*W*.1+W/2}px,${H*1.1-lp*H*1.5}px) translateX(-50%) scale(${.8+lp*.5})`;});
+  /* captions */
+  const c1=clamp((p-.16)/.05)*(1-clamp((p-.33)/.05)),c2=clamp((p-.38)/.04)*(1-clamp((p-.47)/.04));
+  $('t1').style.opacity=c1;$('t1').style.transform=`translateY(calc(-50% + ${(1-c1)*30}px))`;
+  $('t2').style.opacity=c2;$('t2').style.transform=`translateY(calc(-50% + ${(1-c2)*30}px))`;
+  if(innerWidth<=700){$('t1').style.transform=$('t2').style.transform='none';}
+  /* pool + impact */
+  const rise=ease(clamp((p-.62)/.12));
+  $('pool').style.transform=`translateY(${-rise*H*.42}px)`;
+  [...$('rings').children].forEach((r,i)=>{const q=clamp((imp-i*.12)/.7);r.style.opacity=q>0&&q<1?(1-q):0;r.style.transform=`scale(${.2+q*(3+i)})`;});
+  [...$('crown').children].forEach((b,i)=>{const a=-Math.PI*(.12+.76*i/(CROWN-1)),q=clamp((imp-.05)/.6),v=(90+((i*37)%60))*Math.min(1,W/900);
+    b.style.opacity=q>0&&q<1?1-q*.6:0;b.style.transform=`translate(${Math.cos(a)*v*q*2}px,${Math.sin(a)*v*q*2.4+ 320*q*q}px) scale(${1-q*.5})`;});
+  $('flash').style.opacity=imp>0?Math.sin(clamp(imp/.6)*Math.PI)*.9:0;
+  /* trio */
+  const trv=ease(clamp((p-.8)/.14));
+  $('trio').style.opacity=trv;$('trio').classList.toggle('live',trv>.6);
+  [...$('trow').children].forEach((b,i)=>{const q=ease(clamp((p-.8-(i===1?0:.03))/.12));b.style.transform=`translateY(${(1-q)*H*.5}px)`;});
+  if(!REDUCE)fxTick(fall>0&&fall<1?fall:0,vel,p);
+  /* liners sideways */
+  p=prog($('liners'));
+  const tr=$('track'),max=Math.max(0,tr.scrollWidth-innerWidth);
+  tr.style.transform=`translateX(${p*max}px)`;$('pbar').style.width=p*100+'%';
+  $('squig').style.strokeDashoffset=len*(1-clamp(p*1.6));
+  const cards=tr.children;if(cards.length){const ci=Math.min(cards.length-1,Math.floor(p*cards.length));$('squig').style.stroke=cards[ci].dataset.sw;}
+  /* mosaic zoom-out */
+  p=prog($('mosaic'));const m=ease(clamp(p/.8));
+  $('mgrid').style.transform=`scale(${3.3-m*2.3})`;$('mcap').style.opacity=clamp((p-.75)*4);
+}
+let tk=false;
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{frame();tk=false;});}},{passive:true});
+addEventListener('resize',frame);
+
+const KEY=['img/logo-hi.png','img/body-C.png','img/cap-C.png','img/pipette.png','img/bottle-H.png','img/bottle-C.png','img/bottle-B.png'];
+const pre=Promise.all(KEY.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{r();const b=$('ldbar');if(b)b.style.width=(+b.dataset.n+1)/KEY.length*100+'%',b.dataset.n=+b.dataset.n+1;};i.src=u;})));
+Promise.all([fetch('products.json').then(r=>r.json()),pre]).then(([d])=>{
+  P=d;P.forEach(p=>byId[p.id]=p);buildHome();route();
+  $('loading').style.opacity=0;setTimeout(()=>$('loading').remove(),700);
+}).catch(()=>{$('loading').innerHTML='<p>تعذّر تحميل المنتجات، حدّثي الصفحة.</p>';});
+}
+</script>
+</body>
+</html>
