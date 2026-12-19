@@ -39,6 +39,73 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .burger{display:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}
 @media(max-width:860px){.menu{position:fixed;inset:76px 0 auto;flex-direction:column;gap:0;background:var(--bg);padding:10px 24px 24px;box-shadow:0 20px 40px rgba(59,36,48,.08);display:none}.menu.open{display:flex}.menu a{display:block;padding:14px 0;border-bottom:1px solid var(--line)}.burger{display:grid;place-items:center}.bar .btn{display:none}}
 
+/* header tools */
+.tools{display:flex;align-items:center;gap:8px}
+.ic{position:relative;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;transition:border-color .3s}
+.ic:hover{border-color:var(--rose)}
+.ic svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.7}
+.ic b{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+.ic b:empty{display:none}
+.more{position:relative}
+.more>button{background:none;border:0;cursor:pointer;font-size:15px;padding:8px 0}
+.more ul{position:absolute;top:100%;inset-inline-start:-14px;min-width:200px;list-style:none;margin:0;padding:10px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(59,36,48,.12);display:none}
+.more:hover ul,.more:focus-within ul{display:block}
+.more ul a{display:block;padding:8px 12px;border-radius:10px}
+.more ul a::after{display:none}
+.more ul a:hover{background:var(--pink)}
+@media(max-width:860px){.more ul{position:static;display:block;box-shadow:none;padding:0 0 0 0;background:none}.more>button{display:none}}
+/* drawer + search */
+.shade{position:fixed;inset:0;z-index:80;background:rgba(59,36,48,.35);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}
+.shade.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;z-index:90;width:min(420px,100vw);background:var(--bg);display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 60px rgba(59,36,48,.18)}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid var(--line)}
+.dh h3{font-size:20px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px}
+.bl{flex:1;overflow:auto;padding:12px 24px}
+.bi{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.bi img{width:72px;height:88px;object-fit:cover;border-radius:14px;background:#fff}
+.bi h4{margin:0 0 6px;font-size:14px;font-weight:500;line-height:1.5}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;background:#fff}
+.qty button{width:36px;height:36px;border:0;background:none;cursor:pointer;font-size:17px}
+.qty span{min-width:22px;text-align:center;font-size:14px}
+.rm{border:0;background:none;color:var(--mute);cursor:pointer;font-size:13px;text-decoration:underline}
+.df{padding:20px 24px 26px;border-top:1px solid var(--line);display:grid;gap:12px}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:600}
+.df small{color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:60px 0}
+.srch{position:fixed;inset:0 0 auto;z-index:90;background:var(--bg);padding:22px clamp(16px,4vw,40px) 30px;transform:translateY(-105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 20px 60px rgba(59,36,48,.15);max-height:86vh;display:flex;flex-direction:column}
+.srch.on{transform:none}
+.srch .row{display:flex;gap:10px;max-width:900px;width:100%;margin:0 auto}
+.srch input{flex:1;min-height:54px;border-radius:99px;border:1px solid var(--line);background:#fff;padding:0 24px;font:16px "Readex Pro",sans-serif;color:var(--ink)}
+.sres{max-width:900px;width:100%;margin:16px auto 0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.sres a{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:8px;text-decoration:none}
+.sres img{width:54px;height:64px;object-fit:cover;border-radius:10px}
+.sres h4{margin:0;font-size:14px;font-weight:500;line-height:1.5}
+.sres span{font-size:13px;color:var(--mute)}
+.toast{position:fixed;bottom:24px;left:50%;z-index:95;transform:translate(-50%,140%);background:var(--ink);color:#fff;border-radius:99px;padding:12px 22px;font-size:15px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.toast.on{transform:translate(-50%,0)}
+/* product buy row */
+.buy{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.buy .qty button{width:44px;height:46px}
+.links{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.links a{color:var(--bronze)}
+/* serum animated gallery */
+.anim{position:relative;border-radius:30px;overflow:hidden;aspect-ratio:4/5;background:radial-gradient(90% 70% at 50% 35%,#fff,#fff6f8 50%,#fbe4eb)}
+.anim .rg{position:absolute;left:50%;top:58%;height:62%;transform:translate(-50%,-50%)}
+.anim .rg img{position:absolute;max-width:none}
+.anim .fl{position:absolute;left:50%;top:92%;width:60%;height:7%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(59,36,48,.22),transparent)}
+.anim .lift{animation:lift 5s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes lift{0%,8%{transform:none}28%{transform:translate(0,var(--ly))}40%,78%{transform:translate(var(--lx),calc(var(--ly) + var(--dy)))}92%,100%{transform:none}}
+.anim .dp{position:absolute;width:30px;height:42px;margin-left:-15px;opacity:0;animation:dp 5s linear infinite;transform-origin:50% 10%}
+@keyframes dp{0%,44%{opacity:0;transform:scale(.2)}52%{opacity:1;transform:scale(1)}58%{opacity:1;transform:translateY(0) scale(1,1.1)}70%{opacity:1;transform:translateY(var(--fall)) scale(1)}72%,100%{opacity:0;transform:translateY(var(--fall)) scale(1)}}
+.anim .sp{position:absolute;width:90px;height:16px;margin:-8px 0 0 -45px;border-radius:50%;border:2px solid;opacity:0;animation:sp 5s ease-out infinite}
+@keyframes sp{0%,69%{opacity:0;transform:scale(.2)}72%{opacity:.8}90%,100%{opacity:0;transform:scale(1.8)}}
+.thumbs{display:flex;gap:10px;margin-top:12px}
+.thumbs button{width:72px;height:72px;border-radius:16px;border:2px solid transparent;background:#fff;cursor:pointer;padding:0;overflow:hidden}
+.thumbs button.on{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:contain}
+.thumbs .tv{display:grid;place-items:center;font-size:12px;color:var(--bronze);background:radial-gradient(#fff,#fbe4eb)}
 /* views */
 .view{display:none}.view.on{display:block}
 
@@ -265,9 +332,21 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
       <li><a href="#skincare" data-r="skincare">العناية بالبشرة</a></li>
       <li><a href="#about" data-r="about">من نحن</a></li>
       <li><a href="#contact" data-r="contact">تواصل معنا</a></li>
+      <li class="more"><button type="button">المزيد ▾</button><ul>
+        <li><a href="https://bellorasa.com/العناية-بالشعر/c1561227703">العناية بالشعر</a></li>
+        <li><a href="https://bellorasa.com/-/c1625624120">بكجات</a></li>
+        <li><a href="https://bellorasa.com/العطور/c35866433">العطور</a></li>
+        <li><a href="https://bellorasa.com/معطرات-الجسم/c701924675">معطرات الجسم</a></li>
+        <li><a href="https://bellorasa.com/العود-والمبثوث/c1544054338">العود والمبثوث</a></li>
+        <li><a href="https://bellorasa.com/لبان/c2090130533">لبان</a></li>
+        <li><a href="https://bellorasa.com/blog">المدونة</a></li>
+      </ul></li>
     </ul>
-    <a class="btn line" href="#makeup">تسوّقي الآن</a>
-    <button class="burger" id="burger" aria-label="القائمة">☰</button>
+    <div class="tools">
+      <button class="ic" id="sBtn" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      <button class="ic" id="bBtn" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><b id="bCount"></b></button>
+      <button class="burger" id="burger" aria-label="القائمة">☰</button>
+    </div>
   </div>
 </header>
 
@@ -411,6 +490,14 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
   </div>
 </div>
 </main>
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="bag" aria-label="سلة التسوق">
+  <div class="dh"><h3>سلة التسوق</h3><button class="x" id="bClose" aria-label="إغلاق">✕</button></div>
+  <div class="bl" id="bList"></div>
+  <div class="df" id="bFoot"><div class="tot"><span>المجموع</span><span id="bTotal"></span></div><a class="btn wa" id="bSend" href="#">إرسال الطلب عبر واتساب</a><small>يُرسل طلبك لخدمة عملاء بيلورا على واتساب: <span class="ltr">+966 56 954 3359</span> لتأكيد الطلب والشحن.</small></div>
+</aside>
+<div class="srch" id="srch" role="search"><div class="row"><input id="sIn" type="search" placeholder="ابحثي عن منتج: سيروم، كحل، نود…" aria-label="بحث في المنتجات" autocomplete="off"><button class="x" id="sClose" aria-label="إغلاق">✕</button></div><div class="sres" id="sRes"></div></div>
+<div class="toast" id="toast"></div>
 
 <footer>
   <div class="wrap fgrid">
@@ -470,7 +557,7 @@ function showProd(id){
   const wa=`https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، أرغب في طلب: '+p.name)}`;
   $('pd').innerHTML=`<div class="crumb"><a href="#home">الرئيسية</a> / <a href="#${p.cat}">${catName}</a> / ${esc(p.name)}</div>
   <div class="pgrid2">
-    <div class="gal"><div class="zoom" id="zoom"><img src="${esc(p.img)}" alt="${esc(p.name)}"><small>مرّري المؤشر للتكبير</small></div></div>
+    <div class="gal">${SRM[p.id]?serumAnim(p):''}<div class="zoom" id="zoom" ${SRM[p.id]?'hidden':''}><img src="${esc(p.img)}" alt="${esc(p.name)}"><small>مرّري المؤشر للتكبير</small></div>${SRM[p.id]?`<div class="thumbs"><button class="tv on" data-g="anim" aria-label="الحركة">القطارة</button><button data-g="zoom" aria-label="صورة المنتج"><img src="${esc(p.img)}" alt=""></button></div>`:''}</div>
     <div class="pinfo">
       ${p.promo?`<span class="promo">${esc(p.promo)}</span>`:''}
       <h1>${esc(p.name)}</h1>
@@ -478,12 +565,17 @@ function showProd(id){
       <div class="price">${esc(p.price)}<small>${esc(p.cur)}</small></div>
       ${sib.length>1?`<div class="shades"><p>الدرجات المتوفرة${p.code?` · الدرجة ${esc(p.code)}`:''}</p><div>${sib.map(s=>`<a href="#p-${esc(s.id)}" class="${s.id===p.id?'on':''}" style="background:${esc(s.sw)}" title="${esc(s.name)}" aria-label="${esc(s.name)}"></a>`).join('')}</div></div>`:''}
       ${facts.length?`<div class="facts">${facts.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}
-      <div class="acts"><a class="btn" href="${esc(p.url)}">اشتري الآن من المتجر</a><a class="btn wa" href="${wa}">اطلبي عبر واتساب</a></div>
+      <div class="buy"><span class="qty"><button type="button" id="qMinus" aria-label="إنقاص">−</button><span id="qVal">1</span><button type="button" id="qPlus" aria-label="زيادة">+</button></span><button class="btn" id="addBag" type="button">أضيفي إلى السلة</button><a class="btn wa" href="${wa}">اطلبي عبر واتساب</a></div>
+      <div class="links"><a href="${esc(p.url)}">عرض المنتج في متجر بيلورا ←</a></div>
       <p class="ship">شحن سريع لجميع مناطق السعودية · استبدال واسترجاع خلال 7 أيام وفق <a href="#about">سياسة المتجر</a></p>
       <div class="desc" id="desc">${p.desc}</div>
     </div>
   </div>`;
   $('desc').querySelectorAll('h2').forEach(h=>{if(/المكونات/.test(h.textContent)){const n=h.nextElementSibling;if(n&&/UL|OL/.test(n.tagName))n.classList.add('ingr');}});
+  let q=1;$('qMinus').onclick=()=>{q=Math.max(1,q-1);$('qVal').textContent=q;};$('qPlus').onclick=()=>{q=Math.min(20,q+1);$('qVal').textContent=q;};
+  $('addBag').onclick=()=>{bagAdd(p.id,q);};
+  document.querySelectorAll('.thumbs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.thumbs button').forEach(x=>x.classList.toggle('on',x===b));const a=document.querySelector('.anim');if(a)a.hidden=b.dataset.g!=='anim';$('zoom').hidden=b.dataset.g!=='zoom';});
+  if(SRM[p.id])requestAnimationFrame(()=>rigUp(p));
   const z=$('zoom'),zi=z.querySelector('img');
   z.addEventListener('pointermove',e=>{const r=z.getBoundingClientRect();zi.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;z.classList.add('z');});
   z.addEventListener('pointerleave',()=>z.classList.remove('z'));
@@ -491,6 +583,58 @@ function showProd(id){
   fill($('relGrid'),rel);
   document.title=p.name+' | Bellora';
 }
+
+/* serum animated gallery */
+const SRM={'2004031838':{k:'C',W:405,H:1284,split:458,collar:303,nx:211/405,c:['#fff1d6','#f9b552','#e2840f','#9c4d06'],ring:'#f29d22'},
+  '1608267579':{k:'H',W:340,H:757,split:297,collar:197,nx:173/340,c:['#ffffff','#e6f4ff','#b9dcf7','#7fb6e0'],ring:'#2e9be6'},
+  '522012410':{k:'B',W:425,H:1283,split:457,collar:302,nx:211/425,c:['#f6edff','#d3b4f5','#a979e0','#6d3fae'],ring:'#8a55c4'}};
+const dropSVG=(c,id)=>`<svg viewBox="0 0 100 140" width="100%" height="100%"><defs><radialGradient id="${id}" cx="42%" cy="66%" r="62%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".75" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></radialGradient></defs><path d="M50 2C50 2 90 62 90 92A40 40 0 1 1 10 92C10 62 50 2 50 2Z" fill="url(#${id})" opacity=".95"/><path d="M50 2C50 2 90 62 90 92A40 40 0 1 1 10 92C10 62 50 2 50 2Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><ellipse cx="35" cy="84" rx="8" ry="15" fill="#fff" opacity=".85" transform="rotate(18 35 84)"/></svg>`;
+function serumAnim(p){const S=SRM[p.id];return `<div class="anim" id="anim"><div class="fl"></div><div class="rg" id="rg" style="aspect-ratio:${S.W}/${S.H}"><img class="pip lift" id="aPip" src="img/pipette.png" alt=""><img id="aBody" src="img/body-${S.k}.png" alt="${esc(p.name)}"><img class="lift" id="aCap" src="img/cap-${S.k}.png" alt=""></div><div class="dp" id="aDrop">${dropSVG(S.c,'g'+S.k)}</div><div class="sp" id="aSp" style="border-color:${S.ring}"></div></div>`;}
+function rigUp(p){const S=SRM[p.id],rg=$('rg'),an=$('anim');if(!rg)return;
+  const rh=rg.offsetHeight,rw=rg.offsetWidth,capH=rh*S.split/S.H,pipH=rh*PIP.H*S.collar/PIP.collar/S.H,pipW=rw*PIP.W*S.collar/PIP.collar/S.W;
+  const cap=$('aCap'),body=$('aBody'),pip=$('aPip');
+  cap.style.cssText=`left:0;top:0;width:100%;height:${capH}px`;body.style.cssText=`left:0;top:${capH}px;width:100%;height:${rh-capH}px`;
+  pip.style.cssText=`left:${rw*S.nx-pipW/2}px;top:${capH-2}px;width:${pipW}px;height:${pipH}px`;
+  const ly=-(pipH+rh*.05),lx=-rw*1.05,dy=rh*.1;
+  rg.style.setProperty('--ly',ly+'px');rg.style.setProperty('--lx',lx+'px');rg.style.setProperty('--dy',dy+'px');
+  const r=rg.getBoundingClientRect(),a=an.getBoundingClientRect();
+  const tx=r.left-a.left+rw*S.nx+lx,ty=r.top-a.top+capH+pipH+ly+dy;
+  const d=$('aDrop');d.style.left=tx+'px';d.style.top=(ty-4)+'px';
+  const floorY=a.height*.92;d.style.setProperty('--fall',(floorY-ty-20)+'px');
+  const sp=$('aSp');sp.style.left=tx+'px';sp.style.top=floorY+'px';}
+addEventListener('resize',()=>{const h=location.hash.slice(3);if(location.hash.startsWith('#p-')&&SRM[h])rigUp(byId[h]);});
+
+/* bag */
+let BAG={};try{BAG=JSON.parse(localStorage.getItem('bellora-bag')||'{}')||{};}catch(e){BAG={};}
+const saveBag=()=>{try{localStorage.setItem('bellora-bag',JSON.stringify(BAG));}catch(e){}};
+const money=n=>(Math.round(n*100)/100).toLocaleString('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2});
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
+function bagAdd(id,q){BAG[id]=(BAG[id]||0)+q;saveBag();drawBag();toast('أُضيف إلى السلة ✓');}
+function drawBag(){
+  const ids=Object.keys(BAG).filter(i=>byId[i]&&BAG[i]>0);
+  const n=ids.reduce((a,i)=>a+BAG[i],0),tot=ids.reduce((a,i)=>a+BAG[i]*byId[i].price,0);
+  $('bCount').textContent=n||'';
+  $('bList').innerHTML=ids.length?ids.map(i=>{const p=byId[i];return `<div class="bi"><img src="${esc(p.img)}" alt=""><div><h4>${esc(p.name)}</h4><span class="qty"><button data-a="-" data-i="${esc(i)}" aria-label="إنقاص">−</button><span>${BAG[i]}</span><button data-a="+" data-i="${esc(i)}" aria-label="زيادة">+</button></span></div><div style="text-align:end"><div class="price">${money(p.price*BAG[i])}<small>${esc(p.cur)}</small></div><button class="rm" data-a="x" data-i="${esc(i)}">حذف</button></div></div>`;}).join(''):'<p class="empty">سلتك فارغة.<br><a href="#makeup" style="color:var(--bronze)">ابدئي التسوق</a></p>';
+  $('bFoot').hidden=!ids.length;
+  $('bTotal').innerHTML=`${money(tot)} <small style="font-weight:400;color:var(--mute)">ر.س</small>`;
+  const msg='السلام عليكم، أرغب في طلب المنتجات التالية من بيلورا:\n'+ids.map(i=>`• ${byId[i].name} × ${BAG[i]} = ${money(byId[i].price*BAG[i])} ر.س`).join('\n')+`\nالمجموع: ${money(tot)} ر.س`;
+  $('bSend').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+}
+$('bList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=b.dataset.i;
+  if(b.dataset.a==='+')BAG[i]=Math.min(20,(BAG[i]||0)+1);else if(b.dataset.a==='-')BAG[i]=Math.max(0,(BAG[i]||0)-1);else BAG[i]=0;
+  if(!BAG[i])delete BAG[i];saveBag();drawBag();});
+const openP=(el,on)=>{el.classList.toggle('on',on);$('shade').classList.toggle('on',on);};
+$('bBtn').onclick=()=>{$('srch').classList.remove('on');openP($('bag'),true);};
+$('bClose').onclick=()=>openP($('bag'),false);
+/* search */
+const norm=t=>String(t).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+function doSearch(){const q=norm($('sIn').value.trim());const r=q?P.filter(p=>norm(p.name+' '+p.sub+' '+p.code).includes(q)):P.slice(0,6);
+  $('sRes').innerHTML=r.length?r.map(p=>`<a href="#p-${esc(p.id)}"><img src="${esc(p.img)}" alt=""><div><h4>${esc(p.name)}</h4><span>${esc(p.price)} ${esc(p.cur)}</span></div></a>`).join(''):'<p class="muted">لا توجد نتائج.</p>';}
+$('sIn').addEventListener('input',doSearch);
+$('sBtn').onclick=()=>{openP($('bag'),false);openP($('srch'),true);doSearch();setTimeout(()=>$('sIn').focus(),250);};
+$('sClose').onclick=()=>openP($('srch'),false);
+$('shade').onclick=()=>{openP($('bag'),false);openP($('srch'),false);};
+addEventListener('keydown',e=>{if(e.key==='Escape'){openP($('bag'),false);openP($('srch'),false);}});
 
 /* router */
 function route(){
@@ -502,7 +646,7 @@ function route(){
   if(v!=='prod')document.title='Bellora';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('#menu a').forEach(a=>a.classList.toggle('on',a.dataset.r===(v==='cat'?h:v)));
-  $('menu').classList.remove('open');
+  $('menu').classList.remove('open');openP($('bag'),false);openP($('srch'),false);
   scrollTo(0,0);frame();
 }
 addEventListener('hashchange',route);
@@ -617,7 +761,7 @@ addEventListener('resize',frame);
 const KEY=['img/logo-hi.png','img/body-C.png','img/cap-C.png','img/pipette.png','img/bottle-H.png','img/bottle-C.png','img/bottle-B.png'];
 const pre=Promise.all(KEY.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{r();const b=$('ldbar');if(b)b.style.width=(+b.dataset.n+1)/KEY.length*100+'%',b.dataset.n=+b.dataset.n+1;};i.src=u;})));
 Promise.all([fetch('products.json').then(r=>r.json()),pre]).then(([d])=>{
-  P=d;P.forEach(p=>byId[p.id]=p);buildHome();route();
+  P=d;P.forEach(p=>byId[p.id]=p);buildHome();drawBag();route();
   $('loading').style.opacity=0;setTimeout(()=>$('loading').remove(),700);
 }).catch(()=>{$('loading').innerHTML='<p>تعذّر تحميل المنتجات، حدّثي الصفحة.</p>';});
 }
