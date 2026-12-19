@@ -162,7 +162,7 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .veil{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 30%,#fff9fa,#fde9ef 45%,#f8d5df 100%);will-change:-webkit-mask-image}
 .veil::before{content:"";position:absolute;inset:16px;border:1px solid rgba(201,161,115,.55);border-radius:22px;pointer-events:none}
 .veil .corner{position:absolute;font-size:12.5px;color:var(--mute);letter-spacing:.06em}
-.veil .c1{bottom:30px;inset-inline-start:40px}.veil .c2{bottom:30px;inset-inline-end:40px;direction:ltr}
+.veil .c1{bottom:30px;right:40px}.veil .c2{bottom:30px;left:40px;direction:ltr}
 .mono{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .hero-t{position:absolute;left:0;right:0;top:70%;text-align:center;padding:0 20px;will-change:transform,opacity}
 .hero-t h1{font-size:clamp(30px,5vw,64px);font-weight:600}
@@ -688,7 +688,8 @@ function frame(){
   L.style.width=lw+'px';
   L.style.transform=`translate(${cxs}px,${cys}px) scale(${Z}) translate(${-RING.cx*ls}px,${-RING.cy*ls}px)`;
   const hole=RING.r*ls*Z*.98;
-  const mk=`radial-gradient(circle at ${cxs}px ${cys}px, transparent ${hole}px, #000 ${hole+1}px)`;
+  const ha=(1-ease(clamp((zp-.04)/.3))).toFixed(3);
+  const mk=`radial-gradient(circle at ${cxs}px ${cys}px, rgba(0,0,0,${ha}) ${hole}px, #000 ${hole+1}px)`;
   $('veil').style.webkitMaskImage=mk;$('veil').style.maskImage=mk;
   $('veil').style.visibility=zp>=1?'hidden':'visible';
   $('heroT').style.opacity=1-clamp(zp*5);$('heroT').style.transform=`translateY(${zp*120}px)`;
