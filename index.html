@@ -723,7 +723,7 @@ function frame(){
   const Tx=(W/2-W/2-(tipX0-W/2)*sc)*push,Ty=((innerWidth<=700?.78:.62)*H-H/2-(tipY0-H/2)*sc)*push;
   st.style.transformOrigin='50% 50%';
   st.style.transform=`translate(${Tx}px,${Ty+oy-fe*H*1.3}px) scale(${sc})`;
-  st.style.opacity=1-.45*clamp(fall/.2);
+  st.style.opacity=1-.22*clamp(fall/.2);
   st.style.filter=fall>0&&fall<1?`blur(${Math.min(6,vel*5*(1-fall*.3))}px)`:'none';
   /* drop */
   const d=$('drop'),form=clamp((p-.36)/.09);
