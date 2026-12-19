@@ -120,7 +120,28 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 
 /* film: intro → drop → trio */
-#film{height:820vh}
+#film{height:1500vh}
+.words{display:none!important}
+.tint{position:absolute;inset:0;pointer-events:none;opacity:0;transition:background-color .2s}
+.capshine{position:absolute;pointer-events:none;opacity:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 9px,rgba(255,255,255,.55) 12px,rgba(255,255,255,0) 15px 22px);mix-blend-mode:screen}
+.jp{position:absolute;top:50%;width:min(560px,44vw);display:grid;grid-template-columns:42% 1fr;gap:22px;align-items:center;opacity:0;pointer-events:none;z-index:7;will-change:transform,opacity}
+.jp.L{left:clamp(16px,4vw,64px)}.jp.R{right:clamp(16px,4vw,64px)}
+.jp.on{pointer-events:auto}
+.jp .ph{background:#fff;border-radius:26px;aspect-ratio:4/5;overflow:hidden;box-shadow:0 24px 60px rgba(59,36,48,.12)}
+.jp .ph img{width:100%;height:100%;object-fit:contain}
+.jp .it{opacity:0;transform:translateY(18px);transition:none}
+.jp .k{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;padding:5px 12px;border-radius:99px;margin-bottom:10px}
+.jp h3{font-size:clamp(20px,2.3vw,32px);line-height:1.35;margin:0 0 8px}
+.jp .sb{color:var(--mute);font-size:clamp(13px,1.15vw,15px);margin:0 0 12px;line-height:1.7}
+.jp ul{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.jp li{font-size:clamp(12.5px,1.05vw,14px);line-height:1.6;padding-inline-start:16px;position:relative}
+.jp li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--ac)}
+.jp .ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.jp .ch span{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.jp .pr{display:flex;align-items:center;gap:14px}
+.jp .pr b{font-size:20px}.jp .pr a{font-size:14px;color:var(--ac);font-weight:600}
+@media(max-width:760px){.jp{top:auto;bottom:14px;left:12px!important;right:12px!important;width:auto;grid-template-columns:30% 1fr;gap:12px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border-radius:22px;padding:12px}
+.jp .ph{box-shadow:none}.jp ul li:nth-child(n+3){display:none}.jp .ch span:nth-child(n+3){display:none}.jp h3{font-size:18px}.jp .sb{font-size:12.5px;margin-bottom:8px}}
 #film .stage{background:radial-gradient(120% 90% at 50% 38%,#fff 0%,#fff6f8 38%,#fbe4eb 72%,#f4cdd9 100%)}
 .studio{position:absolute;inset:0;transform-origin:50% 45%;will-change:transform}
 .floor{position:absolute;left:50%;top:79%;width:70vmin;height:9vmin;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(59,36,48,.28),rgba(59,36,48,.08) 60%,transparent)}
@@ -363,6 +384,7 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
     <div class="stage" id="filmStage">
       <div class="words" id="words"><span>يفتح التصبغات</span><span class="o" dir="ltr">Vitamin C</span><span>يوحد لون البشرة</span><span class="o" dir="ltr">30 ml</span><span>إشراقة صحية</span></div>
 
+      <div class="tint" id="tint"></div>
       <div class="studio" id="studio">
         <div class="floor" id="floor"></div>
         <div class="rig" id="rig">
@@ -370,10 +392,19 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
           <img class="body" id="rbody" src="img/body-C.png" alt="سيروم فيتامين سي من بيلورا">
           <img id="rneck" src="img/neck.png" alt="">
           <img class="cap" id="rcap" src="img/cap-C.png" alt="">
+          <div class="capshine" id="cshine" style="-webkit-mask-image:url(img/cap-C.png);mask-image:url(img/cap-C.png)"></div>
         </div>
       </div>
       <canvas id="fx"></canvas>
-      <div class="dropx" id="drop"><svg viewBox="0 0 100 140" aria-hidden="true"><defs><radialGradient id="dg" cx="42%" cy="66%" r="62%"><stop offset="0" stop-color="#fff1d6"/><stop offset=".35" stop-color="#f9b552"/><stop offset=".75" stop-color="#e2840f"/><stop offset="1" stop-color="#9c4d06"/></radialGradient><linearGradient id="dr" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="url(#dg)" opacity=".95"/><path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><ellipse cx="35" cy="84" rx="8" ry="15" fill="#fff" opacity=".85" transform="rotate(18 35 84)"/><ellipse cx="64" cy="114" rx="9" ry="4" fill="#fff" opacity=".35"/><path d="M22 104 Q30 124 52 128" stroke="url(#dr)" stroke-width="3" fill="none"/></svg></div>
+      <div class="dropx" id="drop"><svg viewBox="0 0 100 140" aria-hidden="true"><defs>
+<radialGradient id="dg" cx="42%" cy="66%" r="62%"><stop offset="0" stop-color="#fff1d6"/><stop offset=".35" stop-color="#f9b552"/><stop offset=".75" stop-color="#e2840f"/><stop offset="1" stop-color="#9c4d06"/></radialGradient>
+<radialGradient id="dgB" cx="42%" cy="66%" r="62%"><stop offset="0" stop-color="#f6edff"/><stop offset=".35" stop-color="#c9a3f2"/><stop offset=".75" stop-color="#9a63d8"/><stop offset="1" stop-color="#5e2f9e"/></radialGradient>
+<radialGradient id="dgH" cx="45%" cy="62%" r="65%"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".45" stop-color="#eef7ff" stop-opacity=".55"/><stop offset=".85" stop-color="#cfe6fb" stop-opacity=".55"/><stop offset="1" stop-color="#9cc7ee" stop-opacity=".9"/></radialGradient>
+<linearGradient id="dr" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="cpC"><rect id="rC" x="-5" y="-5" width="110" height="150"/></clipPath><clipPath id="cpB"><rect id="rB" x="-5" y="145" width="110" height="0"/></clipPath><clipPath id="cpH"><rect id="rH" x="-5" y="145" width="110" height="0"/></clipPath></defs>
+<path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="url(#dg)" clip-path="url(#cpC)"/><path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="url(#dgB)" clip-path="url(#cpB)"/><path d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="url(#dgH)" clip-path="url(#cpH)"/>
+<path id="dEdge" d="M50 2 C50 2 90 62 90 92 A40 40 0 1 1 10 92 C10 62 50 2 50 2Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><ellipse cx="35" cy="84" rx="8" ry="15" fill="#fff" opacity=".85" transform="rotate(18 35 84)"/><ellipse cx="64" cy="114" rx="9" ry="4" fill="#fff" opacity=".35"/><path d="M22 104 Q30 124 52 128" stroke="url(#dr)" stroke-width="3" fill="none"/></svg></div>
+      <div class="jp L" id="jp0"></div><div class="jp R" id="jp1"></div><div class="jp L" id="jp2"></div>
       <div class="pool" id="pool"><div class="deep"></div><div class="surf"></div><div class="rings" id="rings"><i></i><i></i><i></i><i></i></div><div class="crown" id="crown"></div></div>
       <div class="flash" id="flash"></div>
       <div class="cap-t" id="t1"><span class="k"><i></i>إشراقة تبدأ اليوم</span><h2>سيروم فيتامين سي</h2><p>يفتح التصبغات، يوحد لون البشرة، ويمنحها إشراقة صحية بتركيبة مستقرة</p></div>
@@ -531,7 +562,13 @@ const fill=(el,list)=>{el.innerHTML=list.map(card).join('');el.querySelectorAll(
 
 
 
-function buildHome(){
+const JRN=[{id:'2004031838',ac:'#e2840f',k:'Vitamin C',bg:'rgba(255,183,94,.20)',sh:'rgba(160,82,10,.35)'},{id:'522012410',ac:'#8a55c4',k:'Bakuchiol',bg:'rgba(186,140,240,.20)',sh:'rgba(94,47,158,.35)'},{id:'1608267579',ac:'#2e8fd6',k:'Hyaluronic Acid',bg:'rgba(140,198,245,.22)',sh:'rgba(60,120,180,.28)'}];
+function buildJourney(){JRN.forEach((j,i)=>{const p=byId[j.id];if(!p)return;
+  const box=document.createElement('div');box.innerHTML=p.desc;const lis=[...box.querySelectorAll('li')].slice(0,3).map(l=>l.textContent.trim());
+  const info=Object.fromEntries(p.info||[]);const chips=[info['الحجم'],info['المكونات الطبيعية المنشأ']&&('طبيعي '+info['المكونات الطبيعية المنشأ']),info['التركيبة'],info['بلد الصنع']&&('صُنع في '+info['بلد الصنع'])].filter(Boolean);
+  const el=$('jp'+i);el.style.setProperty('--ac',j.ac);
+  el.innerHTML=`<div class="ph it"><img src="${esc(p.img)}" alt="${esc(p.name)}"></div><div><span class="k it" dir="ltr" style="background:${j.bg};color:${j.ac}">${esc(j.k)}</span><h3 class="it">${esc(p.name)}</h3><p class="sb it">${esc(p.sub)}</p><ul class="it">${lis.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="ch it">${chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div><div class="pr it"><b>${esc(p.price)} <small>${esc(p.cur)}</small></b><a href="#p-${esc(p.id)}">تفاصيل المنتج ←</a></div></div>`;});}
+function buildHome(){buildJourney();
   $('trow').innerHTML=[['1608267579','H','#2e9be6'],['2004031838','C','#f29d22'],['522012410','B','#8a55c4']].map(([id,k,c])=>{const p=byId[id];return `<a class="tb" href="#p-${esc(id)}"><div class="bw"><span class="glow" style="background:${c}"></span><img src="img/bottle-${k}.png" alt="${esc(p.name)}"></div><h3>${esc(p.name)}</h3><span class="price">${esc(p.price)}<small>${esc(p.cur)}</small></span><span class="go">اكتشفي ←</span></a>`;}).join('');
   const liners=P.filter(p=>p.type==='liner');
   $('track').innerHTML=liners.map(p=>`<a class="lcard" href="#p-${esc(p.id)}" data-sw="${esc(p.sw)}"><div class="ph"><img loading="lazy" src="${esc(p.img)}" alt="${esc(p.name)}"></div><div class="meta"><span class="sw" style="background:${esc(p.sw)}"></span><div><h3>${esc(p.name.replace('قلم تحديد الشفاه بيلورا',''))}</h3><span class="price">${esc(p.price)}<small>${esc(p.cur)}</small></span></div></div></a>`).join('');
@@ -601,7 +638,7 @@ function rigUp(p){const S=SRM[p.id],rg=$('rg'),an=$('anim');if(!rg)return;
   const rh=rg.offsetHeight,rw=rg.offsetWidth,capH=rh*S.split/S.H,pipH=rh*PIP.H*S.collar/PIP.collar/S.H,pipW=rw*PIP.W*S.collar/PIP.collar/S.W;
   const cap=$('aCap'),body=$('aBody'),pip=$('aPip');
   cap.style.cssText=`left:0;top:0;width:100%;height:${capH}px`;body.style.cssText=`left:0;top:${capH}px;width:100%;height:${rh-capH}px`;
-  {const nw=rw*.355,nh=nw*.8;$('aNeck').style.cssText=`left:${rw*S.nx-nw/2}px;top:${capH+rh*.006-nh}px;width:${nw}px;height:${nh}px`;}
+  {const nw=rw*.43,nh=nw*.92;$('aNeck').style.cssText=`left:${rw*S.nx-nw/2}px;top:${capH+rh*.006-nh}px;width:${nw}px;height:${nh}px`;}
   pip.style.cssText=`left:${rw*S.nx-pipW/2}px;top:${capH-2}px;width:${pipW}px;height:${pipH}px`;
   const ly=-(pipH+rh*.05),lx=-rw*1.05,dy=rh*.1;
   const r=rg.getBoundingClientRect(),a=an.getBoundingClientRect();
@@ -696,7 +733,9 @@ function frame(){
   $('hdr').classList.toggle('solid',scrollY>30||!$('v-home').classList.contains('on'));
   if(!$('v-home').classList.contains('on')||!P.length)return;
   /* film */
-  let p=prog($('film'));
+  const PR=prog($('film')),JA=.2314,JB=.84;
+  const J=clamp((PR-JA)/(JB-JA));
+  let p=PR<JA?PR/JA*.45:PR<JB?.45+J*.27:.72+(PR-JB)/(1-JB)*.28;
   const vel=V;
   const W=innerWidth,H=innerHeight,cxs=W/2,cys=H*.36;
   /* 1 · through the ring */
@@ -714,15 +753,16 @@ function frame(){
   /* studio camera */
   const st=$('studio'),rig=$('rig');
   const rh=rig.offsetHeight,rw=rig.offsetWidth,R=RIG.C;
-  const lift=ease(clamp((p-.22)/.14));
+  const uz=clamp((p-.22)/.14),lift=uz<.62?.1*(uz/.62):.1+.9*ease((uz-.62)/.38);
   const capH=rh*R.split/R.H,pipH=rh*PIP.H*R.collar/PIP.collar/R.H,pipW=rw*PIP.W*R.collar/PIP.collar/R.W;
   const pipX=rw*R.nx-pipW/2,liftY=-(pipH+rh*.05)*lift,side=ease(clamp((p-.31)/.07)),liftX=-rw*1.05*side;
-  {const nw=rw*.355,nh=nw*.8,nk=$('rneck');nk.style.cssText=`left:${rw*R.nx-nw/2}px;top:${capH+rh*.006-nh}px;width:${nw}px;height:${nh}px`;}
+  {const nw=rw*.43,nh=nw*.92,nk=$('rneck');nk.style.cssText=`left:${rw*R.nx-nw/2}px;top:${capH+rh*.006-nh}px;width:${nw}px;height:${nh}px`;}
   $('rcap').style.height=capH+'px';$('rbody').style.top=capH+'px';$('rbody').style.height=(rh-capH)+'px';
   const pp=$('pip');pp.style.width=pipW+'px';pp.style.height=pipH+'px';pp.style.left=pipX+'px';pp.style.top=(capH-2)+'px';
-  const tilt=-6*lift;
+  const tilt=uz<.62?Math.sin(uz*40)*.8:-6*ease((uz-.62)/.38);
   $('rcap').style.transform=pp.style.transform=`translate(${liftX}px,${liftY+side*rh*.12}px) rotate(${tilt*(1-side)}deg)`;
   $('rcap').style.transformOrigin=pp.style.transformOrigin=`${rw*R.nx}px ${capH}px`;
+  {const cs=$('cshine');cs.style.cssText+=`;left:0;top:0;width:${rw}px;height:${capH}px;transform:${$('rcap').style.transform};transform-origin:${rw*R.nx}px ${capH}px;opacity:${uz>0&&uz<.66?Math.min(1,uz*8)*(uz>.55?(.66-uz)/.11:1)*.9:0};background-position:${-uz*3*22*8}px 0`;}
   /* camera: zoom out from ring → frame → push to tip → fall */
   const intro=1.9-ease(clamp((p-.1)/.12))*.9;
   const push=ease(clamp((p-.3)/.12));
@@ -732,14 +772,14 @@ function frame(){
   const tipX0=W/2-rw/2+tipRX,tipY0=H/2-rh/2+tipRY;
   const Tx=(W/2-W/2-(tipX0-W/2)*sc)*push,Ty=((innerWidth<=700?.78:.62)*H-H/2-(tipY0-H/2)*sc)*push;
   st.style.transformOrigin='50% 50%';
-  st.style.transform=`translate(${Tx}px,${Ty+oy-fe*H*1.3}px) scale(${sc})`;
+  const fs=ease(clamp(fall/.13));st.style.transform=`translate(${Tx}px,${Ty+oy-fs*H*1.4}px) scale(${sc})`;
   st.style.opacity=1-.22*clamp(fall/.2);
   st.style.filter=fall>0&&fall<1?`blur(${Math.min(6,vel*5*(1-fall*.3))}px)`:'none';
   /* drop */
   const d=$('drop'),form=clamp((p-.36)/.09);
   const tipSX=W/2+Tx+(tipX0-W/2)*sc,tipSY=H/2+Ty+oy+(tipY0-H/2)*sc;
   let dx=tipSX,dy=tipSY,ds=(.25+form*.75)*Math.min(1.2,sc*.9),dsy=1;
-  if(fall>0){const t=ease(clamp(fall/.2));dy=tipSY+(H*.5-tipSY)*t;ds=ds+fe*2.2;dsy=1+vel*.25;}
+  if(fall>0){const t=ease(clamp(fall/.2)),DY=innerWidth<=760?H*.3:H*.5;dy=tipSY+(DY-tipSY)*t;dx=tipSX+(W/2-tipSX)*t;ds=ds+Math.min(fe,.5)*2.6;dsy=1+vel*.25+Math.sin(PR*300)*.03;}
   const imp=clamp((p-.72)/.08);
   if(imp>0){dy=H*.5+imp*H*.26;ds*=1-imp*.6;}
   d.style.opacity=form>0&&imp<.9?1:0;
@@ -749,12 +789,27 @@ function frame(){
   [...ws].forEach((w,i)=>{const lp=clamp((fall-.08-i*.13)/.42);w.style.opacity=lp>0&&lp<1?Math.sin(lp*Math.PI):0;
     w.style.transform=`translate(${(i%2?-1:1)*W*.25+W/2}px,${H*1.1-lp*H*1.5}px) translateX(-50%) scale(${.8+lp*.5})`;});
   /* captions */
-  const NAR=innerWidth<=700,c1=clamp((p-.16)/.05)*(1-clamp(NAR?(p-.2)/.03:(p-.33)/.05)),c2=clamp((p-.38)/.04)*(1-clamp((p-.47)/.04));
+  const NAR=innerWidth<=700,c1=clamp((p-.16)/.05)*(1-clamp(NAR?(p-.2)/.03:(p-.33)/.05)),c2=clamp((p-.38)/.04)*(1-clamp((p-.452)/.012));
   $('t1').style.opacity=c1;$('t1').style.transform=`translateY(calc(-50% + ${(1-c1)*30}px))`;
   $('t2').style.opacity=c2;$('t2').style.transform=`translateY(calc(-50% + ${(1-c2)*30}px))`;
   if(innerWidth<=700){$('t1').style.transform=$('t2').style.transform='none';}
+  /* journey: three serums */
+  {const segs=[[.10,.40],[.40,.70],[.70,.98]];
+   JRN.forEach((j,i)=>{const el=$('jp'+i);const [a,b]=segs[i],q=clamp((J-a)/(b-a));
+     const inn=ease(clamp(q/.25)),out=ease(clamp((q-.85)/.15)),v=J>=a&&J<=b&&PR<JB?inn*(1-out):0;
+     el.style.opacity=v;el.classList.toggle('on',v>.6);const sx=(el.classList.contains('L')?-1:1)*(1-inn)*80;
+     el.style.transform=(innerWidth<=760?'':'translateY(-50%) ')+`translate(${sx}px,${-out*60}px)`;
+     [...el.querySelectorAll('.it')].forEach((it,n)=>{const z=ease(clamp((q-.05-n*.035)/.12));it.style.opacity=z;it.style.transform=`translateY(${(1-z)*18}px)`;});});
+   const bB=ease(clamp((J-.36)/.1)),bH=ease(clamp((J-.66)/.1));
+   const yB=140-bB*150,yH=140-bH*150;
+   $('rH').setAttribute('y',yH);$('rH').setAttribute('height',150);
+   $('rB').setAttribute('y',yB);$('rB').setAttribute('height',Math.max(0,yH-yB));
+   $('rC').setAttribute('y',-5);$('rC').setAttribute('height',Math.max(0,yB+5));
+   const ji=bH>.5?2:bB>.5?1:0;d.style.filter=`drop-shadow(0 8px 14px ${JRN[ji].sh})`;
+   $('dEdge').setAttribute('stroke-opacity',.45+bH*.4);$('dEdge').setAttribute('stroke',bH>.5?'#8fbfe8':'#fff');
+   const tv=PR>JA&&PR<JB?Math.min(1,J/.08)*(1-clamp((J-.95)/.05)):0;const t=$('tint');t.style.opacity=tv;t.style.backgroundColor=JRN[ji].bg;}
   /* pool + impact */
-  const rise=ease(clamp((p-.62)/.12));
+  const rise=ease(clamp((p-.70)/.03));
   $('pool').style.transform=`translateY(${-rise*H*.42}px)`;
   [...$('rings').children].forEach((r,i)=>{const q=clamp((imp-i*.12)/.7);r.style.opacity=q>0&&q<1?(1-q):0;r.style.transform=`scale(${.2+q*(3+i)})`;});
   [...$('crown').children].forEach((b,i)=>{const a=-Math.PI*(.12+.76*i/(CROWN-1)),q=clamp((imp-.05)/.6),v=(90+((i*37)%60))*Math.min(1,W/900);
