@@ -1,0 +1,158 @@
+/* Bellora · FaceGL — renders the model photo with real shade colours.
+   Pigment is laid under the photo's own light (texture and shading survive), and its
+   depth and warmth follow the chosen skin tone so nothing turns grey on deep skin. */
+(function(){
+const IW=1638,IH=2048,BASE=(window.BELLORA_BASE||'');
+const VS='attribute vec2 p;varying vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+const FS=`
+precision highp float;
+varying vec2 q;
+uniform sampler2D uF,uA,uB,uC,uM;
+uniform vec4 uV;            /* cx,cy,1/scale,_ in image uv */
+uniform vec3 uT,uBr,uKo,uLi;
+uniform vec3 uP;            /* reveal brow,kohl,lip */
+uniform float uWL,uCream,uMilk,uFoam,uWet,uTime,uBare,uHasM;
+const vec3 W=vec3(.2126,.7152,.0722);
+const vec3 R=vec3(.650,.300,.189);
+float lum(vec3 c){return dot(c,W);}
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n+17.3));}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(7.1,3.7);a*=.5;}return s;}
+float rev(float p,float s){return smoothstep(s-.018,s+.018,p*1.05-.02);}
+/* translucent pigment: never lighter than the skin allows, takes on its warmth */
+const vec3 LT=vec3(1.17,1.,.84); /* warm studio light on the pigment */
+vec3 pig(vec3 P,float lim){P*=LT;float ls=lum(uT),lp=max(lum(P),1e-4);float dk=clamp(1.-ls/lum(R),0.,1.);
+  vec3 ch=uT/ls;vec3 w=P*mix(vec3(1.),ch,.40+.42*dk);w*=lp/max(lum(w),1e-4);
+  float mx=lim*ls*pow(clamp(lp/.15,.05,1.),.42);return w*min(1.,mx/lp);}
+/* wet foam: packed soap domes → normal.xy, height, id */
+vec4 bub(vec2 p,float sc,float t){p*=sc;vec2 i=floor(p),f=fract(p);vec4 b=vec4(0.);
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float h=h21(i+g+sc);
+    vec2 o=g+.5+.38*vec2(sin(h*40.+t),cos(h*57.+t*.8))-f;float R=.36+.36*fract(h*7.3),z=R*R-dot(o,o);
+    if(z>0.){z=sqrt(z);if(z>b.z)b=vec4(-o/R,z,h);}}
+  return b;}
+void main(){
+  vec2 u=uV.xy+(vec2(q.x,1.-q.y)-.5)*uV.z;
+  vec3 c=pow(texture2D(uF,u).rgb,vec3(2.2));
+  vec3 A=texture2D(uA,u).rgb,B=texture2D(uB,u).rgb,C=texture2D(uC,u).rgb;
+  /* ---- skin tone: the photo gives the light, the chosen tone gives the colour */
+  float rl=lum(c)/lum(R),ls=lum(uT),dk=clamp(1.-ls/lum(R),0.,1.);
+  float lt=clamp(ls/lum(R)-1.,0.,1.);
+  vec3 ch=c/R/max(rl,1e-3);ch=pow(ch,vec3(mix(.86,.38,dk)));
+  float L=rl<1.?pow(rl,mix(1.,1.16,dk)):1.+(rl-1.)*mix(1.,.50,min(1.,lt*1.5));
+  vec3 t=uT*ch*L;
+  t+=vec3(1.,.70,.48)*smoothstep(1.0,1.9,rl)*dk*.050;
+  t=mix(t,1.-.16*exp(-(t-.84)/.16),step(.84,t));
+  if(dk>.05){vec2 k=vec2(5./${IW}.,5./${IH}.);float nb=max(max(texture2D(uA,u+vec2(k.x,0)).r,texture2D(uA,u-vec2(k.x,0)).r),max(texture2D(uA,u+vec2(0,k.y)).r,texture2D(uA,u-vec2(0,k.y)).r));
+    A.r=mix(A.r,max(mix(A.r,smoothstep(0.,.5,A.r),smoothstep(1.05,1.3,length((u*vec2(${IW}.,${IH}.)-vec2(u.x<.4994?624.:1010.,774.))/vec2(112.,48.)))),nb*(1.-smoothstep(.12,.34,lum(c)))*smoothstep(.0,.12,c.r*.8-c.b+.05)*smoothstep(1.05,1.3,length((u*vec2(${IW}.,${IH}.)-vec2(u.x<.4994?624.:1010.,774.))/vec2(112.,48.)))),min(1.,dk*1.6));
+    vec2 el=(u*vec2(${IW}.,${IH}.)-vec2(u.x<.4994?624.:1010.,774.))/vec2(104.,44.);c*=1.-.30*dk*(1.-smoothstep(.75,1.05,length(el)));}
+  vec3 o=mix(c,t,A.r);
+  float qn=clamp(lum(o)/ls,0.,1.4);
+  float M_clean=0.,M_cream=0.,M_foam=0.;vec3 m0=vec3(0.);
+  if(uHasM>.5){m0=texture2D(uM,u).rgb;M_clean=m0.g;M_cream=m0.r*C.b;M_foam=m0.b*C.b;}
+  float keep=(1.-M_clean)*(1.-uBare);
+  vec3 bare=o;
+  /* ---- brows */
+  float mb=uP.x<=0.?0.:A.b*rev(uP.x,B.b);
+  vec3 pb=pig(uBr,.52)*mix(.42,1.18,smoothstep(.05,.95,qn));
+  o=mix(o,pb,mb*.92*keep);
+  /* ---- kohl */
+  float rk=uP.y<=0.?0.:rev(uP.y,B.b);
+  float mu=B.r*(1.-uWL)*rk,mw=B.g*rk;
+  vec3 pk=pig(uKo,.40)*mix(.36,.82,smoothstep(.03,.10,lum(uKo)))*mix(.7,1.12,qn);
+  o=mix(o,pk,mu*.96*keep);
+  vec3 pw=uWL>.5?uKo*mix(vec3(1.),uT/R,.25*dk)*.93:pk;
+  o=mix(o,pw,mw*mix(.9,.86,uWL)*keep);
+  /* ---- lips: one even colour edge to edge */
+  float rlp=uP.z<=0.?0.:rev(uP.z,B.b);
+  float D=C.r*2.;
+  vec3 nl=vec3(.521,.133,.097)*mix(vec3(1.),uT/R,.85);vec3 PL=uLi*LT*pow(uT/R,vec3(.62*dk));PL=mix(PL,nl,.14+.08*dk);{float y=lum(PL);PL=max(vec3(0.),mix(vec3(y),PL,1.12+.10*dk*(1.-smoothstep(.5,.9,(PL.r-PL.b)/max(PL.r,1e-3)))));float mx=ls*(1.2+.35*dk);if(dk>.02)PL*=min(1.,mix(1.,mx/y,min(1.,dk*2.)));}
+  vec3 pl=PL*pow(clamp(D,.05,1.7),1.08)*(1.-.20*C.g)+vec3(1.,.9,.88)*max(0.,D-1.16)*.20;
+  o=mix(o,pl,smoothstep(.12,.75,A.g)*rlp*.93*keep);
+  if(uHasM>.5){
+    vec2 e=vec2(1.6/${IW}.,1.6/${IH}.);vec2 pu=u*vec2(${IW}.,${IH}.)/100.;
+    float form=mix(mix(.74,1.04,smoothstep(.25,1.5,rl)),.97,smoothstep(.0,.35,A.b));
+    /* ---- balm: creamy, then milky once water touches it */
+    if(uCream>.001&&M_cream>.003){
+      vec2 w=vec2(fbm(pu*.55+uTime*.02),fbm(pu*.55+9.3));vec2 d=vec2(.07,0.);
+      #define HC(p) (fbm((p)*.95+w*1.5)+.22*fbm((p)*vec2(3.4,1.3)+w*3.))
+      float n0=HC(pu),n1=HC(pu+d.xy),n2=HC(pu+d.yx);
+      float s1=texture2D(uM,u+vec2(e.x*5.,0)).r-texture2D(uM,u-vec2(e.x*5.,0)).r,s2=texture2D(uM,u+vec2(0,e.y*5.)).r-texture2D(uM,u-vec2(0,e.y*5.)).r;
+      vec3 N=normalize(vec3(-(s1*1.5+(n1-n0)*5.5),-(s2*1.5+(n2-n0)*5.5),1.));
+      float df=smoothstep(-.05,.95,dot(N,normalize(vec3(-.42,-.55,.72))));vec3 hv=normalize(vec3(-.24,-.32,1.));float sh=max(0.,dot(N,hv));
+      vec3 cr=mix(vec3(1.,.735,.43),vec3(1.,.95,.905),uMilk);vec3 sd=mix(vec3(.86,.55,.32),vec3(.90,.74,.67),uMilk);
+      vec3 col=mix(cr*sd,cr,df)*form+(pow(sh,24.)*.10+pow(sh,120.)*.26)*mix(1.,1.3,uMilk);
+      float cov=smoothstep(.02,.62,M_cream*(.70+.55*n0))*mix(.95,.88,uMilk);
+      float qo=smoothstep(.12,1.05,lum(o)/ls);col*=mix(vec3(1.),mix(vec3(.80,.55,.36),vec3(.84,.62,.50),uMilk),(1.-qo)*mix(.55,.80,uMilk));
+      col*=mix(vec3(1.),vec3(1.,.92,.86),clamp((1.-form)*2.6,0.,1.));
+      o=mix(o,col,cov*uCream);
+    }
+    /* ---- foam */
+    if(uFoam>.001&&M_foam>.003){
+      vec2 fp=pu+vec2(0.,uTime*.012);
+      float n0=fbm(fp*.8),n1=fbm((fp+vec2(.1,0))*.8),n2=fbm((fp+vec2(0,.1))*.8);
+      vec4 b1=bub(fp,1.5,uTime*.5),b2=bub(fp+3.,3.7,uTime*.6),b3=bub(fp+8.,8.5,uTime*.7);
+      float s1=texture2D(uM,u+vec2(e.x*9.,0)).b*texture2D(uC,u+vec2(e.x*9.,0)).b-texture2D(uM,u-vec2(e.x*9.,0)).b*texture2D(uC,u-vec2(e.x*9.,0)).b,s2=texture2D(uM,u+vec2(0,e.y*9.)).b*texture2D(uC,u+vec2(0,e.y*9.)).b-texture2D(uM,u-vec2(0,e.y*9.)).b*texture2D(uC,u-vec2(0,e.y*9.)).b;
+      vec3 Lf=normalize(vec3(-.42,-.62,.64));
+      vec3 N=normalize(vec3(-s1*1.9-(n1-n0)*9.,-s2*1.9-(n2-n0)*9.,1.));N=normalize(N+vec3(b3.xy*.42,0.)+vec3(b2.xy*.55,0.)*step(.45,b2.w));
+      float df=smoothstep(-.15,.88,dot(N,Lf));
+      vec3 col=mix(vec3(.80,.60,.62),vec3(1.,.985,.985),df)*mix(.80,1.03,form);
+      float e3=length(b3.xy),e2=length(b2.xy),e1=length(b1.xy);
+      col-=vec3(.07,.12,.10)*smoothstep(.70,1.,e3)*step(.001,b3.z);col+=smoothstep(.32,.0,length(b3.xy-vec2(-.36,-.42)))*.10*step(.001,b3.z);
+      if(b2.w>.45&&b2.z>0.){col-=vec3(.09,.15,.13)*smoothstep(.72,1.,e2);col+=smoothstep(.24,.0,length(b2.xy-vec2(-.38,-.44)))*.30;}
+      if(b1.w>.78&&b1.z>0.){col=mix(col,vec3(1.,.95,.96),.22);col-=vec3(.13,.21,.18)*smoothstep(.70,1.,e1);col+=smoothstep(.17,.03,length(b1.xy-vec2(-.42,-.46)))*.6;col+=smoothstep(.90,.98,e1)*(1.-smoothstep(.98,1.,e1))*.2;}
+      float cov=smoothstep(.0,.05,M_foam*(.80+.5*n0)-.36+b2.z*.20+b3.z*.12+b1.z*.16*step(.78,b1.w));
+      col=mix(col*vec3(.94,.86,.86),col,smoothstep(.0,.35,M_foam*(.80+.5*n0)-.36));
+      o=mix(o,clamp(col,0.,1.),cov*uFoam*.96);
+    }
+  }
+  /* ---- clean, dewy finish */
+  if(uWet>.001){float g=smoothstep(.95,1.9,rl)*A.r*(1.-A.g);o+=vec3(1.,.95,.92)*g*.16*uWet*mix(1.,.6,dk);o=mix(o,o*1.05,A.r*uWet);}
+  gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);
+}`;
+const lin=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255].map(v=>Math.pow(v,2.2));};
+let IMG=null;
+const loadImgs=()=>IMG||(IMG=Promise.all(['face','mk-a','mk-b','mk-c'].map(n=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=BASE+'img/'+n+'.webp';}))));
+class Face{
+  constructor(cv,opt={}){this.cv=cv;this.opt=opt;this.view={cx:.5,cy:.5,s:1};this.dirty=true;this.ready=false;
+    this.s={skin:'#d29478',brow:'#75584f',kohl:'#303233',lip:'#9b6761',p:[0,0,0],wl:0,cream:0,milk:0,foam:0,wet:0,bare:0};}
+  async init(){
+    const o={alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:!!this.opt.keep};
+    const gl=this.cv.getContext('webgl2',o)||this.cv.getContext('webgl',o);if(!gl)throw Error('no webgl');this.gl=gl;
+    const im=await loadImgs();const two=typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext;
+    const mk=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x;};
+    const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,VS));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+    this.u={};['uF','uA','uB','uC','uM','uV','uT','uBr','uKo','uLi','uP','uWL','uCream','uMilk','uFoam','uWet','uTime','uBare','uHasM'].forEach(n=>this.u[n]=gl.getUniformLocation(pr,n));
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+    im.forEach((m,i)=>{gl.activeTexture(gl.TEXTURE0+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);
+      const mip=two&&i===0;if(mip)gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.uniform1i(this.u[['uF','uA','uB','uC'][i]],i);});
+    gl.activeTexture(gl.TEXTURE4);this.mt=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.mt);
+    [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(3));gl.uniform1i(this.u.uM,4);
+    this.ready=true;this.size();
+    if('ResizeObserver'in window)new ResizeObserver(()=>{this.size();}).observe(this.cv);
+    this.vis=true;new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;this.dirty=true;}).observe(this.cv);
+    this.cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.ready=false;});
+    const loop=()=>{if(this.ready&&this.vis&&(this.dirty||this.live)){this.dirty=false;this.draw();}requestAnimationFrame(loop);};loop();return this;}
+  size(){const r=this.cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2)*(this.q||1),w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));
+    if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h;}this.dirty=true;if(this.ready)this.draw();}
+  set(k,v){this.s[k]=v;this.dirty=true;}
+  mask(cv){this.mc=cv;this.md=true;this.dirty=true;}
+  draw(){const gl=this.gl,u=this.u,s=this.s,v=this.view;gl.viewport(0,0,this.cv.width,this.cv.height);
+    if(this.mc&&this.md){gl.activeTexture(gl.TEXTURE4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,this.mc);this.md=false;}
+    const z=1/v.s,hz=z/2;const cx=Math.min(1-hz,Math.max(hz,v.cx)),cy=Math.min(1-hz,Math.max(hz,v.cy));this.vc=[cx,cy,z];
+    gl.uniform4f(u.uV,cx,cy,z,0);gl.uniform3fv(u.uT,lin(s.skin));gl.uniform3fv(u.uBr,lin(s.brow));gl.uniform3fv(u.uKo,lin(s.kohl));gl.uniform3fv(u.uLi,lin(s.lip));gl.uniform3fv(u.uP,s.p);
+    gl.uniform1f(u.uWL,s.wl);gl.uniform1f(u.uCream,s.cream);gl.uniform1f(u.uMilk,s.milk);gl.uniform1f(u.uFoam,s.foam);gl.uniform1f(u.uWet,s.wet);gl.uniform1f(u.uBare,s.bare);
+    gl.uniform1f(u.uTime,(performance.now()/1000)%1000);gl.uniform1f(u.uHasM,this.mc?1:0);gl.drawArrays(gl.TRIANGLES,0,3);}
+  /* image px → css px inside the canvas */
+  at(x,y){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1];return[((x/IW-v[0])/v[2]+.5)*r.width,((y/IH-v[1])/v[2]+.5)*r.height,r.width/IW/v[2]];}
+  from(px,py){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1];return[((px/r.width-.5)*v[2]+v[0])*IW,((py/r.height-.5)*v[2]+v[1])*IH];}
+}
+window.BelloraFace=Face;
+})();

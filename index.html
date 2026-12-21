@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://abdullah1537.github.io/bellora-site/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo.png">
-<meta name="claude:search" content="A baby-pink luxury storefront for the Bellora beauty brand in Arabic: makeup pencils for lips, eyes and brows, and skincare serums and cleansers. Visitors scroll through zoom-in and zoom-out scenes, zoom through the logo ring, watch a real serum dropper open and follow the falling drop into a splash, see lip liner shades slide sideways, then browse category grids and full product detail pages with prices, ingredients and usage. An e-commerce brand site like a high-end cosmetics shop.">
+<meta name="claude:search" content="A baby-pink luxury storefront for the Bellora beauty brand in Arabic: makeup pencils for lips, eyes and brows, and skincare serums and cleansers. Visitors scroll through zoom-in and zoom-out scenes, zoom through the logo ring, watch a real serum dropper open and follow the falling drop into a splash, fly past mango and shea into a swirling cleansing balm and a cloud of foam, wash a real model's face step by step, try real pencil shades on five skin tones, then browse category grids and full product detail pages with prices, ingredients and usage. An e-commerce brand site like a high-end cosmetics shop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300;1,400&family=Readex+Pro:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -112,33 +112,97 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .thumbs button.on{border-color:var(--ink)}
 .thumbs img{width:100%;height:100%;object-fit:contain}
 .thumbs .tv{display:grid;place-items:center;font-size:12px;color:var(--bronze);background:radial-gradient(#fff,#fbe4eb)}
-/* try-on */
-#tryon{padding:clamp(70px,10vw,140px) clamp(16px,5vw,80px);background:radial-gradient(70% 60% at 30% 40%,#fff 0%,#fff6f8 45%,#fbe4eb 100%)}
-.to{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}
-.face{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fffaf7,#fdeee9 70%,#f8dfe3);box-shadow:0 40px 90px rgba(59,36,48,.12),inset 0 0 0 1px rgba(201,161,115,.45)}
-.face{overflow:hidden}.face svg{position:absolute;inset:0;width:100%;height:100%}.face .skd{fill:var(--sk2)}.face .ln3{fill:none;stroke:var(--sk3);stroke-width:1.4;stroke-linecap:round}.face .brN{fill:none;stroke:#5a3d31;stroke-width:4.5;stroke-linecap:round;opacity:.28}.face #lNat{fill:var(--lipn)}
-.skins{display:flex;align-items:center;gap:10px;margin-bottom:26px;flex-wrap:wrap}.skins span{font-size:14px;color:var(--mute);margin-inline-end:6px}.skins button{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.skins button.on{outline:1px solid var(--ink);outline-offset:3px}
-.face .ln{fill:none;stroke:#8a6255;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.face .gd{fill:none;stroke:#c9a17366;stroke-width:1;stroke-dasharray:2 5}
-.tt .ix{display:flex;align-items:center;gap:14px;font:italic 400 20px/1 'Cormorant Garamond',serif;color:var(--bronze);margin-bottom:18px;direction:ltr;justify-content:flex-end}
-.tt .ix i{width:44px;height:1px;background:var(--bronze);opacity:.6}
-.tt h2{font-size:clamp(32px,4vw,56px);font-weight:300;line-height:1.2;margin:0 0 12px}
-.tt>p{color:var(--mute);font-weight:300;line-height:1.9;margin:0 0 28px}
-.tabs{display:flex;gap:28px;border-bottom:1px solid rgba(152,108,59,.25);margin-bottom:24px}
-.tabs button{background:none;border:0;padding:0 0 12px;font:400 16px 'Readex Pro',sans-serif;color:var(--mute);cursor:pointer;border-bottom:1px solid transparent;margin-bottom:-1px}
-.tabs button.on{color:var(--ink);border-color:var(--ink)}
-.shades{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
-.shades button{width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-.shades button::after{content:attr(data-c);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;font:italic 400 14px 'Cormorant Garamond',serif;color:var(--mute)}
-.shades button.on{outline:1px solid var(--ink);outline-offset:4px}
-.sel{border-top:1px solid rgba(152,108,59,.25);padding-top:30px;margin-top:22px}
-.sel h3{font-size:20px;font-weight:400;margin:0 0 6px}.sel p{color:var(--mute);font-size:14px;font-weight:300;line-height:1.8;margin:0 0 18px}
-.sel .row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.sel .row b{font-size:22px;font-weight:300}
-.sel .row a{font-size:14px;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:3px;text-decoration:none}
-.tnote{font-size:12px;color:var(--mute);margin-top:18px}
-@media(max-width:860px){.to{grid-template-columns:1fr;gap:18px}.tt{display:contents}.tt .ix,.tt h2,.tt>p{order:1}.skins{order:3}.to>.face{order:2;max-width:min(320px,78vw);margin:0 auto 10px;width:100%}.tabs,.shades,.sel,.tnote{order:3}.tt>p{margin-bottom:6px}}
+/* ritual: balm + foam scroll scene */
+#ritual{height:1000vh}
+#ritual .stage{background:linear-gradient(180deg,#f4cdd9 0%,#fbe4eb 30%,#fff3f5 62%,#fbe4eb 100%)}
+#ritual .warm{position:absolute;inset:0;opacity:var(--w,0);background:radial-gradient(90% 80% at 50% 45%,#fffaf0 0%,#fdeccd 48%,#f8d6b8 100%)}
+#ritual canvas{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;z-index:3}
+.rtit{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 24px;z-index:2;will-change:transform,opacity}
+.rtit em{font:italic 300 clamp(58px,11vw,176px)/.95 'Cormorant Garamond',serif;color:var(--bronze);direction:ltr;letter-spacing:-.015em}
+.rtit h2{font-size:clamp(26px,3.2vw,46px);font-weight:300;margin:22px 0 10px}
+.rtit p{font-size:clamp(16px,1.3vw,19px);font-weight:300;color:#6f525b;margin:0}
+.fly{position:absolute;inset:0;z-index:2}
+.fly .lf,.fly .ig{position:absolute;left:50%;top:50%;visibility:hidden;will-change:transform,opacity;max-width:none}
+.fly .lf{width:min(30vw,440px)}
+.fly .ig img{width:100%;filter:drop-shadow(0 34px 34px rgba(120,66,30,.22))}
+.fly .il{position:absolute;visibility:hidden;width:min(440px,34vw);z-index:4}
+.il em{display:block;font:italic 300 clamp(44px,5.4vw,86px)/1 'Cormorant Garamond',serif;color:var(--c);direction:ltr;text-align:right}
+.il h3{font-size:clamp(24px,2.3vw,34px);font-weight:400;margin:16px 0 10px}
+.il p{font-size:clamp(16px,1.25vw,18px);line-height:1.9;font-weight:300;color:#5d434b;margin:0}
+.rcap{position:absolute;left:50%;top:50%;z-index:4;text-align:center;width:min(760px,88vw);opacity:0;color:#4a2a1c;font-size:clamp(28px,4vw,60px);font-weight:300;line-height:1.35;text-shadow:0 0 34px rgba(255,240,214,.95),0 0 12px rgba(255,240,214,.8)}
+#ritual .lid,#ritual .fbot{position:absolute;left:50%;top:50%;max-width:none;visibility:hidden;will-change:transform}
+#ritual .lid{z-index:4}#ritual .fbot{z-index:2;width:auto;filter:drop-shadow(0 30px 34px rgba(110,60,80,.24))}
+.rp{position:absolute;top:50%;right:9vw;width:min(480px,37vw);transform:translateY(-50%);z-index:5;visibility:hidden}
+.rp>*{will-change:transform,opacity}
+.rp .no{display:flex;align-items:center;gap:16px;direction:ltr;justify-content:flex-end;font:italic 400 clamp(24px,2vw,32px)/1 'Cormorant Garamond',serif;color:var(--mute)}
+.rp .no b{font-weight:400;color:var(--ac)}.rp .no i{width:46px;height:1px;background:currentColor;opacity:.5}
+.rp em{display:block;font:italic 300 clamp(44px,5.2vw,82px)/1.02 'Cormorant Garamond',serif;color:var(--ac);direction:ltr;text-align:right;margin:18px 0 8px;letter-spacing:-.01em}
+.rp h3{font-size:clamp(22px,2vw,30px);font-weight:400;margin:0 0 10px}
+.rp p{font-size:clamp(16px,1.2vw,17.5px);line-height:1.9;font-weight:300;color:#5d434b;margin:0 0 20px}
+.spec{display:flex;margin:0 0 26px;border-block:1px solid rgba(59,36,48,.14)}
+.spec div{flex:1;padding:14px 0}.spec div+div{border-inline-start:1px solid rgba(59,36,48,.14);padding-inline-start:18px}
+.spec b{display:block;font-weight:300;font-size:clamp(22px,1.9vw,28px);line-height:1.3}.spec span{font-size:14px;color:var(--mute)}
+.pline{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.pline>b{font-size:30px;font-weight:300}.pline>b small{font-size:15px;color:var(--mute)}
+.pline a{font-size:16px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:3px}
+@media(max-width:860px){#ritual{height:860vh}.fly .lf{width:46vw}.fly .il{width:auto}.il em{font-size:46px}.il h3{font-size:24px;margin:8px 0 6px}
+.rp{top:auto;bottom:3.4svh;right:22px;left:22px;width:auto;transform:none}.rp .no{font-size:22px}.rp em{font-size:40px;margin:8px 0 4px}.rp h3{font-size:20px;margin-bottom:4px}.rp p{font-size:15.5px;line-height:1.75;margin-bottom:12px}.spec{margin-bottom:14px}.spec div{padding:9px 0}.spec div+div{padding-inline-start:12px}.spec b{font-size:20px}.pline{gap:16px}.pline>b{font-size:25px}}
+/* mirror studio */
+.msec{overflow-x:clip;padding:clamp(80px,9vw,140px) clamp(18px,5vw,80px)}
+#wash{background:linear-gradient(180deg,#fbe4eb 0%,#fff6f8 40%,#fff 100%)}
+#tryon{background:linear-gradient(180deg,#fff 0%,#fff6f8 50%,#fbe4eb 100%)}
+.mx{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(34px,6vw,96px);align-items:center}
+.mir{position:relative;aspect-ratio:4/5;width:min(100%,calc((100svh - 130px)*.8));margin-inline:auto;border-radius:30px;background:#efc3cb center/cover;box-shadow:0 0 0 9px rgba(255,255,255,.75),0 0 0 10px rgba(201,161,115,.38),0 50px 90px -20px rgba(120,62,80,.28);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mir.near{background-image:url(img/face.webp)}#tryon .mx,#wash .mx{align-items:start}#tryon .mir{position:sticky;top:98px}
+.mir canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:30px}
+.nostudio .mir canvas,.nostudio #wplay,.nostudio #ba{display:none}
+.tpen{position:absolute;left:0;top:0;max-width:none;visibility:hidden;pointer-events:none;z-index:3;filter:drop-shadow(10px 16px 9px rgba(60,26,30,.34));will-change:transform}
+.ba{position:absolute;bottom:18px;inset-inline-start:18px;z-index:4;min-height:46px;padding:0 20px;border-radius:99px;border:0;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);font-size:15px;cursor:pointer;color:var(--ink)}
+.ba::before{content:"شوفيها بدون مكياج"}.ba[aria-pressed=true]::before{content:"رجّعي المكياج"}
+.ttx h2,.rtit h2,.rp h3{text-wrap:balance}.ttx h2{font-size:clamp(32px,3.7vw,54px);font-weight:300;line-height:1.28;margin:0 0 14px}
+.ttx>p{font-size:clamp(16px,1.25vw,18px);color:#6f525b;font-weight:300;line-height:1.9;margin:0 0 28px}
+.ttx .la{font:italic 400 clamp(24px,2vw,30px)/1 'Cormorant Garamond',serif;color:var(--bronze);direction:ltr;text-align:right;margin-bottom:16px}
+.tskins{display:flex;justify-content:space-between;gap:6px;margin:0 0 30px;max-width:470px}
+.tskins button{flex:1;background:none;border:0;cursor:pointer;padding:0;display:grid;justify-items:center;gap:9px;font-size:14px;color:var(--mute);line-height:1.4}
+.tskins i{width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(59,36,48,.10);transition:box-shadow .3s}
+.tskins .on{color:var(--ink)}.tskins .on i{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.ttabs{display:flex;gap:clamp(20px,2.6vw,36px);border-bottom:1px solid rgba(152,108,59,.28);margin-bottom:22px}
+.ttabs button{background:none;border:0;padding:0 0 13px;font-size:clamp(16px,1.3vw,18px);color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px}
+.ttabs .on{color:var(--ink);border-color:var(--ink)}
+.tshades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin-bottom:22px;align-content:start}
+.tshades button{display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center;text-align:start;background:none;border:0;border-radius:16px;padding:9px 8px;cursor:pointer;transition:background .25s}
+.tshades button:hover{background:rgba(255,255,255,.75)}
+.tshades i{grid-row:span 2;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+.tshades b{font-weight:500;font-size:16px;line-height:1.35}.tshades span{font-size:14px;color:#6f525b;line-height:1.4}
+.tshades .on{background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+.tsel{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:center;padding:20px 0;border-block:1px solid rgba(152,108,59,.22);min-height:176px}
+.tsel>img{width:92px;height:118px;object-fit:cover;border-radius:16px;background:#fff}
+.tsel h3{font-size:18px;font-weight:500;margin:0 0 4px;line-height:1.5}.tsel p{font-size:15px;color:#6f525b;font-weight:300;line-height:1.75;margin:0 0 12px}
+.tsel .row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.tsel .row b{font-size:22px;font-weight:400}.tsel .row small{font-size:14px;color:var(--mute)}.tsel .row a{font-size:15px;color:var(--ink)}
+.look{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px}
+.lk{display:flex;gap:16px}.lk span{display:flex;align-items:center;gap:7px;font-size:15px}.lk i{width:20px;height:20px;border-radius:50%}
+#lookAdd{display:flex;align-items:center;gap:18px;min-height:54px;padding:0 26px;border-radius:99px;border:1px solid var(--ink);background:none;cursor:pointer;font-size:16px;transition:background .3s,color .3s}
+#lookAdd:hover{background:var(--ink);color:#fff}#lookAdd b{font-weight:500}
+.ttx>.tnote{font-size:14.5px;color:var(--mute);line-height:1.8;margin:22px 0 0}
+.wring{position:absolute;left:0;top:0;width:74px;height:74px;border-radius:50%;border:1.5px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(152,108,59,.35),0 8px 24px rgba(120,62,80,.25);pointer-events:none;visibility:hidden;z-index:3}
+.wbot{position:absolute;left:0;top:0;max-width:none;pointer-events:none;visibility:hidden;z-index:3;filter:drop-shadow(-8px 22px 16px rgba(90,40,60,.28))}
+.wsteps{list-style:none;margin:0 0 26px;padding:0;position:relative}
+.wsteps li{border-top:1px solid rgba(59,36,48,.12)}.wsteps li:last-child{border-bottom:1px solid rgba(59,36,48,.12)}
+.wsteps button{width:100%;display:grid;grid-template-columns:58px 1fr;align-items:baseline;text-align:start;background:none;border:0;cursor:pointer;padding:18px 0;color:var(--mute);transition:color .35s}
+.wsteps em{font:italic 300 36px/1 'Cormorant Garamond',serif;color:inherit;text-align:right}
+.wsteps b{font-weight:400;font-size:clamp(19px,1.6vw,23px);line-height:1.5}
+.wsteps span{grid-column:2;font-size:16px;font-weight:300;line-height:1.85;display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s}
+.wsteps span>u{text-decoration:none;overflow:hidden}
+.wsteps .on button,.wsteps button:hover,.wsteps .ok button{color:var(--ink)}.wsteps .on em,.wsteps .ok em{color:var(--bronze)}.wsteps .on span{grid-template-rows:1fr}
+.wbar{height:2px;background:rgba(152,108,59,.18);margin:0 0 22px;overflow:hidden}.wbar::after{content:"";display:block;height:100%;background:var(--bronze);transform-origin:right;transform:scaleX(var(--k,0))}
+.wact{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:54px}
+.wact .btn{min-height:54px;font-size:16px}.wact b{font-weight:400;font-size:22px}
+#wplay{background:none;border:0;border-bottom:1px solid var(--ink);padding:0 0 3px;font-size:16px;cursor:pointer}
+.wend{position:absolute;inset:auto 0 26px;text-align:center;z-index:4;opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s;pointer-events:none}
+.wend.on{opacity:1;transform:none}.wend span{display:inline-block;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-radius:99px;padding:13px 26px;font-size:17px}
+@media(max-width:860px){.msec{padding:70px 20px 80px}.mx{grid-template-columns:1fr;gap:26px}.ttx{display:contents}.ttx .la,.ttx h2,.ttx>.lede{order:1;margin-bottom:0}.ttx .la{margin-bottom:-12px}.ttx>.lede{margin-top:-14px}.mir{order:2;width:min(100%,calc(78svh*.8))}.ttx>*{order:3}.mx{align-items:stretch}#tryon .mir{position:relative;top:0}
+.ttx>*{margin-top:0}.tskins{max-width:none;margin-bottom:0}.tskins i{width:46px;height:46px}.ttabs{justify-content:space-between;margin-bottom:-8px}.tshades{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}.look{margin-top:-4px}.look>*{flex:1 1 auto}#lookAdd{justify-content:center}.ttx>.tnote{margin-top:-8px}.wsteps,.wbar{margin-bottom:0}.wsteps button{padding:14px 0;grid-template-columns:48px 1fr}.tsel{grid-template-columns:80px minmax(0,1fr);gap:14px}.tsel>img{width:80px;height:104px}}
 /* views */
-.view{display:none}.view.on{display:block}
+.view{display:none;overflow-x:clip}.view.on{display:block}
 
 /* scroll scenes */
 .scene{position:relative}
@@ -318,13 +382,14 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
 /* product page */
-.pd{padding:120px 0 60px}
+.pd{padding-top:120px;padding-bottom:60px}
 .pgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:start}
 .gal{position:sticky;top:96px}
 .zoom{position:relative;border-radius:30px;overflow:hidden;background:#fff;cursor:zoom-in;aspect-ratio:4/5}
 .zoom img{width:100%;height:100%;object-fit:contain;transition:transform .25s ease-out}
+@media(hover:none){.zoom small{display:none}}
 .zoom.z img{transform:scale(2.2)}
-.zoom small{position:absolute;bottom:14px;left:14px;background:rgba(255,255,255,.85);border-radius:99px;padding:4px 12px;font-size:12px}
+.zoom small{pointer-events:none;position:absolute;bottom:14px;left:14px;background:rgba(255,255,255,.85);border-radius:99px;padding:4px 12px;font-size:12px}
 .pinfo .promo{display:inline-block;background:var(--pink);color:var(--bronze);border-radius:99px;padding:4px 14px;font-size:14px;margin-bottom:14px}
 .pinfo h1{font-size:clamp(26px,3.2vw,40px)}
 .pinfo .sub{color:var(--mute);margin:12px 0 18px;font-size:17px}
@@ -352,18 +417,18 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .desc .ingr{background:linear-gradient(135deg,var(--pink),#fff);border:1px solid var(--line);border-radius:22px;padding:18px 22px 18px 18px;list-style:none;padding-inline-start:22px}
 .desc .ingr li{padding-inline-start:4px}
 .desc .ingr li strong,.desc .ingr li b{color:var(--bronze)}
-.rel{padding:40px 0 100px}
+.rel{padding-top:40px;padding-bottom:100px}
 @media(max-width:860px){.pgrid2{grid-template-columns:1fr}.gal{position:static}}
 
 /* about */
-.about{padding:40px 0 100px}
+.about{padding-top:40px;padding-bottom:100px}
 .about .intro{font-size:clamp(20px,2.4vw,28px);line-height:1.7;max-width:900px;margin:0 0 50px}
 .policy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
 .policy article{background:#fff;border:1px solid var(--line);border-radius:26px;padding:26px}
 .policy h3{font-size:19px;margin-bottom:12px;color:var(--bronze)}
 .policy ol{margin:0;padding-inline-start:20px}.policy li{margin-bottom:8px}
 .policy p{margin:0}
-.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;padding:30px 0 100px}
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;padding-top:30px;padding-bottom:100px}
 .contact a{display:block;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;text-decoration:none;transition:transform .3s,border-color .3s}
 .contact a:hover{transform:translateY(-4px);border-color:var(--rose)}
 .contact small{display:block;color:var(--mute);font-size:14px}
@@ -460,54 +525,51 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
     </div>
   </section>
 
-<section id="tryon"><div class="to">
-  <div class="face"><svg viewBox="0 0 400 500" aria-label="رسمة وجه لتجربة الألوان"><defs>
-<radialGradient id="skG" cx="48%" cy="38%" r="64%"><stop id="sk0" offset="0"/><stop id="sk1" offset=".6"/><stop id="sk2" offset="1"/></radialGradient>
-<linearGradient id="hrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f3127"/><stop offset=".5" stop-color="#36211a"/><stop offset="1" stop-color="#1f120d"/></linearGradient>
-<radialGradient id="irG"><stop offset="0" stop-color="#9a6a45"/><stop offset=".55" stop-color="#5b3722"/><stop offset="1" stop-color="#2a170e"/></radialGradient>
-<linearGradient id="lpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
-<linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c7744"/><stop offset=".32" stop-color="#f3dcaa"/><stop offset=".6" stop-color="#c9a06a"/><stop offset="1" stop-color="#7d5a2e"/></linearGradient>
-<filter id="bl8"><feGaussianBlur stdDeviation="9"/></filter><filter id="bl4"><feGaussianBlur stdDeviation="4"/></filter><filter id="bl1"><feGaussianBlur stdDeviation=".7"/></filter>
-<clipPath id="ceL"><path d="M116 238 C130 220 170 220 184 235 C168 249 134 250 116 238 Z"/></clipPath><clipPath id="ceR"><path d="M284 238 C270 220 230 220 216 235 C232 249 266 250 284 238 Z"/></clipPath></defs>
-<g id="fz">
-<path d="M196 24 C86 24 34 118 40 240 C44 340 28 430 8 500 L392 500 C372 430 356 340 360 240 C366 118 306 24 196 24 Z" fill="url(#hrG)"/>
-<path class="skd" d="M36 500 C66 464 128 452 166 456 L234 456 C272 452 334 464 364 500 Z"/>
-<path class="skd" d="M166 390 C168 432 164 458 154 478 L246 478 C236 458 232 432 234 390 Z"/>
-<ellipse cx="200" cy="414" rx="42" ry="14" fill="#000" opacity=".14" filter="url(#bl8)"/>
-<path d="M200 64 C282 64 316 140 312 220 C308 302 274 386 200 418 C126 386 92 302 88 220 C84 140 118 64 200 64 Z" fill="url(#skG)"/>
-<path d="M104 296 C122 350 160 392 200 406 C240 392 278 350 296 296 C282 360 246 400 200 412 C154 400 118 360 104 296 Z" class="skd" opacity=".35" filter="url(#bl4)"/>
-<ellipse class="bls" cx="134" cy="296" rx="30" ry="17" fill="#e48b93" opacity=".22" filter="url(#bl8)"/><ellipse class="bls" cx="266" cy="296" rx="30" ry="17" fill="#e48b93" opacity=".22" filter="url(#bl8)"/>
-<path d="M190 250 C188 276 184 292 182 304" fill="none" class="skd" stroke-width="5" opacity=".35" filter="url(#bl4)" style="stroke:var(--sk2)"/>
-<path class="ln3" d="M185 310 C189 316 195 316 199 312 M215 310 C211 316 205 316 201 312" opacity=".55"/><ellipse cx="201" cy="300" rx="8" ry="4.5" fill="#fff" opacity=".25" filter="url(#bl1)"/>
-<path class="brN" d="M114 206 C130 191 160 187 182 197"/><path class="brN" d="M218 197 C240 187 270 191 286 206"/>
-<path d="M120 224 C136 208 168 208 182 222 M280 224 C264 208 232 208 218 222" fill="none" style="stroke:var(--sk3)" stroke-width="1.3" opacity=".4" stroke-linecap="round"/>
-<path d="M118 232 C134 214 168 214 184 230 C168 222 134 222 118 232 Z" class="skd" opacity=".35" filter="url(#bl4)"/><path d="M282 232 C266 214 232 214 216 230 C232 222 266 222 282 232 Z" class="skd" opacity=".35" filter="url(#bl4)"/>
-<path d="M116 238 C130 220 170 220 184 235 C168 249 134 250 116 238 Z" fill="#fbf6f3"/><path d="M284 238 C270 220 230 220 216 235 C232 249 266 250 284 238 Z" fill="#fbf6f3"/>
-<g clip-path="url(#ceL)"><circle cx="150" cy="235" r="12" fill="url(#irG)"/><circle cx="150" cy="235" r="5" fill="#120a07"/><circle cx="155" cy="230" r="2.6" fill="#fff"/><circle cx="146" cy="240" r="1.2" fill="#fff" opacity=".6"/><path d="M116 236 C130 224 170 224 184 234" stroke="#000" stroke-opacity=".12" stroke-width="5" fill="none"/></g>
-<g clip-path="url(#ceR)"><circle cx="250" cy="235" r="12" fill="url(#irG)"/><circle cx="250" cy="235" r="5" fill="#120a07"/><circle cx="255" cy="230" r="2.6" fill="#fff"/><circle cx="246" cy="240" r="1.2" fill="#fff" opacity=".6"/><path d="M216 234 C230 224 270 224 284 236" stroke="#000" stroke-opacity=".12" stroke-width="5" fill="none"/></g>
-<path d="M121 242 C138 251 164 251 180 240 M279 242 C262 251 236 251 220 240" fill="none" style="stroke:var(--sk3)" stroke-width="1" opacity=".35" stroke-linecap="round"/>
-<path d="M110 233 C126 212 170 212 186 233 L186 236 C170 220 128 220 116 239 L104 228 Z" fill="#1e120d"/><path d="M290 233 C274 212 230 212 214 233 L214 236 C230 220 272 220 284 239 L296 228 Z" fill="#1e120d"/>
-<path d="M114 230 C110 226 106 223 101 222 M120 225 C117 220 113 217 109 215 M128 221 C126 216 124 212 121 209 M286 230 C290 226 294 223 299 222 M280 225 C283 220 287 217 291 215 M272 221 C274 216 276 212 279 209" fill="none" stroke="#1e120d" stroke-width="1.1" stroke-linecap="round"/>
-<path id="lNat" d="M160 362 C174 348 190 344 200 352 C210 344 226 348 240 362 C224 390 176 390 160 362 Z"/><path d="M160 362 C174 348 190 344 200 352 C210 344 226 348 240 362 C224 390 176 390 160 362 Z" fill="url(#lpG)"/><path d="M160 362 C174 348 190 344 200 352 C210 344 226 348 240 362 C222 366 178 366 160 362 Z" fill="#000" opacity=".08"/>
-<path d="M162 362 C184 368 216 368 238 362" fill="none" stroke="#4a2024" stroke-width="1.3" opacity=".55" stroke-linecap="round"/><ellipse cx="200" cy="376" rx="15" ry="4" fill="#fff" opacity=".28" filter="url(#bl1)"/><path d="M194 348 C197 351 203 351 206 348" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
-<path id="bL" d="M114 206 C130 191 160 187 182 197" fill="none" stroke-width="6" stroke-linecap="round" filter="url(#bl1)" opacity="1" style="mix-blend-mode:multiply"/><path id="bR" d="M218 197 C240 187 270 191 286 206" fill="none" stroke-width="6" stroke-linecap="round" filter="url(#bl1)" opacity="1" style="mix-blend-mode:multiply"/>
-<path id="eL" d="M186 233 C170 216 130 216 113 236 L101 226" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path id="eR" d="M214 233 C230 216 270 216 287 236 L299 226" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="wL" d="M121 242 C138 251 164 251 180 240" fill="none" stroke-width="2.4" stroke-linecap="round"/><path id="wR" d="M220 240 C236 251 262 251 279 242" fill="none" stroke-width="2.4" stroke-linecap="round"/>
-<path id="lF" d="M160 362 C174 348 190 344 200 352 C210 344 226 348 240 362 C224 390 176 390 160 362 Z" opacity="0" style="mix-blend-mode:multiply"/>
-<path id="lU" d="M160 362 C174 348 190 344 200 352 C210 344 226 348 240 362" fill="none" stroke-width="2.4" stroke-linecap="round" style="mix-blend-mode:multiply"/><path id="lD" d="M240 362 C224 390 176 390 160 362" fill="none" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M188 56 C128 58 88 108 84 200 C82 262 92 336 70 452 L112 460 C120 368 108 282 112 222 C118 150 150 102 188 76 Z" fill="url(#hrG)"/><path d="M188 56 C254 54 314 100 318 192 C322 272 308 352 330 452 L290 460 C282 372 294 290 290 222 C284 142 244 98 188 76 Z" fill="url(#hrG)"/>
-<path d="M176 70 C140 90 116 130 108 190 M200 66 C250 80 284 120 296 180" fill="none" stroke="#7a5444" stroke-width="2.2" opacity=".3" stroke-linecap="round"/>
-<path d="M150 82 C126 110 112 150 106 210" fill="none" stroke="#a07a66" stroke-width="1.2" opacity=".25"/>
-</g>
-<g id="penW"><g id="pen" opacity="0"><path id="penTip" d="M0 0 L11 -2.5 L11 2.5 Z"/><path d="M11 -2.5 L34 -6.2 L34 6.2 L11 2.5 Z" fill="#ead0ae"/><path d="M11 -2.5 L34 -6.2 L34 -3 L11 -1 Z" fill="#fff" opacity=".25"/><rect x="34" y="-6.5" width="150" height="13" rx="1.5" fill="url(#goldG)"/><text x="104" y="2.6" font-size="7" letter-spacing="2.2" fill="#3b2a20" font-family="Readex Pro" font-weight="500">BELLORA</text><rect id="penEnd" x="184" y="-6.5" width="22" height="13" rx="2.8"/><rect x="184" y="-6.5" width="22" height="4.5" rx="2" fill="#fff" opacity=".2"/></g></g>
-</svg></div>
-  <div class="tt"><div class="ix">Try-on <i></i></div><h2>شوفي اللون<br>عليكِ قبل ما تختارين</h2><p>اختاري لون بشرتك، بعدها القسم والدرجة، والقلم يرسم اللون على الملامح.</p>
-    <div class="skins" id="skins"><span>لون البشرة</span></div>
-    <div class="tabs" role="tablist"><button class="on" data-t="brow" role="tab">الحواجب</button><button data-t="kohl" role="tab">الكحل</button><button data-t="liner" role="tab">تحديد الشفاه</button></div>
-    <div class="shades" id="shades"></div>
-    <div class="sel" id="tsel"></div>
-    <div class="tnote">الألوان على الرسمة تقريبية ومأخوذة من صور المنتجات.</div>
-  </div></div></section>
+<section class="scene" id="ritual" aria-label="التنظيف المزدوج">
+  <div class="stage">
+    <div class="warm"></div>
+    <div class="rtit"><em>Double Cleansing</em><h2>تنظيف مزدوج بخطوتين</h2><p>بلسم يذيب المكياج، وبعده رغوة تنظّف البشرة.</p></div>
+    <div class="fly"></div>
+    <canvas aria-hidden="true"></canvas>
+    <p class="rcap">تمتزج كلها في قوام كريمي غني</p>
+    <img class="lid" src="img/balm-lid.webp" alt="بلسم مزيل المكياج الكريمي من بيلورا" loading="lazy" decoding="async">
+    <img class="fbot" src="img/foam-cut.webp" alt="رغوة التنظيف من بيلورا بفرشاتها" loading="lazy" decoding="async">
+    <div class="rp rp1" style="--ac:#c06a1c" id="rp1"></div>
+    <div class="rp rp2" style="--ac:#c21f6b" id="rp2"></div>
+  </div>
+</section>
+
+<section class="msec" id="wash"><div class="mx">
+  <div class="mir" id="mirW"><img class="wbot" id="wbot" src="img/foam-cut.webp" alt="" loading="lazy"><i class="wring" id="wring"></i><div class="wend" id="wend"><span>بشرة نظيفة، ناعمة ومنتعشة</span></div></div>
+  <div class="ttx">
+    <div class="la">The Ritual</div>
+    <h2>جرّبي طريقة الاستخدام بنفسك</h2>
+    <p class="lede">حرّكي يدك على الوجه وشوفي المكياج يذوب، أو خلّي التجربة تمشي لوحدها.</p>
+    <ol class="wsteps" id="wsteps">
+      <li><button type="button"><em>1</em><b>دلّكي البلسم على وجه جاف</b><span><u>كمية صغيرة على أطراف أصابعك الجافة، وبحركات دائرية لطيفة يذوب المكياج والشوائب.</u></span></button></li>
+      <li><button type="button"><em>2</em><b>أضيفي القليل من الماء</b><span><u>يتحول البلسم إلى قوام حليبي، واشطفيه بالماء الفاتر.</u></span></button></li>
+      <li><button type="button"><em>3</em><b>نظّفي بالرغوة</b><span><u>دلّكي بحركات دائرية، مع الاهتمام بالجبهة والأنف والذقن.</u></span></button></li>
+      <li><button type="button"><em>4</em><b>اشطفي وجففي بالتربيت</b><span><u>ماء فاتر، ثم منشفة نظيفة وناعمة. وبشرتك جاهزة لباقي روتينك.</u></span></button></li>
+    </ol>
+    <div class="wbar" id="wbar"></div>
+    <div class="wact"><button class="btn" type="button" id="wadd"></button><button type="button" id="wplay" hidden>أعيدي التجربة</button></div>
+  </div>
+</div></section>
+
+<section class="msec" id="tryon"><div class="mx">
+  <div class="ttx">
+    <div class="la">Your Shade</div>
+    <h2>شوفي النتيجة قبل ما تختارين</h2>
+    <p class="lede">اختاري أقرب لون لبشرتك، ثم الدرجة، والقلم يرسمها قدامك.</p>
+    <div class="tskins" id="tskins" role="group" aria-label="لون البشرة"></div>
+    <div class="ttabs" id="ttabs" role="tablist"><button type="button" role="tab" data-t="brow">الحواجب</button><button type="button" role="tab" data-t="kohl">الكحل</button><button type="button" role="tab" data-t="liner">تحديد الشفاه</button></div>
+    <div class="tshades" id="tshades"></div>
+    <div class="tsel" id="tsel"></div>
+    <div class="look" id="look"></div>
+    <p class="tnote">الموديل مصمّمة بالذكاء الاصطناعي. الألوان مأخوذة من صور المنتجات، وقد تختلف قليلًا على بشرتك.</p>
+  </div>
+  <div class="mir" id="mirT"><img class="tpen" id="tpen" alt=""><button type="button" class="ba" id="ba" aria-pressed="false"></button></div>
+</div></section>
 <section class="scene" id="liners">
     <div class="stage">
       <div class="lhead">
@@ -543,7 +605,7 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
 
   <section class="promise">
     <div class="wrap pgrid">
-      <div><b>شحن سريع</b><span>لجميع مناطق السعودية</span></div>
+      <div><b>شحن سريع</b><span>لجميع مناطق المملكة ودول الخليج</span></div>
       <div><b>مكونات طبيعية المنشأ</b><span>تصل إلى 97% في منتجات العناية بالبشرة</span></div>
       <div><b>تركيبات نباتية</b><span>منتجات العناية بالبشرة نباتية (Vegan) ومصنوعة في إسبانيا</span></div>
       <div><b>استبدال واسترجاع</b><span>خلال 7 أيام من الاستلام وفق سياسة المتجر</span></div>
@@ -636,6 +698,7 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
   <div class="wrap copy"><span>جميع الحقوق محفوظة | 2026 Bellora</span><span>الرقم الضريبي: <span class="ltr">312802888200003</span></span></div>
 </footer>
 
+<script src="js/face.js"></script><script src="js/ritual.js"></script><script src="js/studio.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -657,7 +720,7 @@ function buildJourney(){JRN.forEach((j,i)=>{const p=byId[j.id];if(!p)return;
   const rows=[['الحجم',info['الحجم']],['المكونات الطبيعية المنشأ',info['المكونات الطبيعية المنشأ']],['التركيبة',info['التركيبة']],['بلد الصنع',info['بلد الصنع']]].filter(r=>r[1]);
   const el=$('jp'+i);el.style.setProperty('--ac',j.ac);
   el.innerHTML=`<div class="jb"><img src="img/bottle-${j.b}.png" alt="${esc(p.name)}"><i class="sh"></i><div class="jn" dir="ltr"><b>0${i+1}</b><i></i><span>03</span></div><div class="lt">${esc(j.k)}</div></div><div class="jt"><h3 class="it">${esc(p.name)}</h3><p class="sb it">${esc(p.sub)}</p><dl class="it">${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl><div class="pr it"><b>${esc(p.price)} <small>${esc(p.cur)}</small></b><a href="#p-${esc(p.id)}">اكتشفي المنتج</a></div></div>`;});}
-function buildHome(){buildJourney();buildTryon();
+function buildHome(){buildJourney();buildStudio();
   $('trow').innerHTML=[['1608267579','H','#2e9be6'],['2004031838','C','#f29d22'],['522012410','B','#8a55c4']].map(([id,k,c])=>{const p=byId[id];return `<a class="tb" href="#p-${esc(id)}"><div class="bw"><span class="glow" style="background:${c}"></span><img src="img/bottle-${k}.png" alt="${esc(p.name)}"></div><h3>${esc(p.name)}</h3><span class="price">${esc(p.price)}<small>${esc(p.cur)}</small></span><span class="go">اكتشفي ←</span></a>`;}).join('');
   const liners=P.filter(p=>p.type==='liner');
   $('track').innerHTML=liners.map(p=>`<a class="lcard" href="#p-${esc(p.id)}" data-sw="${esc(p.sw)}"><div class="ph"><img loading="lazy" src="${esc(p.img)}" alt="${esc(p.name)}"></div><div class="meta"><span class="sw" style="background:${esc(p.sw)}"></span><div><h3>${esc(p.name.replace('قلم تحديد الشفاه بيلورا',''))}</h3><span class="price">${esc(p.price)}<small>${esc(p.cur)}</small></span></div></div></a>`).join('');
@@ -669,7 +732,7 @@ function buildHome(){buildJourney();buildTryon();
 }
 
 /* category */
-const CATS={makeup:{t:'مكياج بيلورا',d:'تسوقي تشكيلة مكياج بيلورا: أقلام تحديد شفاه، كحل، وحواجب بألوان متنوعة وجودة عالية. شحن سريع لجميع مناطق السعودية.',chips:[['all','الكل'],['liner','أقلام تحديد الشفاه'],['kohl','أقلام الكحل'],['brow','أقلام الحواجب']]},
+const CATS={makeup:{t:'مكياج بيلورا',d:'تسوقي تشكيلة مكياج بيلورا: أقلام تحديد شفاه، كحل، وحواجب بألوان متنوعة وجودة عالية. شحن سريع لجميع مناطق المملكة ودول الخليج.',chips:[['all','الكل'],['liner','أقلام تحديد الشفاه'],['kohl','أقلام الكحل'],['brow','أقلام الحواجب']]},
   skincare:{t:'العناية بالبشرة من بيلورا',d:'منظفات وسيرومات بتركيبات نباتية، مصنوعة في إسبانيا.',chips:[['all','الكل'],['cleanse','التنظيف'],['serum','السيرومات']]}};
 let curCat='makeup',curChip='all';
 function showCat(c){
@@ -700,7 +763,7 @@ function showProd(id){
       ${facts.length?`<div class="facts">${facts.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}
       <div class="buy"><span class="qty"><button type="button" id="qMinus" aria-label="إنقاص">−</button><span id="qVal">1</span><button type="button" id="qPlus" aria-label="زيادة">+</button></span><button class="btn" id="addBag" type="button">أضيفي إلى السلة</button><a class="btn wa" href="${wa}">اطلبي عبر واتساب</a></div>
       <div class="links"><a href="${esc(p.url)}">عرض المنتج في متجر بيلورا ←</a></div>
-      <p class="ship">شحن سريع لجميع مناطق السعودية · استبدال واسترجاع خلال 7 أيام وفق <a href="#about">سياسة المتجر</a></p>
+      <p class="ship">شحن سريع لجميع مناطق المملكة ودول الخليج · استبدال واسترجاع خلال 7 أيام وفق <a href="#about">سياسة المتجر</a></p>
       <div class="desc" id="desc">${p.desc}</div>
     </div>
   </div>`;
@@ -710,7 +773,7 @@ function showProd(id){
   document.querySelectorAll('.thumbs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.thumbs button').forEach(x=>x.classList.toggle('on',x===b));const a=document.querySelector('.anim');if(a)a.hidden=b.dataset.g!=='anim';$('zoom').hidden=b.dataset.g!=='zoom';});
   if(SRM[p.id])requestAnimationFrame(()=>rigUp(p));
   const z=$('zoom'),zi=z.querySelector('img');
-  z.addEventListener('pointermove',e=>{const r=z.getBoundingClientRect();zi.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;z.classList.add('z');});
+  z.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=z.getBoundingClientRect();zi.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;z.classList.add('z');});
   z.addEventListener('pointerleave',()=>z.classList.remove('z'));
   const rel=P.filter(x=>x.id!==p.id&&x.cat===p.cat&&x.type!==p.type).concat(P.filter(x=>x.id!==p.id&&x.type===p.type)).slice(0,4);
   fill($('relGrid'),rel);
@@ -751,7 +814,7 @@ addEventListener('resize',()=>{const h=location.hash.slice(3);if(location.hash.s
 /* bag */
 let BAG={};try{BAG=JSON.parse(localStorage.getItem('bellora-bag')||'{}')||{};}catch(e){BAG={};}
 const saveBag=()=>{try{localStorage.setItem('bellora-bag',JSON.stringify(BAG));}catch(e){}};
-const money=n=>(Math.round(n*100)/100).toLocaleString('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
 function bagAdd(id,q){BAG[id]=(BAG[id]||0)+q;saveBag();drawBag();toast('أُضيف إلى السلة ✓');}
 function drawBag(){
@@ -780,45 +843,17 @@ $('sClose').onclick=()=>openP($('srch'),false);
 $('shade').onclick=()=>{openP($('bag'),false);openP($('srch'),false);};
 addEventListener('keydown',e=>{if(e.key==='Escape'){openP($('bag'),false);openP($('srch'),false);}});
 
-/* try-on */
-const TO={brow:null,kohl:null,liner:null},TOT={t:'brow'};
-function strokeDraw(ids,color,dur,done){const els=ids.map(i=>$(i));const L=els.map(e=>e.getTotalLength());const tot=L.reduce((a,b)=>a+b,0);
-  els.forEach((e,n)=>{e.style.stroke=color;e.style.strokeDasharray=L[n];e.style.strokeDashoffset=L[n];});
-  const pen=$('pen');$('penTip').setAttribute('fill',color);$('penEnd').setAttribute('fill',color);pen.setAttribute('opacity',1);const t0=performance.now();
-  (function f(now){let k=Math.min(1,(now-t0)/dur),d=ease(k)*tot,acc=0;
-    for(let n=0;n<els.length;n++){const seg=Math.max(0,Math.min(L[n],d-acc));els[n].style.strokeDashoffset=L[n]-seg;
-      if(d>=acc&&d<=acc+L[n]+.01){const pt=els[n].getPointAtLength(seg),p2=els[n].getPointAtLength(Math.min(L[n],seg+1));const a=Math.atan2(p2.y-pt.y,p2.x-pt.x)*180/Math.PI;pen.setAttribute('transform',`translate(${pt.x} ${pt.y}) rotate(${-58+Math.sin(k*18)*3})`);}
-      acc+=L[n];}
-    if(k<1)requestAnimationFrame(f);else{pen.setAttribute('opacity',0);done&&done();}})(t0);}
-const ZM={cx:200,cy:250,s:1};
-function zoomTo(cx,cy,sc,dur,cb){const a={...ZM},t0=performance.now();(function f(n){const k=ease(Math.min(1,(n-t0)/dur));ZM.cx=a.cx+(cx-a.cx)*k;ZM.cy=a.cy+(cy-a.cy)*k;ZM.s=a.s+(sc-a.s)*k;
-  const tr=`translate(200 250) scale(${ZM.s}) translate(${-ZM.cx} ${-ZM.cy})`;$('fz').setAttribute('transform',tr);
-  if(k<1)requestAnimationFrame(f);else cb&&cb();})(t0);}
-function toApply(type,cb){const R={brow:[200,206,2.1],kohl:[200,234,2.3],liner:[200,366,2.4]}[type];
-  zoomTo(R[0],R[1],R[2],850,()=>toDraw(type,()=>setTimeout(()=>zoomTo(200,250,1,900,cb),700)));}
-function penSync(){const pen=$('pen');pen.parentNode.appendChild(pen);}
-function toDraw(type,cb){const p=byId[TO[type]];if(!p)return cb&&cb();
-  if(type==='brow')strokeDraw(['bL','bR'],p.sw,1300,cb);
-  else if(type==='kohl'){const wl=p.code==='102';['eL','eR','wL','wR'].forEach(i=>{$(i).style.strokeDashoffset=9999;});strokeDraw(wl?['wL','wR']:['eL','eR'],p.sw,1100,cb);}
-  else{$('lF').setAttribute('opacity',0);strokeDraw(['lU','lD'],p.sw,1200,()=>{const f=$('lF');f.setAttribute('fill',p.sw);let o=0;(function g(){o+=.03;f.setAttribute('opacity',Math.min(.42,o));if(o<.42)requestAnimationFrame(g);})();cb&&cb();});}}
-function toRender(){const t=TOT.t,list=P.filter(p=>p.type===t).sort((a,b)=>a.code.localeCompare(b.code));
-  $('shades').innerHTML=list.map(p=>`<button style="background:${esc(p.sw)}" data-id="${esc(p.id)}" data-c="${esc(p.code)}" class="${p.id===TO[t]?'on':''}" aria-label="${esc(p.name)}"></button>`).join('');
-  const p=byId[TO[t]];$('tsel').innerHTML=p?`<h3>${esc(p.name)}</h3><p>${esc(p.sub)}</p><div class="row"><b>${esc(p.price)} <small style="font-size:13px;color:var(--mute)">${esc(p.cur)}</small></b><button class="btn" type="button" id="toAdd">أضيفي إلى السلة</button><a href="#p-${esc(p.id)}">تفاصيل المنتج</a></div>`:'';
-  const a=$('toAdd');if(a)a.onclick=()=>bagAdd(p.id,1);}
-const SKINS=[['فاتحة','#f6dccb'],['حنطية فاتحة','#ebc2a2'],['حنطية','#d4a07a'],['سمراء','#ac7250'],['داكنة','#7b4b32']];
-const mixC=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
-function setSkin(c){const f=document.querySelector('#tryon .face');$('sk0').setAttribute('stop-color',mixC(c,'#ffffff',.18));$('sk1').setAttribute('stop-color',c);$('sk2').setAttribute('stop-color',mixC(c,'#3b1d14',.22));
-  f.style.setProperty('--sk2',mixC(c,'#3b1d14',.18));f.style.setProperty('--sk3',mixC(c,'#3b1d14',.55));f.style.setProperty('--lipn',mixC(c,'#a24a55',.42));
-  const si=SKINS.findIndex(x=>x[1]===c);document.querySelectorAll('#tryon .bls').forEach(e=>{e.setAttribute('opacity',[.22,.2,.16,.1,.07][si]);e.setAttribute('fill',si>2?'#b5545e':'#e48b93');});document.querySelectorAll('#skins button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));}
-function buildTryon(){$('skins').insertAdjacentHTML('beforeend',SKINS.map(([n,c])=>`<button style="background:${c}" data-c="${c}" aria-label="${n}" title="${n}"></button>`).join(''));
-  $('skins').onclick=e=>{const b=e.target.closest('button');if(b)setSkin(b.dataset.c);};setSkin(SKINS[1][1]);
-  $('fz').appendChild($('penW'));const def={brow:'302',kohl:'101',liner:'202'};
-  for(const t in def){const p=P.find(x=>x.type===t&&x.code===def[t])||P.find(x=>x.type===t);TO[t]=p&&p.id;}
-  ['bL','bR','eL','eR','wL','wR','lU','lD'].forEach(i=>{const e=$(i);const l=e.getTotalLength();e.style.strokeDasharray=l;e.style.strokeDashoffset=l;});
-  document.querySelectorAll('#tryon .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tryon .tabs button').forEach(x=>x.classList.toggle('on',x===b));TOT.t=b.dataset.t;toRender();});
-  $('shades').onclick=e=>{const b=e.target.closest('button');if(!b)return;TO[TOT.t]=b.dataset.id;toRender();toApply(TOT.t);};
-  toRender();let done=false;
-  new IntersectionObserver((en,ob)=>{if(en[0].isIntersecting&&!done){done=true;ob.disconnect();toApply('brow',()=>toApply('kohl',()=>toApply('liner')));}},{threshold:.45}).observe($('tryon'));}
+/* cleansing scene, ritual mirror, try-on */
+function buildStudio(){
+  const b=byId['722549823'],f=byId['1859316901'];
+  const panel=(p,n,en,t,d,sp)=>`<div class="no"><b>0${n}</b><i></i><span>02</span></div><em>${en}</em><h3>${t}</h3><p>${d}</p><div class="spec">${sp.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="pline"><b>${esc(p.price)} <small>${esc(p.cur)}</small></b><button class="btn" type="button" data-add="${esc(p.id)}">أضيفي إلى السلة</button><a href="#p-${esc(p.id)}">التفاصيل</a></div>`;
+  $('rp1').innerHTML=panel(b,1,'Cleansing Balm','بلسم مزيل المكياج الكريمي','يذوب عند تدليكه على البشرة، ويتحول إلى قوام حليبي مع الماء. يساعد على إزالة المكياج، حتى المقاوم للماء.',[['200 مل','الحجم'],['97%','طبيعي المنشأ'],['Vegan','خالٍ من الصابون']]);
+  $('rp2').innerHTML=panel(f,2,'Cleansing Foam','رغوة التنظيف','تساعد على إزالة الشوائب والدهون وبقايا المكياج، وتترك البشرة ناعمة ومنتعشة بدون إحساس مزعج بالشد.',[['200 مل','الحجم'],['90%','طبيعي المنشأ'],['Vegan','صُنعت في إسبانيا']]);
+  document.querySelectorAll('[data-add]').forEach(e=>e.onclick=()=>bagAdd(e.dataset.add,1));
+  $('wadd').innerHTML=`أضيفي الخطوتين للسلة · ${money(b.price+f.price)} ر.س`;
+  BelloraRitual($('ritual'),P,{reduce:REDUCE});
+  BelloraStudio.init(P,{esc,money,add:bagAdd});
+}
 /* router */
 function route(){
   const h=location.hash.slice(1)||'home';
