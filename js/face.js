@@ -80,7 +80,7 @@ void main(){
       float s1=texture2D(uM,u+vec2(e.x*5.,0)).r-texture2D(uM,u-vec2(e.x*5.,0)).r,s2=texture2D(uM,u+vec2(0,e.y*5.)).r-texture2D(uM,u-vec2(0,e.y*5.)).r;
       vec3 N=normalize(vec3(-(s1*1.5+(n1-n0)*5.5),-(s2*1.5+(n2-n0)*5.5),1.));
       float df=smoothstep(-.05,.95,dot(N,normalize(vec3(-.42,-.55,.72))));vec3 hv=normalize(vec3(-.24,-.32,1.));float sh=max(0.,dot(N,hv));
-      vec3 cr=mix(vec3(1.,.735,.43),vec3(1.,.95,.905),uMilk);vec3 sd=mix(vec3(.86,.55,.32),vec3(.90,.74,.67),uMilk);
+      vec3 cr=mix(vec3(.965,.335,.026),vec3(1.,.95,.905),uMilk);vec3 sd=mix(vec3(.80,.62,.45),vec3(.90,.74,.67),uMilk);
       vec3 col=mix(cr*sd,cr,df)*form+(pow(sh,24.)*.10+pow(sh,120.)*.26)*mix(1.,1.3,uMilk);
       float cov=smoothstep(.02,.62,M_cream*(.70+.55*n0))*mix(.95,.88,uMilk);
       float qo=smoothstep(.12,1.05,lum(o)/ls);col*=mix(vec3(1.),mix(vec3(.80,.55,.36),vec3(.84,.62,.50),uMilk),(1.-qo)*mix(.55,.80,uMilk));
