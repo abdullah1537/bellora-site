@@ -1,0 +1,147 @@
+/* Bellora · her own photo in the mirror.
+   PRIVACY — a condition of this site: the photo is read, aligned and shown inside this page's memory only.
+   No upload, no storage, no download, no analytics. It is wiped when she taps delete, when the page is
+   refreshed, closed or put away in the back/forward cache, and after ten idle minutes. */
+(function(){
+const IW=1638,IH=2048,EL=[624,774],ER=[1010,774],IDLE=6e5;
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v);};
+const lum=(r,g,b)=>.2126*r+.7152*g+.0722*b,LUT=Float32Array.from({length:256},(_,i)=>Math.pow(i/255,2.2)),enc=v=>255*Math.pow(cl(v),1/2.2);
+const I={
+  lipO:[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],lipI:[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95],
+  oval:[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109],
+  L:{up:[133,173,157,158,159,160,161,246,33],lo:[33,7,163,144,145,153,154,155,133],lid:[190,56,28,27,29,30,247],lid2:[189,221,222,223,224,225,113],und:[112,26,22,23,24,110,25],bu:[107,66,105,63,70],bl:[55,65,52,53,46]},
+  R:{up:[362,398,384,385,386,387,388,466,263],lo:[263,249,390,373,374,380,381,382,362],lid:[414,286,258,257,259,260,467],lid2:[413,441,442,443,444,445,342],und:[341,256,252,253,254,339,255],bu:[336,296,334,293,300],bl:[285,295,282,283,276]}};
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;},cx=c=>c.getContext('2d',{willReadFrequently:true}),kill=(...a)=>a.forEach(c=>{if(c&&c.getContext){c.width=c.height=0;}});
+class Say extends Error{}
+/* ---------- face finder: runs on her device, files come from this site only ---------- */
+let LM=null;
+function lib(){return LM||(LM=(async()=>{const B=new URL('js/vision/',document.baseURI).href,v=await import(B+'vision.js');
+  return v.FaceLandmarker.createFromOptions({wasmLoaderPath:B+'vision_wasm_internal.js',wasmBinaryPath:B+'vision_wasm_internal.wasm'},{baseOptions:{modelAssetPath:B+'face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:4,minFaceDetectionConfidence:.45,minFacePresenceConfidence:.45});})().catch(e=>{LM=null;throw e;}));}
+async function decode(f){try{return await createImageBitmap(f,{imageOrientation:'from-image'});}catch(e){}
+  const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();return i;}catch(e){throw new Say('ما قدرنا نفتح الصورة. جرّبي صورة ثانية بصيغة JPG أو PNG.');}finally{URL.revokeObjectURL(u);}}
+const eyeC=(p,s)=>{const a=[...I[s].up,...I[s].lo];return[a.reduce((q,i)=>q+p[i][0],0)/a.length,a.reduce((q,i)=>q+p[i][1],0)/a.length];};
+function find(lm,src,W,H){let r=lm.detect(src).faceLandmarks.map(f=>f.map(q=>[q.x*W,q.y*H]));
+  if(!r.length)for(const[x,y,w,h]of[[.15,.02,.7,.7],[.25,.05,.5,.5],[.1,.3,.8,.7]]){const c=cv(Math.round(W*w),Math.round(H*h));cx(c).drawImage(src,-W*x,-H*y,W,H);r=lm.detect(c).faceLandmarks.map(f=>f.map(q=>[q.x*c.width+W*x,q.y*c.height+H*y]));kill(c);if(r.length)break;}
+  return r;}
+/* Catmull-Rom through points, n samples */
+function curve(P,n){const Q=[],m=P.length-1;for(let i=0;i<n;i++){const t=i/(n-1)*m,k=Math.min(m-1,Math.floor(t)),f=t-k,a=P[Math.max(0,k-1)],b=P[k],c=P[k+1],d=P[Math.min(m,k+2)];Q.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*f+(2*a[j]-5*b[j]+4*c[j]-d[j])*f*f+(3*b[j]-a[j]-3*c[j]+d[j])*f*f*f)));}return Q;}
+const ring=(P,n)=>{const m=P.length,Q=[];for(let i=0;i<n;i++){const t=i/n*m,k=Math.floor(t),f=t-k,a=P[(k+m-1)%m],b=P[k%m],c=P[(k+1)%m],d=P[(k+2)%m];Q.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*f+(2*a[j]-5*b[j]+4*c[j]-d[j])*f*f+(3*b[j]-a[j]-3*c[j]+d[j])*f*f*f)));}return Q;};
+/* feathered polygon: only its shadow lands on the canvas, so every browser blurs it the same way */
+function poly(g,rings,col,blur,k=1){g.save();g.shadowColor=col;g.shadowBlur=blur*2*k;g.shadowOffsetX=20000;g.fillStyle=col;g.beginPath();for(const P of rings){P.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0]*k-20000,p[1]*k));g.closePath();}g.fill('evenodd');g.restore();}
+function line(g,P,col,w,blur){g.save();g.shadowColor=col;g.shadowBlur=blur*2;g.shadowOffsetX=20000;g.strokeStyle=col;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0]-20000,p[1]));g.stroke();g.restore();}
+const grow=(P,k,dy=0)=>{const c=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);return P.map(p=>[c[0]+(p[0]-c[0])*k,c[1]+(p[1]-c[1])*(k+dy)]);};
+const box=(P,m)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;P.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1]);});a=Math.max(0,Math.floor(a-m));b=Math.max(0,Math.floor(b-m));return[a,b,Math.min(IW,Math.ceil(c+m))-a,Math.min(IH,Math.ceil(d+m))-b];};
+/* smooth low-resolution copy with bilinear lookup, linear light */
+function low(src,q){let c=src,w=IW,h=IH,made=[];while(w/2>=IW/q-1){w=Math.round(w/2);h=Math.round(h/2);const n=cv(w,h),g=cx(n);g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);made.push(n);c=n;}
+  const d=cx(c).getImageData(0,0,w,h).data,F=new Float32Array(w*h*3);for(let i=0;i<w*h;i++)for(let j=0;j<3;j++)F[i*3+j]=LUT[d[i*4+j]];kill(...made);
+  const G=new Float32Array(F.length);for(let p=0;p<2;p++)for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let j=0;j<3;j++){const o=(p?G:F),t=(p?F:G),a=p?Math.max(0,y-1)*w+x:y*w+Math.max(0,x-1),b=p?Math.min(h-1,y+1)*w+x:y*w+Math.min(w-1,x+1);t[(y*w+x)*3+j]=(o[a*3+j]+2*o[(y*w+x)*3+j]+o[b*3+j])/4;}
+  const out=[0,0,0];return(X,Y)=>{const x=cl(X/IW*w-.5,0,w-1.001),y=cl(Y/IH*h-.5,0,h-1.001),a=x|0,b=y|0,f=x-a,g=y-b,i=(b*w+a)*3,k=i+w*3;for(let j=0;j<3;j++)out[j]=(F[i+j]*(1-f)+F[i+3+j]*f)*(1-g)+(F[k+j]*(1-f)+F[k+3+j]*f)*g;return out;};}
+const rnd=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s);},vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),f=x-a,g=y-b,u=f*f*(3-2*f),v=g*g*(3-2*g);return mix(mix(rnd(a,b),rnd(a+1,b),u),mix(rnd(a,b+1),rnd(a+1,b+1),u),v);};
+const near=(P,x,y)=>{let bd=1e9,bt=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],t=cl(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)),d=(x-a[0]-dx*t)**2+(y-a[1]-dy*t)**2;if(d<bd){bd=d;bt=(i+t)/(P.length-1);}}return[Math.sqrt(bd),bt];};
+const breath=()=>new Promise(r=>setTimeout(r,16));
+
+/* ---------- photo → aligned face, her natural version, makeup masks and pencil paths ---------- */
+async function build(file,step){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Say('اختاري صورة بصيغة JPG أو PNG.');if(file.size>4e7)throw new Say('الصورة كبيرة مرة. جرّبي صورة أصغر.');
+  step('نفتح الصورة على جهازك');const[lm,bm]=await Promise.all([lib(),decode(file)]);const bw=bm.width||bm.naturalWidth,bh=bm.height||bm.naturalHeight,k=Math.min(1,1600/Math.max(bw,bh)),W=Math.round(bw*k),H=Math.round(bh*k);
+  const src=cv(W,H);cx(src).drawImage(bm,0,0,W,H);step('ندور ملامح وجهك');await breath();
+  let fs;const junk=[src];const drop=()=>{kill(...junk);if(bm.close)bm.close();else bm.src='';};
+  try{
+    fs=find(lm,src,W,H);if(!fs.length)throw new Say('ما لقينا وجه واضح. جرّبي صورة وجهك فيها قدام الكاميرا وبإضاءة واضحة.');
+    const span=f=>{const a=eyeC(f,'L'),b=eyeC(f,'R');return Math.hypot(a[0]-b[0],a[1]-b[1]);};fs.sort((a,b)=>span(b)-span(a));
+    if(fs[1]&&span(fs[1])>span(fs[0])*.5)throw new Say('في أكثر من وجه بالصورة. اختاري صورة لك لوحدك.');
+    let a=eyeC(fs[0],'L'),b=eyeC(fs[0],'R');if(span(fs[0])/k<84)throw new Say('وجهك بعيد في الصورة. قرّبي الكاميرا أو قصّي الصورة على وجهك.');
+    /* similarity transform: her eyes land where the studio expects them */
+    const D=Math.hypot(b[0]-a[0],b[1]-a[1]),s=(ER[0]-EL[0])/D,th=-Math.atan2(b[1]-a[1],b[0]-a[0]),A=s*Math.cos(th),Bq=s*Math.sin(th),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ex=(EL[0]+ER[0])/2-(A*mx-Bq*my),ey=EL[1]-(Bq*mx+A*my),T=p=>[A*p[0]-Bq*p[1]+ex,Bq*p[0]+A*p[1]+ey];
+    let P=fs[0].map(T);const q=(P[1][0]-P[234][0])/(P[454][0]-P[1][0]);if(q>2.3||q<.43||q<0)throw new Say('وجهك ملفوف شوي. خليه مقابل الكاميرا وجرّبي مرة ثانية.');
+    const f=cv(IW,IH),g=cx(f),t1=cv(20,25),t2=cv(IW,IH);junk.push(t1,t2);const cs=Math.max(20/W,25/H);cx(t1).drawImage(src,(20-W*cs)/2,(25-H*cs)/2,W*cs,H*cs);g.imageSmoothingQuality='high';g.drawImage(t1,-IW*.05,-IH*.05,IW*1.1,IH*1.1);
+    const h=cx(t2);h.imageSmoothingQuality='high';h.setTransform(A,Bq,-Bq,A,ex,ey);h.drawImage(bm,0,0,W,H);h.globalCompositeOperation='destination-out';const E=Math.min(W,H)*.06;
+    for(const[x0,y0,x1,y1,rx,ry,rw,rh]of[[0,0,E,0,-2,-2,E+2,H+4],[W,0,W-E,0,W-E,-2,E+2,H+4],[0,0,0,E,-2,-2,W+4,E+2],[0,H,0,H-E,-2,H-E,W+4,E+2]]){const c1=T([rx+rw/2,ry+rh/2]);if(c1[0]<-60||c1[1]<-60||c1[0]>IW+60||c1[1]>IH+60)continue;const l=h.createLinearGradient(x0,y0,x1,y1);l.addColorStop(0,'#000');l.addColorStop(1,'rgba(0,0,0,0)');h.fillStyle=l;h.fillRect(rx,ry,rw,rh);}
+    g.drawImage(t2,0,0);step('نجهّز مرايتك');await breath();
+    /* second look on the aligned face: tighter points */
+    const sm=cv(IW/2,IH/2);junk.push(sm);const sg=cx(sm);sg.imageSmoothingQuality='high';sg.drawImage(f,0,0,IW/2,IH/2);const r2=lm.detect(sm).faceLandmarks;if(r2.length){const c=r2.map(z=>z.map(v=>[v.x*IW,v.y*IH])).sort((u,v)=>Math.hypot(eyeC(u,'L')[0]-EL[0],eyeC(u,'L')[1]-EL[1])-Math.hypot(eyeC(v,'L')[0]-EL[0],eyeC(v,'L')[1]-EL[1]))[0];if(Math.hypot(eyeC(c,'L')[0]-EL[0],eyeC(c,'L')[1]-EL[1])<70)P=c;}
+    const out=await paint(f,P,junk);drop();return out;
+  }catch(e){drop();throw e;}
+}
+async function paint(f,P,junk){
+  const at=a=>a.map(i=>P[i]),g=cx(f),im=g.getImageData(0,0,IW,IH),px=im.data;
+  /* her skin tone, from forehead and cheeks: middle of the readings, so shine and shadow do not count */
+  const S=[];for(const i of[50,280,205,425,151,108,337,117,346]){const[x0,y0]=P[i];for(let y=-24;y<=24;y+=3)for(let x=-24;x<=24;x+=3){const X=Math.round(x0+x),Y=Math.round(y0+y);if(X<0||Y<0||X>=IW||Y>=IH)continue;const o=(Y*IW+X)*4,r=LUT[px[o]],G=LUT[px[o+1]],b=LUT[px[o+2]];S.push([lum(r,G,b),r,G,b]);}}
+  S.sort((a,b)=>a[0]-b[0]);const M=S.slice(Math.floor(S.length*.38),Math.ceil(S.length*.82)),sk=[1,2,3].map(j=>M.reduce((a,p)=>a+p[j],0)/M.length),sl=lum(...sk);if(!(sl>.012))throw new Say('الصورة مظلمة. جرّبي صورة بإضاءة أوضح.');
+  const E=['L','R'].map(s=>{const e=I[s],up=at(e.up),lo=at(e.lo),inn=up[0],ou=up[8],w=Math.hypot(ou[0]-inn[0],ou[1]-inn[1]),sg=s==='L'?-1:1,dir=[(ou[0]-inn[0])/w,(ou[1]-inn[1])/w];return{s,up,lo,inn,ou,w,sg,dir,lid:at(e.lid),lid2:at(e.lid2),und:at(e.und),bu:at(e.bu),bl:at(e.bl),eye:ring([...up,...lo.slice(1,-1)],80)};});
+  /* the white of her eyes tells how bright the room is, so balm and foam sit in the same light */
+  const wh=[];E.forEach(e=>{for(let i=0;i<9;i++)for(let j=1;j<6;j++){const u=e.up[Math.min(8,i)],l=e.lo[8-i]||e.lo[0],x=Math.round(mix(u[0],l[0],j/6)),y=Math.round(mix(u[1],l[1],j/6)),o=(y*IW+x)*4;wh.push(lum(LUT[px[o]],LUT[px[o+1]],LUT[px[o+2]]));}});wh.sort((a,b)=>a-b);const ex=cl(Math.pow((wh[Math.floor(wh.length*.84)]||.4)/.34,.6),.42,1);
+  const lipO=ring(at(I.lipO),90),lipI=ring(at(I.lipI),70),oval=ring(at(I.oval),120);
+  /* ---- region weights, half size */
+  const Z=cv(IW/2,IH/2),z=cx(Z);z.fillStyle='#000';z.fillRect(0,0,IW,IH);z.globalCompositeOperation='lighter';E.forEach(e=>poly(z,[[...curve(e.up,20),...curve(e.lid2,20).reverse()]],'#f00',9,.5));poly(z,[lipO,lipI],'#0f0',5,.5);poly(z,[grow(oval,.985)],'#00f',26,.5);
+  const zd=z.getImageData(0,0,IW/2,IH/2).data,zw=IW/2;junk.push(Z);const l8=low(f,8),l32=low(f,32);await breath();
+  /* ---- natural version: lids, lips and shine go back to her own skin; never lighter than her tone, no reshaping */
+  const N=cv(IW,IH),ng=cx(N);ng.drawImage(f,0,0);const[bx,by,bW,bH]=box(oval,40),nd=ng.getImageData(bx,by,bW,bH),n=nd.data;
+  let L=[0,0,0],Lc=0;const[lx,ly,lw,lh]=box(lipO,16);for(let y=ly;y<ly+lh;y+=2)for(let x=lx;x<lx+lw;x+=2){if(zd[((y>>1)*zw+(x>>1))*4+1]>170){const o=(y*IW+x)*4;for(let j=0;j<3;j++)L[j]+=LUT[px[o+j]];Lc++;}}L=L.map(v=>v/Math.max(1,Lc));
+  const Ll=lum(...L)||.05,nat=[sk[0]*.80,sk[1]*.50,sk[2]*.52],nl=lum(...nat),dv=Math.hypot(L[0]/Ll-nat[0]/nl,L[1]/Ll-nat[1]/nl,L[2]/Ll-nat[2]/nl)+Math.abs(Math.log(Ll/nl))*.6,lm_=ss(.35,1.0,dv),tgt=L.map((v,j)=>mix(v,nat[j],lm_*.92));
+  const ck=sk.map(v=>v/sl);
+  for(let y=0;y<bH;y++){const Y=y+by;for(let x=0;x<bW;x++){const X=x+bx,zi=((Y>>1)*zw+(X>>1))*4,wo=zd[zi+2]/255;if(wo<.01)continue;const wl=zd[zi]/255,wp=zd[zi+1]/255,o=(y*bW+x)*4;let r=LUT[n[o]],G=LUT[n[o+1]],b=LUT[n[o+2]];
+    if(wp>.01){r*=mix(1,tgt[0]/Math.max(L[0],.004),wp);G*=mix(1,tgt[1]/Math.max(L[1],.004),wp);b*=mix(1,tgt[2]/Math.max(L[2],.004),wp);}
+    const c=l8(X,Y),c0=c[0],c1=c[1],c2=c[2],cm=lum(c0,c1,c2)||.01;
+    if(wl>.01){const dc=Math.hypot(c0/cm-ck[0],c1/cm-ck[1],c2/cm-ck[2]),dk=ss(.42,.14,cm/sl)*ss(.03,.16,lum(r,G,b)/sl+.05),m=wl*Math.max(ss(.30,.9,dc),dk)*.72,t=Math.max(cm,sl*.52);r*=mix(1,cl(ck[0]*t/Math.max(c0,.004),.5,2.6),m);G*=mix(1,cl(ck[1]*t/Math.max(c1,.004),.5,2.6),m);b*=mix(1,cl(ck[2]*t/Math.max(c2,.004),.5,2.6),m);}
+    const w=wo*(1-wp)*(1-wl);if(w>.01){const q=.30*w*ss(.45,.8,cm/sl);r*=mix(1,cl(ck[0]*cm/Math.max(c0,.004),.75,1.2),q);G*=mix(1,cl(ck[1]*cm/Math.max(c1,.004),.75,1.2),q);b*=mix(1,cl(ck[2]*cm/Math.max(c2,.004),.75,1.2),q);const y1=lum(r,G,b)/sl;if(y1>1.35){const d=mix(1,(1.35+(y1-1.35)*.62)/y1,w);r*=d;G*=d;b*=d;}}
+    n[o]=enc(r);n[o+1]=enc(G);n[o+2]=enc(b);}if(y%240===239)await breath();}
+  ng.putImageData(nd,bx,by);await breath();
+  /* ---- pencil paths */
+  const PATH={},put=(k,a)=>PATH[k]=a;const br=E.map(e=>{const mid=e.bu.map((p,i)=>[(p[0]+e.bl[i][0])/2,(p[1]+e.bl[i][1])/2]);put('brow'+e.s,curve(mid,24));return ring([...e.bu,...e.bl.slice().reverse()],60);});
+  E.forEach(e=>{const c=Math.cos(.36*-e.sg*-1),n0=[-e.dir[1]*e.sg,e.dir[0]*e.sg];const up=n0[1]<0?n0:[-n0[0],-n0[1]];e.upv=up;const wd=[e.dir[0]*.94+up[0]*.34,e.dir[1]*.94+up[1]*.34];e.tip=[e.ou[0]+wd[0]*e.w*.25,e.ou[1]+wd[1]*e.w*.25];
+    e.k=curve([...e.up.slice(0,8),[mix(e.up[8][0],e.up[7][0],.15)+up[0]*e.w*.03,mix(e.up[8][1],e.up[7][1],.15)+up[1]*e.w*.03],e.tip],40);put('k'+e.s,curve(e.k.map(p=>[p[0]+up[0]*e.w*.03,p[1]+up[1]*e.w*.03]),23));put('w'+e.s,curve(e.lo.slice(0,8),20));});
+  PATH.lip=[...lipO,lipO[0]];const lb=box(lipO,0),LIP={x0:lb[0]+16,x1:lb[0]+lb[2]-16,y:lb[1]+lb[3]*.52,h:lb[3]*.34};
+  /* ---- mask A: skin, lips, brows */
+  const a=cv(IW,IH),ag=cx(a);ag.fillStyle='#000';ag.fillRect(0,0,IW,IH);ag.globalCompositeOperation='lighter';poly(ag,[oval],'#f00',22);poly(ag,[lipO,lipI],'#0f0',3);
+  const T=cv(IW,IH),tg=cx(T);junk.push(T);
+  E.forEach((e,i)=>{const B=box(br[i],26),K=cv(B[2],B[3]),kg=cx(K);kg.fillStyle='#000';kg.fillRect(0,0,B[2],B[3]);kg.globalCompositeOperation='lighter';const mv=p=>[p[0]-B[0],p[1]-B[1]];poly(kg,[grow(br[i],1.0).map(mv)],'#f00',4);poly(kg,[grow(br[i],1.05,.22).map(mv)],'#0f0',7);const d=kg.getImageData(0,0,B[2],B[3]),q=d.data;
+    for(let y=0;y<B[3];y++)for(let x=0;x<B[2];x++){const o=(y*B[2]+x)*4,p=q[o]/255,p2=q[o+1]/255;let v=0;if(p2>.01){const X=x+B[0],Y=y+B[1],j=(Y*IW+X)*4,c=l32(X,Y),ref=Math.max(lum(c[0],c[1],c[2]),sl*.72),hr=ss(.12,.62,1-lum(LUT[px[j]],LUT[px[j+1]],LUT[px[j+2]])/ref),st=vn((X*.92+e.sg*Y*-.55)*.34,(Y*.80-e.sg*X*.10)*.075);v=Math.max(p*(.34+.34*st+.42*hr),p2*hr*.92);}
+      q[o]=0;q[o+1]=0;q[o+2]=255*cl(v);q[o+3]=255;}kg.putImageData(d,0,0);ag.drawImage(K,B[0],B[1]);kill(K);});
+  /* ---- mask B: upper kohl, lower lash line, order of appearance */
+  const b=cv(IW,IH),bg=cx(b);bg.fillStyle='#000';bg.fillRect(0,0,IW,IH);bg.globalCompositeOperation='lighter';
+  E.forEach(e=>{const m=e.k.length-1,th=t=>e.w*(t<.80?mix(.016,.078,ss(0,.78,t)):mix(.078,.004,Math.pow((t-.80)/.20,.8))),top=e.k.map((p,i)=>{const h=th(i/m);return[p[0]+e.upv[0]*h,p[1]+e.upv[1]*h];}),bot=e.k.map((p,i)=>{const h=i/m<.8?e.w*.010:0;return[p[0]-e.upv[0]*h,p[1]-e.upv[1]*h];});poly(bg,[[...top,...bot.reverse()]],'#f00',1.7);line(bg,curve(e.lo.slice(0,8),40),'#0f0',e.w*.046,1.5);});
+  const ord=(B,fn)=>{const d=new ImageData(B[2],B[3]),q=d.data;for(let y=0;y<B[3];y++)for(let x=0;x<B[2];x++){const o=(y*B[2]+x)*4;q[o+2]=255*cl(fn(x+B[0],y+B[1]));q[o+3]=255;}tg.putImageData(d,B[0],B[1]);bg.drawImage(T,B[0],B[1],B[2],B[3],B[0],B[1],B[2],B[3]);};
+  E.forEach((e,i)=>{const R=i===1;ord(box(br[i],30),(x,y)=>(R?.53:.02)+.45*near(PATH['brow'+e.s],x,y)[1]);
+    const B=box([...e.k,...e.lo],Math.round(e.w*.13)),kp=curve(e.k,16),wp=curve(e.lo.slice(0,8),12);if(B[1]<box(br[i],30)[1]+box(br[i],30)[3]){const d=box(br[i],30)[1]+box(br[i],30)[3]-B[1];B[1]+=d;B[3]-=d;}
+    ord(B,(x,y)=>{const u=near(kp,x,y),w=near(wp,x,y);return u[0]<=w[0]?(R?.51:.01)+.22*u[1]:(R?.77:.27)+.21*w[1];});});await breath();
+  {const lp=[];for(let i=0;i<=45;i++)lp.push(PATH.lip[Math.round(i/45*(PATH.lip.length-1))]);ord(box(lipO,24),(x,y)=>{const u=near(lp,x,y);return u[0]<9?.01+.55*u[1]:.6+.38*cl((x-LIP.x0)/(LIP.x1-LIP.x0));});}
+  /* ---- mask C: lip light, lip edge, where balm and foam may go */
+  const C=cv(IW,IH),cg=cx(C);cg.fillStyle='#800000';cg.fillRect(0,0,IW,IH);{const d=ng.getImageData(lx,ly,lw,lh),q=d.data;let s=0,k=0;for(let y=0;y<lh;y++)for(let x=0;x<lw;x++)if(zd[(((y+ly)>>1)*zw+((x+lx)>>1))*4+1]>150){const o=(y*lw+x)*4;s+=lum(LUT[q[o]],LUT[q[o+1]],LUT[q[o+2]]);k++;}s=s/Math.max(1,k)||.1;
+    for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const o=(y*lw+x)*4,w=ss(.1,.7,zd[(((y+ly)>>1)*zw+((x+lx)>>1))*4+1]/255),v=lum(LUT[q[o]],LUT[q[o+1]],LUT[q[o+2]])/s;q[o]=255*cl(mix(.5,cl(v,.25,1.9)*.5,w));q[o+1]=q[o+2]=0;}cg.putImageData(d,lx,ly);}
+  tg.globalCompositeOperation='source-over';tg.fillStyle='#000';tg.fillRect(0,0,IW,IH);poly(tg,[grow(oval,.955)],'#00f',30);const nb=at([98,240,64,48,115,220]),nc=at([327,460,294,278,344,440]),dot=(p,rx,ry)=>Array.from({length:24},(_,i)=>[p[0]+rx*Math.cos(i*.2618),p[1]+ry*Math.sin(i*.2618)]),mid=Q=>[Q.reduce((u,p)=>u+p[0]/Q.length,0),Q.reduce((u,p)=>u+p[1]/Q.length,0)];
+  E.forEach(e=>poly(tg,[grow(e.eye,1.34,.42)],'#000',10));poly(tg,[grow(lipO,1.10,.06)],'#000',9);[P[79],P[309]].forEach(p=>poly(tg,[dot([p[0],p[1]+4],26,15)],'#000',7));
+  /* hair or a scarf over the face stays dry */
+  {const q=8,w=Math.floor(IW/q),h=Math.floor(IH/q),K=cv(w,h),kg=cx(K),d=new ImageData(w,h);const top=P[1][1];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x*q+4,Y=y*q+4,c=l8(X,Y),L0=lum(c[0],c[1],c[2])/sl;d.data[(y*w+x)*4+3]=Y<top?255*ss(.30,.13,L0):0;}kg.putImageData(d,0,0);tg.imageSmoothingEnabled=true;tg.drawImage(K,0,0,IW,IH);kill(K);}
+  cg.globalCompositeOperation='lighter';cg.drawImage(T,0,0);line(cg,PATH.lip,'#0c0',5,3);
+  const hx=v=>'#'+v.map(q=>Math.round(enc(q)).toString(16).padStart(2,'0')).join('');const m2=k=>mid([...PATH[k+'L'],...PATH[k+'R']]),bm=m2('brow'),em=m2('k'),kl=mid([...E[0].k]),kr=mid([...E[1].k]),lc=mid(lipO);
+  return{f,n:N,a,b,c:C,skin:hx(sk),lip:tgt,ex,PATH,LIP,VIEW:{full:[.5,.5,1],brow:[bm[0]/IW,(bm[1]+30)/IH,1.72],kL:[kl[0]/IW,(kl[1]+8)/IH,2.55],kR:[kr[0]/IW,(kr[1]+8)/IH,2.55],kohl:[em[0]/IW,(em[1]+8)/IH,1.8],liner:[lc[0]/IW,(lc[1]-15)/IH,2.5]},
+    GEO:{cx:(P[234][0]+P[454][0])/2,cy:(P[10][1]+P[152][1])/2,rx:(P[454][0]-P[234][0])/2,ry:(P[152][1]-P[10][1])/2}};
+}
+
+/* ---------- the sheet she sees ---------- */
+const sheet=$('psheet');let who='f',on=false,idle=0,busy=0,back=null;
+const say=t=>window.belloraToast&&belloraToast(t);
+const msg=(t,c='')=>{const m=$('pmsg');m.textContent=t;m.className='pmsg '+c;};
+function open(){back=document.activeElement;sheet.hidden=false;document.documentElement.classList.add('pso');requestAnimationFrame(()=>sheet.classList.add('on'));msg('');$('pbusy').hidden=true;$('ppick').hidden=false;pick(who);lib().catch(()=>{});$('px').focus({preventScroll:true});}
+function close(){busy++;sheet.classList.remove('on');document.documentElement.classList.remove('pso');setTimeout(()=>{if(!sheet.classList.contains('on'))sheet.hidden=true;},260);if(back&&back.focus)back.focus({preventScroll:true});}
+function pick(w){who=w;sheet.querySelectorAll('[data-who]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===w));$('pwho').textContent=w==='m'?'للرجال: بلسم التنظيف الكريمي ورغوة التنظيف.':'للنساء: البلسم، ثم الرغوة، ثم أقلام الحواجب والكحل والشفاه.';}
+function touch(){clearTimeout(idle);if(on)idle=setTimeout(()=>{clear();say('انحذفت صورتك تلقائيًا');},IDLE);}
+/* wipe everything that ever held a pixel of the photo */
+function clear(){clearTimeout(idle);busy++;['pfile','pcam'].forEach(i=>$(i).value='');if(!on)return;on=false;BelloraStudio.setPhoto(null);document.documentElement.classList.remove('hasphoto','isman');}
+async function take(inp){const file=inp.files&&inp.files[0];if(!file)return;const id=++busy;$('ppick').hidden=true;$('pbusy').hidden=false;msg('');let p=null;const step=t=>{if(id===busy)$('pstep').textContent=t;};
+  try{step('نجهّز المراية على جهازك');p=await build(file,step);inp.value='';const drop=()=>kill(p.f,p.n,p.a,p.b,p.c);if(id!==busy)return drop();
+    if(on)BelloraStudio.setPhoto(null);const ok=await BelloraStudio.setPhoto(p,who);drop();if(id!==busy){BelloraStudio.setPhoto(null);return;}if(!ok)throw new Say('متصفحك ما يدعم المعاينة على صورتك. تقدرين تكملين بالموديل.');
+    on=true;document.documentElement.classList.add('hasphoto');document.documentElement.classList.toggle('isman',who==='m');$('pskin').style.background=p.skin;touch();back=null;close();$('mirW').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});BelloraStudio.start();
+  }catch(e){inp.value='';if(p)kill(p.f,p.n,p.a,p.b,p.c);if(id!==busy)return;if(!(e instanceof Say))console.warn('photo',e&&e.message);$('pbusy').hidden=true;$('ppick').hidden=false;msg(e instanceof Say?e.message:'ما اشتغلت المعاينة على هذا الجهاز. تقدرين تكملين بالموديل.','bad');}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;const a=b.dataset.photo;if(a==='open')open();else if(a==='close')close();else if(a==='clear'){clear();say('انحذفت صورتك');}else if(a==='model'){clear();close();}});
+sheet.addEventListener('click',e=>{const w=e.target.closest('[data-who]');if(w)pick(w.dataset.who);if(e.target===sheet)close();});
+sheet.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const f=[...sheet.querySelectorAll('button,label[tabindex]')].filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+sheet.querySelectorAll('label[tabindex]').forEach(l=>l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.click();}}));
+$('wgo').addEventListener('click',e=>{e.preventDefault();$('tryon').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+['pfile','pcam'].forEach(i=>{$(i).value='';$(i).addEventListener('change',e=>take(e.target));});
+['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,touch,{passive:true}));
+document.querySelectorAll('.mir').forEach(m=>['contextmenu','dragstart'].forEach(t=>m.addEventListener(t,e=>{if(on)e.preventDefault();})));
+addEventListener('pagehide',clear);addEventListener('beforeunload',clear);addEventListener('pageshow',e=>{if(e.persisted)clear();});
+window.BelloraPhoto={open,clear,get on(){return on;},build};
+})();
