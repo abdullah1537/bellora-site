@@ -6,7 +6,7 @@ const pad=n=>String(n).padStart(2,'0'),load=(src,cb)=>{const i=new Image();i.dec
 const near=(fr,i)=>{for(let d=0;d<fr.length;d++){if(ok(fr[i-d]))return fr[i-d];if(ok(fr[i+d]))return fr[i+d];}return null;};
 /* load the middle and the ends first, then fill in between */
 function frames(dir,n,cb){const fr=Array(n).fill(null),order=[];for(let st=n-1;st>=1;st=st>>1)for(let i=0;i<n;i+=st)if(!order.includes(i))order.push(i);let p=0;const next=()=>{if(p>=order.length)return;const i=order[p++];fr[i]=load(`img/st/${dir}-${pad(i)}.webp`,()=>{cb&&cb();next();});fr[i].onerror=next;};const s=order.indexOf((n-1)/2);if(s>0){order.splice(s,1);order.unshift((n-1)/2);}for(let q=0;q<4;q++)next();return fr;}
-function drag(el,cb){let id=null,x=0;el.addEventListener('pointerdown',e=>{id=e.pointerId;x=e.clientX;el.setPointerCapture(id);el.classList.add('held');});el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;cb((e.clientX-x)/el.clientWidth);x=e.clientX;});const up=()=>{id=null;el.classList.remove('held');};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
+function drag(el,cb){let id=null,x=0;el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;id=e.pointerId;x=e.clientX;el.setPointerCapture(id);el.classList.add('held');});el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;cb((e.clientX-x)/el.clientWidth);x=e.clientX;});const up=()=>{id=null;el.classList.remove('held');};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
 
 /* ---- drag-to-rotate exhibit */
 function Spin(el,n,REDUCE){
@@ -26,7 +26,7 @@ function Spin(el,n,REDUCE){
 }
 
 /* ---- the collection: 40 stands in four families, and five mall booths. Sizes come from the 3D models. */
-const DIM=/*DIM*/{a01:[47,49,160,162,20],a02:[47,49,160,148,20],a03:[50,48,172,132,20],a04:[52,71,180,64,20],a05:[81,35,186,372,25],a06:[60,61,180,151,24],a07:[93,43,170,100,22],a08:[94,41,172,144,14],a09:[102,43,176,144,9],a10:[96,36,169,468,15],b01:[93,41,193,428,13],b02:[92,39,186,214,22],b03:[62,63,200,96,12],b04:[62,63,204,217,12],b05:[94,39,184,312,22],b06:[90,41,190,278,22],b07:[74,39,195,100,19],b08:[90,39,180,278,22],b09:[102,56,176,330,16],b10:[137,45,182,164,20],c01:[99,47,162,220,30],c02:[88,43,213,261,24],c03:[74,73,182,80,14],c04:[96,45,194,46,30],c05:[63,45,161,27,26],c06:[106,49,169,72,36],c07:[120,41,194,100,16],c08:[69,69,190,144,14],c09:[103,41,181,96,51],c10:[66,67,186,80,13],d01:[80,47,192,192,19],d02:[91,43,203,128,19],d03:[80,43,176,228,22],d04:[105,41,168,220,24],d05:[84,47,195,228,24],d06:[99,43,178,174,22],d07:[76,77,187,96,15],d08:[100,43,174,192,19],d09:[68,51,184,138,18],d10:[99,45,184,126,9],e01:[400,400,312,756,72],e02:[400,400,343,444,84],e03:[320,240,322,564,30],e04:[500,500,277,640,0],e05:[500,500,325,282,39]}/*DIM*/,NF=17,NB=72;
+const DIM=/*DIM*/{a01:[47,49,160,162,20],a02:[47,49,160,148,20],a03:[50,48,172,132,20],a04:[52,71,180,64,20],a05:[81,35,186,372,25],a06:[60,61,180,151,24],a07:[93,43,170,100,22],a08:[94,41,172,144,14],a09:[102,43,176,144,9],a10:[96,36,169,468,15],b01:[93,41,193,428,13],b02:[92,39,186,214,22],b03:[62,63,200,96,12],b04:[62,63,204,217,12],b05:[94,39,184,312,22],b06:[90,41,190,278,22],b07:[74,39,195,100,19],b08:[90,39,180,278,22],b09:[102,56,176,330,16],b10:[137,45,182,164,20],c01:[99,47,162,220,30],c02:[88,43,213,261,24],c03:[74,73,182,80,14],c04:[96,45,194,46,30],c05:[63,45,161,27,26],c06:[106,49,169,72,36],c07:[120,41,194,100,16],c08:[69,69,190,144,14],c09:[103,41,181,96,51],c10:[66,67,186,80,13],d01:[80,47,192,192,19],d02:[91,43,203,128,19],d03:[80,43,176,228,22],d04:[105,41,168,220,24],d05:[84,47,195,228,24],d06:[99,43,178,174,22],d07:[76,77,195,96,15],d08:[100,43,174,192,19],d09:[68,51,184,138,18],d10:[99,45,184,126,9],e01:[400,400,312,756,72],e02:[400,400,343,444,84],e03:[320,240,322,564,30],e04:[500,500,277,640,0],e05:[500,500,429,282,39]}/*DIM*/,NF=17,NB=72;
 const FAM={
   a:['مودرن','Modern','عشر أشكال مختلفة. كل قلم واقف في حفرة عميقة، ما يميل ولا يطيح، وينسحب بسهولة.'],
   b:['مجسم مكياج','Giant Makeup','قلم بيلورا بحجم كبير فوق الستاند، ومن بعيد يعرفون إنه مكياج.'],
@@ -78,7 +78,7 @@ e01:['جزيرة القطرات','Drop Island','أربع كاونترات حول
 e02:['علبة البلسم','Balm Jar','الكاونتر علبة البلسم، وغطاها هو السقف، وينقرا من الدور الثاني.'],
 e03:['عربة بيلورا','Bellora Cart','عربة هدايا أعمدتها أقلام بيلورا، وتشتغل من الجهتين.'],
 e04:['بيت الأقلام','Pencil Pavilion','12 قلم بطول 258 سم تشيل السقف، وداخله بار تجربة بأربع مرايات.'],
-e05:['مسرح الرغوة','Foam Stage','شاشة مقوّسة كبيرة، وقدامها الرغوة وفقاعاتها طالعة.',1]};
+e05:['مسرح الرغوة','Foam Stage','شاشة مقوّسة كبيرة، وقدامها الرغوة وفقاعاتها طالعة فوقها. الجدار نفسه 2.76 متر.',1]};
 const IDS=Object.keys(SET),src=(id,i)=>`img/st/n/${id}-${pad(i)}.webp`,cnt=id=>id[0]==='e'?NB:NF,mid=id=>id[0]==='e'?8:12,no=id=>+id.slice(1);
 const m_=v=>(v/100).toLocaleString('en',{maximumFractionDigits:2});
 const dims=id=>{const d=DIM[id];return!d?'':id[0]==='e'?`<bdi>${m_(d[0])} × ${m_(d[1])}</bdi> متر`:`ارتفاع ${d[2]} وعرض ${d[0]} سم`;};
@@ -89,7 +89,7 @@ function Gallery(root,REDUCE){
   const now0=()=>performance.now();
   const shown=()=>IDS.filter(i=>i[0]===fam&&(!only||SET[i][3]));
   function list(){tabs.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===fam;b.setAttribute('aria-selected',on);b.classList.toggle('on',on);});lead.textContent=FAM[fam][2];scr.setAttribute('aria-pressed',only);grid.className='sgrid'+(fam==='e'?' booths':'');
-    grid.innerHTML=shown().map(id=>{const s=SET[id];return`<button type="button" class="sc" data-id="${id}"><span class="si"><img src="${src(id,mid(id))}" alt="${s[0]}" loading="lazy" decoding="async" width="${id[0]==='e'?840:690}" height="${id[0]==='e'?672:920}">${s[3]?'<i class="sb">فيه شاشة</i>':''}</span><span class="sn"><em>${pad(no(id))}</em><b>${s[0]}</b><small>${dims(id)}</small></span></button>`;}).join('');}
+    grid.innerHTML=shown().map(id=>{const s=SET[id];return`<button type="button" class="sc" data-id="${id}"><span class="si"><img src="${src(id,mid(id))}" alt="${s[0]}" loading="lazy" decoding="async" width="${id[0]==='e'?840:690}" height="${id[0]==='e'?672:920}">${s[3]?'<i class="sbg">فيه شاشة</i>':''}</span><span class="sn"><em>${pad(no(id))}</em><b>${s[0]}</b><small>${dims(id)}</small></span></button>`;}).join('');}
   tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;fam=b.dataset.k;list();b.scrollIntoView({block:'nearest',inline:'center',behavior:REDUCE?'auto':'smooth'});};
   tabs.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!d)return;const k=Object.keys(FAM),n=k[(k.indexOf(fam)+d+k.length)%k.length];fam=n;list();tabs.querySelector(`[data-k=${n}]`).focus();});
   scr.onclick=()=>{only=!only;list();};
@@ -102,22 +102,23 @@ function Gallery(root,REDUCE){
   function show(id){if(!SET[id])return false;const s=SET[id],n=cnt(id),first=!cur;cur=id;fam=id[0];if(only&&!s[3])only=false;list();
     V('.vn').textContent=`${FAM[fam][0]} ${pad(no(id))}`;V('.ve').textContent=s[1];V('h2').textContent=s[0];V('.vp').textContent=s[2];const d=DIM[id]||[];
     V('.vd').innerHTML=(fam==='e'?[['المساحة',d[0]?`<bdi>${m_(d[0])} × ${m_(d[1])}</bdi> <small>متر</small>`:''],['الارتفاع',d[2]?`${m_(d[2])} <small>متر</small>`:'']]:[['الارتفاع',d[2]?`${d[2]} <small>سم</small>`:''],['العرض',d[0]?`${d[0]} <small>سم</small>`:''],['العمق',d[1]?`${d[1]} <small>سم</small>`:'']]).map(([a,b])=>b?`<div><b>${b}</b><span>${a}</span></div>`:'').join('');
-    V('.vc').innerHTML=d[3]?`<li><b>${d[3]}</b> قلم معروض</li>${d[4]?`<li><b>${d[4]}</b> علبة عناية معروضة</li>`:''}`:'';V('.vs').hidden=!s[3];V('.vt').hidden=fam!=='e';isTop=false;V('.vt').setAttribute('aria-pressed',false);
+    V('.vc').innerHTML=d[3]?`<li><b>${d[3]}</b> قلم معروض</li>${d[4]?`<li><b>${d[4]}</b> علبة عناية معروضة</li>`:''}`:'';V('.vs').hidden=!s[3];V('.vt').hidden=fam!=='e';top_(false);
     vw.classList.toggle('booth',fam==='e');fr=Array(n).fill(null);top=null;const my=id,ord=[mid(id)];for(const g of fam==='e'?[12,6,3,1]:[4,2,1])for(let i=0;i<n;i+=g)if(!ord.includes(i))ord.push(i);let p=0;const next=()=>{if(cur!==my||p>=ord.length)return;const i=ord[p++];fr[i]=load(src(id,i),()=>{key='';next();});fr[i].onerror=next;};for(let q=0;q<6;q++)next();if(fam==='e')top=load(`img/st/n/${id}-top.webp`,()=>{key='';});
     pos=target=fam==='e'?0:mid(id)/(n-1);touched=false;t0=now0();
     if(first){back=document.activeElement;vw.hidden=false;document.documentElement.classList.add('pso');requestAnimationFrame(()=>{vw.classList.add('on');size();});V('.vx').focus({preventScroll:true});cancelAnimationFrame(raf);(function loop(){if(!cur)return;draw(now0());raf=requestAnimationFrame(loop);})();}else size();vw.scrollTop=0;return true;}
   function hide(){if(!cur)return;const id=cur;cur=null;fr=[];vw.classList.remove('on');document.documentElement.classList.remove('pso');setTimeout(()=>{if(!cur)vw.hidden=true;},260);const b=grid.querySelector(`[data-id=${id}]`)||back;if(b)b.focus({preventScroll:true});}
   const step=d=>{const L=shown(),i=L.indexOf(cur);history.replaceState(null,'','#stand-'+L[(i+d+L.length)%L.length]);show(L[(i+d+L.length)%L.length]);};
-  drag(V('.vspin'),d=>{touched=true;if(fam==='e')target-=d*.9;else target=cl(target-d*1.2);});
+  const top_=v=>{isTop=v;const b=V('.vt');b.setAttribute('aria-pressed',v);b.textContent=v?'رجوع للتدوير':'من فوق';key='';};
+  drag(V('.vspin'),d=>{if(isTop)top_(false);touched=true;if(fam==='e')target-=d*.9;else target=cl(target-d*1.2);});
   function draw(t){const n=fr.length,B=fam==='e';const N=B?n:n-1,m=mid(cur)/N;
     /* one look around on opening, then it rests on a sharp picture until she drags it */
-    if(!touched){if(REDUCE)target=m;else if(B){const k=cl((t-t0-500)/12000);target=-(k<.5?2*k*k:1-2*(1-k)*(1-k));}else{const k=cl((t-t0-400)/3600);target=m+(1-m)*Math.sin(k*Math.PI*2)*(k<.5?1:1.7)*(1-k*.25);target=cl(target);}}
+    if(!touched){if(REDUCE)target=m;else if(B){const k=cl((t-t0-500)/8000);target=-(k<.5?2*k*k:1-2*(1-k)*(1-k));}else{const k=cl((t-t0-400)/3600);target=m+(1-m)*Math.sin(k*Math.PI*2)*(k<.5?1:1.7)*(1-k*.25);target=cl(target);}}
     else if(!V('.vspin').classList.contains('held'))target=Math.round(target*N)/N;
-    pos+=(target-pos)*.16;if(Math.abs(target-pos)<4e-4)pos=target;const f=B?((pos%1)+1)%1*n:pos*(n-1);let i=Math.floor(f),k=f-i,a,b;if(B){i%=n;a=fr[i];b=fr[(i+1)%n];}else{a=fr[Math.min(n-1,i)];b=fr[Math.min(n-1,i+1)];}
+    pos+=(target-pos)*.16;if(Math.abs(target-pos)<4e-4)pos=target;let f=B?((pos%1)+1)%1*n:pos*(n-1);if(touched&&Math.abs(target-pos)*N<.12)f=Math.round(f);let i=Math.floor(f),k=f-i,a,b;if(B){i%=n;a=fr[i];b=fr[(i+1)%n];}else{a=fr[Math.min(n-1,i)];b=fr[Math.min(n-1,i+1)];}
     const q=ss((k-.5)/.2+.5);let A=q<1?a:b,C=q>0&&q<1?b:null,al=q;if(isTop&&ok(top)){A=top;C=null;}if(!ok(A)){A=near(fr,Math.round(f)%n);C=null;}if(C&&!ok(C))C=null;const s=A?A.src+(C?C.src+al.toFixed(2):''):'';if(!A||s===key||!cv.width)return;key=s;
     c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingQuality='high';const z=Math.min(cv.width/A.naturalWidth,cv.height/A.naturalHeight),w=A.naturalWidth*z,h=A.naturalHeight*z,x=(cv.width-w)/2,y=cv.height-h;c.drawImage(A,x,y,w,h);if(C){c.globalAlpha=al;c.drawImage(C,x,y,w,h);c.globalAlpha=1;}}
   const close=()=>{if(location.hash.startsWith('#stand-'))history.replaceState(null,'','#stands');hide();};
-  vw.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===vw||b&&b.classList.contains('vx'))close();else if(b&&b.dataset.d)step(+b.dataset.d);else if(b&&b.classList.contains('vt')){isTop=!isTop;b.setAttribute('aria-pressed',isTop);key='';}else if(e.target.closest('a')){hide();}});
+  vw.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===vw||b&&b.classList.contains('vx'))close();else if(b&&b.dataset.d)step(+b.dataset.d);else if(b&&b.classList.contains('vt')){top_(!isTop);}else if(e.target.closest('a')){hide();}});
   vw.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')step(1);else if(e.key==='ArrowRight')step(-1);else if(e.key==='Tab'){const f=[...vw.querySelectorAll('button,a')].filter(x=>x.offsetParent),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
   addEventListener('resize',()=>{if(cur)size();});list();
   return{show,hide,fam(k){fam=k;list();}};
