@@ -257,7 +257,6 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 #sx{height:760vh}
 #sx .stage{background:linear-gradient(180deg,#f9dce4 0%,#fdeef2 52%,#f8d9e2 76%,#fbe6ec 100%);touch-action:pan-y}
 #sx .stage::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 58% at 50% 42%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%);opacity:calc(.35 + .65*var(--lit,0))}
-#sx .stage::after{content:"";position:absolute;left:var(--gx);top:var(--gy);width:var(--gw);height:calc(var(--gw)*.24);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,244,.95),rgba(255,240,236,.55) 55%,rgba(255,240,236,0));opacity:calc(var(--lit,0)*var(--gz,1));z-index:1}
 #sx canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 #sx svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;visibility:hidden;pointer-events:none;overflow:visible}
 #sx svg line{stroke:var(--bronze);stroke-width:1.4}
@@ -271,7 +270,7 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .scap h2{font-size:clamp(28px,2.7vw,42px);font-weight:400;margin:14px 0 12px}
 .scap p{font-size:clamp(17px,1.3vw,20px);line-height:1.9;margin:0 0 22px;color:#5d434b}
 .shint{position:absolute;bottom:3.4vh;left:36%;transform:translateX(-50%);z-index:4;margin:0;font-size:16px;color:var(--ink);background:rgba(255,255,255,.8);padding:9px 22px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
-.exh{max-width:1240px;margin:0 auto;padding:clamp(70px,8vw,120px) clamp(18px,5vw,40px) 0}
+.exh{max-width:1240px;margin:0 auto;padding:clamp(70px,8vw,120px) clamp(18px,5vw,40px) 0;scroll-margin-top:20px}
 .exh>.eh{text-align:center;margin-bottom:clamp(30px,5vw,60px)}.exh>.eh h2{font-size:clamp(32px,4vw,58px);font-weight:300;margin:0 0 10px}.exh>.eh p{font-size:clamp(17px,1.3vw,20px);color:#5d434b;margin:0}
 .ex{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center;padding-bottom:clamp(70px,9vw,130px)}
 .ex:nth-of-type(even) .spin{order:2}
@@ -288,12 +287,12 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .stit p,.scap p,.ex .txt>p,.eh p,.tease p{text-wrap:balance}.tease p{padding-inline:18px}
 /* the collection */
 .coll{max-width:1500px;margin:0 auto;padding:clamp(70px,8vw,120px) clamp(16px,3.4vw,54px) 0}
-.eh{text-align:center}.coll .eh em,.swap .eh em{display:block;font:italic 300 clamp(48px,6.4vw,104px)/1 'Cormorant Garamond',serif;color:var(--bronze);direction:ltr}.coll .eh h2,.swap .eh h2{font-size:clamp(30px,3.6vw,54px);font-weight:300;margin:8px 0 10px}.coll .eh p,.swap .eh p{font-size:clamp(17px,1.3vw,20px);line-height:1.8;color:#5d434b;margin:0 0 30px;text-wrap:balance}
+.eh{text-align:center}.coll .eh em,.swap .eh em,.exh .eh em{display:block;font:italic 300 clamp(48px,6.4vw,104px)/1 'Cormorant Garamond',serif;color:var(--bronze);direction:ltr}.coll .eh h2,.swap .eh h2{font-size:clamp(30px,3.6vw,54px);font-weight:300;margin:8px 0 10px}.coll .eh p,.swap .eh p{font-size:clamp(17px,1.3vw,20px);line-height:1.8;color:#5d434b;margin:0 0 30px;text-wrap:balance}
 .gbar{position:sticky;top:76px;z-index:20;margin:0 -16px;padding:10px 16px;background:linear-gradient(180deg,rgba(253,235,240,.98) 72%,rgba(253,235,240,0))}
 .stabs{display:flex;gap:8px;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:5px}.stabs::-webkit-scrollbar{display:none}.stabs button{flex:none;min-height:54px;padding:0 24px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:18px;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .3s,color .3s}.stabs small{font-size:15px;color:var(--bronze)}.stabs .on{background:var(--ink);color:#fff;border-color:var(--ink)}.stabs .on small{color:#f3c9b0}
 .gtop{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:16px 0 26px}.gtop p{margin:0;font-size:clamp(17px,1.25vw,19.5px);line-height:1.8;color:#5d434b;text-wrap:balance}
 #sscr{flex:none;display:flex;align-items:center;gap:11px;min-height:48px;padding:0 6px;border:0;background:none;font-size:16.5px;color:var(--ink);cursor:pointer}#sscr i{position:relative;width:48px;height:28px;border-radius:99px;background:#ecd5dc;transition:background .3s}#sscr i::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(90,30,50,.3);transition:transform .3s}#sscr[aria-pressed=true] i{background:var(--ink)}#sscr[aria-pressed=true] i::after{transform:translateX(-20px)}
-.sgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,1.9vw,30px) clamp(12px,1.4vw,22px)}.sgrid.booths{grid-template-columns:repeat(6,minmax(0,1fr))}.booths .sc{grid-column:span 2}.booths .sc:nth-child(-n+4):not(:only-child){grid-column:span 3}
+.sgrid{--g:clamp(12px,1.4vw,22px);--n:var(--cols,5);display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(16px,1.9vw,30px) var(--g)}.sgrid .sc{width:calc((100% - (var(--n) - 1)*var(--g))/var(--n) - .1px)}.sgrid.booths{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.sgrid.booths .sc{width:auto}.booths .sc{grid-column:span 2}.booths .sc:nth-child(-n+4):not(:only-child){grid-column:span 3}
 .sc{display:block;padding:0;border:0;background:none;text-align:start;cursor:pointer;color:var(--ink);min-width:0}.si{position:relative;display:block;border-radius:26px;overflow:hidden;background:radial-gradient(72% 56% at 50% 40%,#fff 0%,rgba(255,255,255,0) 100%),linear-gradient(180deg,#fbe4eb 0%,#fdf1f4 58%,#f7d8e1 86%,#fae3ea 100%);transition:box-shadow .4s}.si img{display:block;width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-origin:50% 92%}
 .sc:hover .si,.sc:focus-visible .si{box-shadow:0 0 0 1.5px #c9a173,0 34px 60px -34px rgba(120,62,80,.6)}.sc:hover img{transform:scale(1.035)}.sc:focus-visible{outline:none}
 .tvw{position:absolute;bottom:14px;inset-inline-end:14px;width:32%;aspect-ratio:5/4;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px rgba(201,161,115,.6),0 16px 30px -16px rgba(120,62,80,.5)}.si .tvw img{width:100%;height:100%;object-fit:contain;transform:none!important}.tvw i{position:absolute;bottom:6px;inset-inline-start:8px;font-style:normal;font-size:14px;line-height:1.4;background:rgba(255,255,255,.9);border-radius:99px;padding:2px 10px}
@@ -312,8 +311,8 @@ header.solid{background:rgba(253,235,240,.86);backdrop-filter:blur(16px);box-sha
 .vd{gap:14px 32px;flex-wrap:wrap;margin-bottom:20px;padding:18px 0;border-block:1px solid var(--line)}.vd b{font-size:clamp(28px,2.7vw,40px)}.booth .vd b{white-space:nowrap}.vc{list-style:none;margin:0 0 18px;padding:0;display:flex;gap:8px 26px;flex-wrap:wrap;font-size:17px}.vc b{font-weight:500}.vs{margin:0 0 20px;font-size:16px;line-height:1.85;background:#fdeef2;border-radius:18px;padding:14px 18px}.vs[hidden]{display:none}.vs b{display:block;font-weight:500;font-size:17px}
 .vact{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:10px}.vnav{display:flex;gap:10px}.vnav button{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:21px;color:var(--ink);cursor:pointer}.vnav button:hover{border-color:var(--ink)}
 .vx{position:absolute;z-index:3;top:16px;left:16px;width:48px;height:48px;border-radius:50%;border:0;background:#fbe4eb;font-size:26px;line-height:1;cursor:pointer;color:var(--ink)}
-@media(max-width:1180px){.sgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:860px){.vt{top:auto;bottom:12px;inset-inline-start:14px}.booth .vh{left:14px;transform:none;bottom:15px}.stabs{justify-content:flex-start}.stabs button{min-height:50px;padding:0 19px;font-size:17px}.gtop{flex-direction:column;align-items:flex-start;gap:6px}.sgrid,.sgrid.booths{grid-template-columns:repeat(2,minmax(0,1fr))}.booths .sc,.booths .sc:nth-child(-n+4):not(:only-child){grid-column:1/-1}.si{border-radius:20px}.sn{padding:11px 4px 0;column-gap:9px}.sn em{font-size:22px}.sn b{font-size:17px}.sn small{font-size:14.5px;grid-column:1/-1}.sbg{top:10px;inset-inline-start:10px;font-size:14px;padding:4px 12px}
+@media(max-width:1180px){.sgrid{--n:4}}
+@media(max-width:860px){.vt{top:auto;bottom:12px;inset-inline-start:14px}.booth .vh{left:14px;transform:none;bottom:15px}.stabs{justify-content:flex-start}.stabs button{min-height:50px;padding:0 19px;font-size:17px}.gtop{flex-direction:column;align-items:flex-start;gap:6px}.sgrid{--n:2}.sgrid.booths{grid-template-columns:repeat(2,minmax(0,1fr))}.booths .sc,.booths .sc:nth-child(-n+4):not(:only-child){grid-column:1/-1}.si{border-radius:20px}.sn{padding:11px 4px 0;column-gap:9px}.sn em{font-size:22px}.sn b{font-size:17px}.sn small{font-size:14.5px;grid-column:1/-1}.sbg{top:10px;inset-inline-start:10px;font-size:14px;padding:4px 12px}
 .swap ol{grid-template-columns:1fr;gap:18px;padding:22px 0 28px}.swap img{border-radius:22px 22px 0 0}
 .sview{padding:0;place-items:start stretch;backdrop-filter:none;background:#fff}.vb,.booth .vb{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100svh;border-radius:0;width:100%;overflow:visible}.vspin{height:52svh}.booth .vspin{height:min(48svh,84vw)}.vtx{padding:22px 20px 26px;overflow:visible}.ve{font-size:42px;margin:4px 0}.vtx h2{font-size:28px}.vp{font-size:17.5px;margin-bottom:18px}.vd{padding:14px 0;gap:10px 28px}.vd b{font-size:30px}.vact{position:sticky;bottom:0;background:#fff;padding:12px 0}.vx{position:sticky;top:12px;left:auto;grid-area:1/1/3/2;justify-self:end;align-self:start;margin:12px}.vspin{grid-area:1/1}.vtx{grid-area:2/1}}
 .ex .txt>em{display:block;font:italic 300 clamp(46px,5.2vw,84px)/1 'Cormorant Garamond',serif;color:var(--bronze);direction:ltr;text-align:right;margin-bottom:10px}
@@ -761,7 +760,7 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
   </section>
 
   <section class="tease">
-    <em>Our Stands</em><h2>ستاندات بيلورا</h2><p>45 تصميم للستاندات و10 بوثات للمولات، مع ستاندنا الوردي والأسود.</p><a class="btn" href="#stands">شوفوا الستاندات</a>
+    <em>Our Stands</em><h2>ستاندات بيلورا</h2><p>ستاندنا الوردي والأسود، ومعه 42 تصميم جديد و10 بوثات للمولات.</p><a class="btn" href="#stands">شوفوا الستاندات</a>
     <div class="strio"><a href="#stand-c02" class="d"><img src="img/st/n/c02.webp" alt="ستاند الرغوة والفقاعات" loading="lazy" decoding="async" width="690" height="920"></a><a href="#stand-b01" class="d"><img src="img/st/n/b01.webp" alt="ستاند عمود القلم" loading="lazy" decoding="async" width="690" height="920"></a><a href="#stand-d01"><img src="img/st/n/d01.webp" alt="ستاند الحضن الذهبي" loading="lazy" decoding="async" width="690" height="920"></a><a href="#stand-c03"><img src="img/st/n/c03.webp" alt="ستاند البلسم المفتوح" loading="lazy" decoding="async" width="690" height="920"></a><a href="#stand-a07" class="d"><img src="img/st/n/a07.webp" alt="ستاند التسريحة" loading="lazy" decoding="async" width="690" height="920"></a></div>
   </section>
 
@@ -777,29 +776,19 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
 
 <!-- STANDS -->
 <div class="view" id="v-stands">
-  <section class="scene" id="sx" aria-label="ستاند موجة الألوان"><div class="stage">
-    <div class="stit"><em><span>Color</span><span>Wave</span></em><h1>موجة الألوان <span>أول تصميم من 45</span></h1><p>بوردي بيلورا، وبنفس مقاسات ستاندنا.</p></div>
-    <canvas role="img" aria-label="ستاند موجة الألوان الوردي: الأقلام واقفة على ثلاث موجات، ومنتجات العناية تحتها"></canvas>
+  <section class="scene" id="sx" aria-label="ستاند بيلورا الوردي ومقاساته"><div class="stage">
+    <div class="stit"><em><span>Our</span><span>Stand</span></em><h1>ستاند بيلورا</h1><p>كل منتجات بيلورا في ستاند واحد. انزلوا وشوفوا مقاساته.</p></div>
+    <canvas role="img" aria-label="ستاند بيلورا الوردي: الأقلام في خانات أكريليك شفافة، ومنتجات العناية تحتها، ثم الخزانة"></canvas>
     <svg aria-hidden="true"><g class="dH"><line/><line/><line/><g><text class="num" text-anchor="start" direction="rtl" y="10">160 سم</text></g></g><g class="dW"><line/><line/><line/><g><text class="num" text-anchor="middle" direction="rtl" y="10">47 سم</text></g></g><g class="d1"><line/><line/><line/><g><text text-anchor="end" direction="rtl" y="-3" class="num">18 سم</text><text text-anchor="end" y="22" direction="rtl">اللوحة</text></g></g><g class="d2"><line/><line/><line/><g><text text-anchor="end" direction="rtl" y="-3" class="num">34 سم</text><text text-anchor="end" y="22" direction="rtl">الأقلام</text></g></g><g class="d3"><line/><line/><line/><g><text text-anchor="end" direction="rtl" y="-3" class="num">28 سم</text><text text-anchor="end" y="22" direction="rtl">العناية</text></g></g><g class="d4"><line/><line/><line/><g><text text-anchor="end" direction="rtl" y="-3" class="num">80 سم</text><text text-anchor="end" y="22" direction="rtl">الخزانة</text></g></g></svg>
-    <div class="scap"><em>Pencils</em><h2>الأقلام تمشي بموجة</h2><p>الشفاه فوق، وبعدها الحواجب، وبعدها الكحل. وقدام كل درجة شريط بلونها.</p></div>
-    <div class="scap"><em>Skincare</em><h2>العناية بنفس رصّة المحل</h2><p>البلسم والرغوة والسيرومات قدام، ووراهم باقي العلب على مستوى أعلى.</p></div>
-    <div class="scap"><em>Color Wave</em><h2>وردي ناعم ومضيء</h2><p>حواف مدوّرة، وباب بخطوط طولية، وحرف B أبيض مضيء.</p><a class="btn" href="#contact">تواصلوا معنا</a></div>
+    <div class="scap"><em>Pencils</em><h2>كل درجة في خانتها</h2><p>24 خانة أكريليك شفاف، وفوقها إضاءة بيضا تبيّن ألوانها.</p></div>
+    <div class="scap"><em>Skincare</em><h2>العناية على قالب شفاف</h2><p>البلسم والرغوة والسيرومات قدام، ووراهم باقي العلب على مستوى أعلى.</p></div>
+    <div class="scap"><em>Storage</em><h2>خزانة مقفّلة وعجلات</h2><p>البضاعة تنحفظ تحت في خزانة ارتفاعها 80 سم، والستاند يتحرك على عجلاته.</p><button type="button" class="btn pick">اختاروا اللون: وردي أو أسود</button></div>
     <p class="shint">اسحبوا يمين ويسار لتدوير الستاند</p>
   </div></section>
-  <section class="coll" id="gal">
-    <div class="eh"><em>The Collection</em><h2>45 ستاند و10 بوثات</h2><p>اختاروا القسم، واضغطوا على أي تصميم تشوفونه من كل جهة وبمقاساته.</p><p>في الستاندات كلها، أقل منتج على ارتفاع 80 سم، قريب من اليد والعين. وتحته تخزين مقفّل لتعبئة البضاعة.</p></div>
-    <div class="gbar"><div class="stabs" id="stabs" role="tablist" aria-label="أقسام الستاندات"></div></div>
-    <div class="gtop"><p id="slead" aria-live="polite"></p><button type="button" id="sscr" aria-pressed="false"><i></i>اللي فيها شاشة بس</button></div>
-    <div class="sgrid" id="sgrid"></div>
-    <p class="gnote">هذي تصاميم ثلاثية الأبعاد للعرض، والمقاسات محسوبة من المجسم نفسه. الأقلام والعلب بأحجامها الحقيقية.</p>
-  </section>
-  <section class="swap"><div class="eh"><em>Screen Plan</em><h2>ولو طفت الشاشة؟</h2><p>الستاند ما يوقف. الإطار مغناطيسي، وكل شيء يتبدّل بدون عدّة.</p></div>
-    <img src="img/st/n/swap.webp" alt="ثلاث خطوات: الشاشة شغالة، تنشال من الإطار المغناطيسي، ويتركب مكانها لوح مضيء بنفس المقاس" loading="lazy" decoding="async" width="1600" height="640">
-    <ol><li><b>الشاشة شغالة</b><span>مع الإضاءة على مدار الساعة، وتعرض منتجاتكم.</span></li><li><b>طفت أو تعطّلت؟</b><span>تنسحب من الإطار باليد للصيانة.</span></li><li><b>لوح مضيء مكانها</b><span>لوح إعلاني بنفس المقاس يركب في نفس الإطار، وإضاءته من إضاءة الستاند.</span></li></ol></section>
-  <section class="exh">
-    <div class="eh"><h2>ستانداتنا الأساسية</h2><p>اختاروا اللون، واسحبوا الستاند وشوفوه من كل جهة.</p></div>
+  <section class="exh" id="pick">
+    <div class="eh"><em>Pink or Black</em><h2>وردي ولا أسود؟</h2><p>اختاروا اللون، واسحبوا الستاند وشوفوه من كل جهة.</p></div>
     <article class="ex"><div class="spin tall" data-f="real" role="img" aria-label="ستاند بيلورا الأرضي"><canvas></canvas><span>اسحبوا للتدوير</span></div>
-      <div class="txt"><h3>الستاند الأرضي</h3><p>كل منتجات بيلورا في ستاند واحد: الأقلام فوق، والعناية تحتها، وخزانة للتخزين. ويتحرك على عجلات.</p>
+      <div class="txt"><h3>الستاند الأرضي</h3><p>كل منتجات بيلورا في ستاند واحد: الأقلام فوق، والعناية تحتها، وخزانة للتخزين. القالب اللي يشيل المنتجات أكريليك شفاف وعليه إضاءة بيضا، والستاند يتحرك على عجلات.</p>
       <div class="fin" role="group" aria-label="لون الستاند"><button type="button" data-f="real" aria-pressed="true"><i style="--c:#f3acb0"></i>وردي</button><button type="button" data-f="black" aria-pressed="false"><i style="--c:#141214"></i>أسود</button></div>
       <div class="dims"><div><b>160 <small>سم</small></b><span>الارتفاع</span></div><div><b>47 <small>سم</small></b><span>العرض</span></div></div>
       <ul class="ruler"><li style="--v:18"><span>لوحة BELLORA المضيئة</span><b>18 <small>سم</small></b></li><li style="--v:34"><span>خانات الأقلام</span><b>34 <small>سم</small></b></li><li style="--v:28"><span>رف العناية</span><b>28 <small>سم</small></b></li><li style="--v:80"><span>الخزانة</span><b>80 <small>سم</small></b></li></ul></div></article>
@@ -808,6 +797,16 @@ footer ul a{text-decoration:none}footer ul a:hover{color:var(--bronze)}
       <div class="fin" role="group" aria-label="لون الحروف"><button type="button" data-f="gold" aria-pressed="true"><i style="--c:linear-gradient(135deg,#f0d79a,#b98a3e)"></i>حروف ذهبية</button><button type="button" data-f="c" aria-pressed="false"><i style="--c:#141214"></i>حروف سوداء</button></div>
       <div class="dims"><div><b>24</b><span>خانة</span></div><div><b>6</b><span>أعمدة</span></div><div><b>4</b><span>صفوف</span></div></div></div></article>
   </section>
+  <section class="coll" id="gal">
+    <div class="eh"><em>The Collection</em><h2>42 ستاند و10 بوثات</h2><p>اختاروا القسم، واضغطوا على أي تصميم تشوفونه من كل جهة وبمقاساته.</p><p>في الستاندات كلها، أقل منتج على ارتفاع 80 سم، قريب من اليد والعين. وتحته تخزين مقفّل لتعبئة البضاعة.</p></div>
+    <div class="gbar"><div class="stabs" id="stabs" role="tablist" aria-label="أقسام الستاندات"></div></div>
+    <div class="gtop"><p id="slead" aria-live="polite"></p><button type="button" id="sscr" aria-pressed="false"><i></i>اللي فيها شاشة بس</button></div>
+    <div class="sgrid" id="sgrid"></div>
+    <p class="gnote">هذي تصاميم ثلاثية الأبعاد للعرض، والمقاسات محسوبة من المجسم نفسه. الأقلام والعلب بأحجامها الحقيقية.</p>
+  </section>
+  <section class="swap"><div class="eh"><em>Screen Plan</em><h2>ولو طفت الشاشة؟</h2><p>الستاند ما يوقف. الإطار مغناطيسي، وكل شيء يتبدّل بدون عدّة.</p></div>
+    <img src="img/st/n/swap.webp" alt="ثلاث خطوات: الشاشة شغالة، تنشال من الإطار المغناطيسي، ويتركب مكانها لوح مضيء بنفس المقاس" loading="lazy" decoding="async" width="1600" height="640">
+    <ol><li><b>الشاشة شغالة</b><span>مع الإضاءة على مدار الساعة، وتعرض منتجاتكم.</span></li><li><b>طفت أو تعطّلت؟</b><span>تنسحب من الإطار باليد للصيانة.</span></li><li><b>لوح مضيء مكانها</b><span>لوح إعلاني بنفس المقاس يركب في نفس الإطار، وإضاءته من إضاءة الستاند.</span></li></ol></section>
   <section class="ask"><h2>عندكم استفسار عن الستاندات؟</h2><a class="btn" href="#contact">تواصلوا معنا</a></section>
 </div>
 
