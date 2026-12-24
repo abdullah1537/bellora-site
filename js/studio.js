@@ -150,32 +150,56 @@ const SKQ=[['dry','جافة','الهيالورونيك مناسب خاصة لل�
 const GOQ=[['C','تصبغات وآثار حبوب'],['C','بهتان ولون غير موحد'],['B','خطوط رفيعة وتجاعيد'],['B','مرونة ونعومة أقل'],['H','جفاف ونقص ترطيب']];
 function serums(P,o){
   const m=new Mirror($('mirS'),{skin:SKINS[2][1]}),by=id=>P.find(p=>p.id===id),box=$('sdrop'),cards=$('scards'),quiz=$('squiz'),out=$('sout'),tag=$('sendt');
-  let open='',pick=[],skin='',goal=[],tok=0,base=()=>({care:[.75,0,0,0],wet:.28});
-  const mix4=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k)),target=ids=>{const t=base();ids.forEach(id=>{const k=SER[id].k;if(k==='C')t.care[1]=1;if(k==='B')t.care[2]=1;if(k==='H'){t.care[3]=1;t.wet=.75;}});return t;};
-  const ease=(t,ms,ok)=>{const a=m.s.care.slice(),w=m.s.wet;return tween(REDUCE?1:ms,k=>{if(!ok())return;k=ss(k);m.s.care=mix4(a,t.care,k);m.s.wet=mix(w,t.wet,k);if(Host.face)Host.face.dirty=true;});};
-  /* the real dropper: cap and glass pipette from the product photo */
-  function dropper(id){const S=o.srm[id],W=m.el.clientWidth,rw=W*.115*S.W/S.collar,rh=rw*S.H/S.W,capH=rh*S.split/S.H,pH=rh*o.pip.H*S.collar/o.pip.collar/S.H,pW=rw*o.pip.W*S.collar/o.pip.collar/S.W;
-    box.innerHTML=`<div class="sdp"><img src="img/pipette.png" alt="" style="left:${rw*S.nx-pW/2}px;top:${capH-2}px;width:${pW}px;height:${pH}px"><img src="img/cap-${S.k}.png" alt="" style="left:0;top:0;width:${rw}px;height:${capH}px"></div><div class="sdd">${o.drop(S.c,'sd'+S.k)}</div>`;
-    return{S,d:box.firstChild,q:box.lastChild,tx:rw*S.nx,ty:capH+pH};}
-  const spots=()=>[[GEO.cx,GEO.cy-GEO.ry*.60],[GEO.cx-GEO.rx*.50,GEO.cy+GEO.ry*.16],[GEO.cx+GEO.rx*.50,GEO.cy+GEO.ry*.16],[GEO.cx,GEO.cy+GEO.ry*.80]];
-  async function drip(id,ok){if(REDUCE||!Host.face||!m.px())return;const D=dropper(id),f=Host.face;let px=null;const put=(x,y,a=1)=>{D.d.style.transform=`translate3d(${x-D.tx}px,${y-D.ty}px,0)`;D.d.style.opacity=a;};
-    for(const[i,s]of spots().entries()){if(!ok())break;const g=()=>{const[x,y]=f.at(s[0],s[1]);return[x,y-m.el.clientHeight*.085];},a=px||[g()[0]+60,-40];
-      await tween(i?300:460,k=>{if(!ok())return;const[x,y]=g();k=ss(k);put(mix(a[0],x,k),mix(a[1],y,k),i?1:k);});if(!ok())break;px=g();
-      await tween(330,k=>{if(!ok())return;const[x,y]=g(),fl=cl((k-.45)/.55),h=m.el.clientHeight*.085*fl*fl,z=.35+.65*cl(k/.4);D.q.style.opacity=1;D.q.style.transform=`translate3d(${x}px,${y+h-3}px,0) translate(-50%,-12%) scale(${z},${z*(1+.25*Math.sin(fl*Math.PI))})`;});D.q.style.opacity=0;if(!ok())break;
-      const[x,y,sc]=f.at(s[0],s[1]),e=document.createElement('i');e.className='sfilm';const r=GEO.rx*sc*(i===3?.5:.72);e.style.cssText=`left:${x}px;top:${y}px;width:${r*2}px;height:${r*1.7}px;--c:${D.S.c[2]};--r:${D.S.ring}`;box.append(e);setTimeout(()=>e.remove(),1500);}
-    if(px&&ok())tween(320,k=>{if(ok())put(px[0]+40*k,px[1]-60*k,1-k);});}
-  /* show these serums on the face */
-  async function wear(ids,drops){const id=++tok,ok=()=>id===tok;$('sba').hidden=true;$('sba').setAttribute('aria-pressed','false');box.innerHTML='';$('send').classList.remove('on');await Host.boot();if(!Host.face||!ok())return;Host.claim(m);
-    if(drops.length){m.to=[.5,.45,1.14];await ease(base(),260,ok);await wait(REDUCE?0:180);let on=ids.filter(i=>!drops.includes(i));for(const d of drops){if(!ok())return;await drip(d,ok);on=[...on,d];if(!ok())return;ease(target(on),1300,ok);await wait(REDUCE?0:drops.length>1?500:900);}}
-    else await ease(target(ids),500,ok);
-    if(!ok())return;m.to=VIEW.full;if(ids.length){tag.textContent=ids.map(i=>SER[i].n).join(' + ');$('send').classList.add('on');$('sba').hidden=false;}}
-  $('sba').onclick=()=>{const b=$('sba'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const id=++tok,ids=open&&!pick.includes(open)?[open]:pick;ease(on?base():target(ids),380,()=>id===tok);};
+  let open='',pick=[],skin='',goal=[],tok=0;const NI={C:0,B:1,H:2},ST=['care','need','wet'],cmp=$('scmp');
+  /* the look of the skin: serums already on, and concerns still waiting. Concerns are drawn on the model only, never on a customer's photo */
+  const look=(on,todo=[])=>{const t={care:[PHOTO?.12:.45,0,0,0],wet:PHOTO?.04:.1,need:[0,0,0]};on.forEach(id=>{const k=SER[id].k,c=t.care,up=(i,v)=>{c[i]=Math.max(c[i],v);};if(k==='C'){up(0,.95);up(1,1);up(3,.45);t.wet=Math.max(t.wet,.35);}if(k==='B'){up(0,.85);up(2,1);up(3,.4);t.wet=Math.max(t.wet,.35);}if(k==='H'){up(0,.75);up(2,.35);up(3,1);t.wet=Math.max(t.wet,.85);}});if(!PHOTO)todo.forEach(id=>{t.need[NI[SER[id].k]]=1;});return t;};
+  const mixl=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],k)):mix(a,b,k),paint=()=>{if(Host.face)Host.face.dirty=true;};
+  const setA=t=>{ST.forEach(q=>m.s[q+'A']=t[q]);paint();},setB=t=>{ST.forEach(q=>m.s[q]=t[q]);paint();},both=t=>{setA(t);setB(t);m.s.all=1;m.s.land=Array(12).fill(0);};
+  const ease=(t,ms,ok)=>{const a={};ST.forEach(q=>a[q]=m.s[q]);return tween(REDUCE?1:ms,k=>{if(!ok())return;k=ss(k);const x={};ST.forEach(q=>x[q]=mixl(a[q],t[q],k));both(x);});};
+  /* camera: on phones the window is wide, so the whole face down to the chin stays inside it */
+  const wide=()=>m.el.clientWidth/m.el.clientHeight>.9,full=()=>wide()?[.5,(GEO.cy+20)/IH,1]:VIEW.full,cam=i=>wide()?[.5,i?(GEO.cy+80)/IH:0,1]:[.5,.45,1.14];
+  /* before | after */
+  const split=v=>{m.s.split=v;cmp.hidden=v<0;if(v>=0){cmp.style.setProperty('--x',v*100+'%');cmp.querySelector('button').setAttribute('aria-valuenow',Math.round(v*100));}const f=Host.face;if(v>=0&&f&&f.ready&&m.px()){f.draw();f.dirty=false;}else paint();};
+  const say=t=>{if(t)tag.textContent=t;$('send').classList.toggle('on',!!t);};
+  /* the three serums share one cap; the tube shows each serum's own colour. Everything is loaded once and stays */
+  const DR={};IDS.forEach(id=>{const S=o.srm[id],d=document.createElement('div'),q=document.createElement('div');d.className='sdp';q.className='sdd';d.innerHTML=`<img src="img/pip-${S.k}.png" alt=""><img src="img/cap-C.png" alt="">`;q.innerHTML=o.drop(S.c,'sd'+S.k);box.append(d,q);DR[id]={S,d,q};});
+  const wipe=()=>{box.querySelectorAll('.sfilm').forEach(e=>e.remove());IDS.forEach(id=>{DR[id].d.style.opacity=DR[id].q.style.opacity=0;});};
+  const seen=i=>i.complete&&i.naturalWidth?true:new Promise(r=>{const f=()=>r(true);i.addEventListener('load',f,{once:true});setTimeout(()=>r(!!i.naturalWidth),6000);});
+  const spots=()=>[[GEO.cx,GEO.cy-GEO.ry*.50],[GEO.cx-GEO.rx*.52,GEO.cy+GEO.ry*.17],[GEO.cx+GEO.rx*.52,GEO.cy+GEO.ry*.17],[GEO.cx,GEO.cy+GEO.ry*.80]],REACH=[430,400,400,400];
+  async function dropper(id){const D=DR[id],C=o.srm[SID.C],[pp,cp]=D.d.children;if(!(await Promise.all([seen(pp),seen(cp)])).every(Boolean))return null;
+    const W=m.el.clientWidth,H=m.el.clientHeight,c0=cam(0),zy=wide()?W/H>0?IW/IH/(W/H):1:1/c0[2],top=wide()?0:c0[1]-zy/2,room=(spots()[0][1]/IH-top)/zy*H-W*.045-4;
+    let rw=W*.128*C.W/C.collar;const tall=w=>w*C.H/C.W*(C.split/C.H+o.pip.H*C.collar/o.pip.collar/C.H);rw*=Math.min(1,room/tall(rw));
+    const rh=rw*C.H/C.W,capH=rh*C.split/C.H,pH=rh*o.pip.H*C.collar/o.pip.collar/C.H,pW=rw*o.pip.W*C.collar/o.pip.collar/C.W,dw=Math.max(17,W*.046);
+    pp.style.cssText=`left:${rw*C.nx-pW/2}px;top:${capH-2}px;width:${pW}px;height:${pH}px`;cp.style.cssText=`left:0;top:0;width:${rw}px;height:${capH}px`;D.q.style.width=dw+'px';D.q.style.height=dw*1.4+'px';
+    return{S:D.S,d:D.d,q:D.q,tx:rw*C.nx,ty:capH+pH*.975,W};}
+  /* a drop lands, spreads, and the skin under it changes from that point outwards */
+  function land(i,D,ok){const f=Host.face,s=spots()[i],[x,y,sc]=f.at(s[0],s[1]),e=document.createElement('i');e.className='sfilm'+(D.S.clear?' clr':'');const w=GEO.rx*sc*(i===3?1.15:1.5);e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${w*.84}px;--c:${D.S.c[2]};--r:${D.S.ring}`;box.append(e);setTimeout(()=>e.remove(),2000);
+    const k3=i*3;tween(1250,k=>{if(!ok())return;const L=m.s.land.slice();L[k3]=s[0];L[k3+1]=s[1];L[k3+2]=REACH[i]*(1-Math.pow(1-k,2.4));m.s.land=L;paint();});}
+  async function drip(id,ok){if(REDUCE||!Host.face||!m.px())return;const D=await dropper(id),f=Host.face;if(!D||!ok())return;let px=null;const put=(x,y,a=1)=>{D.d.style.transform=`translate3d(${x-D.tx}px,${y-D.ty}px,0)`;D.d.style.opacity=a;};
+    for(const[i,s]of spots().entries()){if(!ok())break;m.to=cam(i);const fall=D.W*(i?.075:.045),g=()=>{const[x,y]=f.at(s[0],s[1]);return[x,y-fall];},a=px||[g()[0]+60,-40];
+      await tween(i?420:520,k=>{if(!ok())return;const[x,y]=g();k=ss(k);put(mix(a[0],x,k),mix(a[1],y,k),i?1:k);});if(!ok())break;
+      await tween(470,k=>{if(!ok())return;const[x,y]=g(),fl=cl((k-.55)/.45),h=(fall+4)*fl*fl,z=.3+.7*ss(cl(k/.5));put(x,y);D.q.style.opacity=1;D.q.style.transform=`translate3d(${x}px,${y+h-3}px,0) translate(-50%,-12%) scale(${z},${z*(1+.25*Math.sin(fl*Math.PI))})`;});D.q.style.opacity=0;if(!ok())break;px=g();
+      land(i,D,ok);await wait(i===3?120:60);}
+    if(px&&ok())await tween(320,k=>{if(ok())put(px[0]+40*k,px[1]-60*k,1-k);});}
+  /* show these serums on the face: first the concern, then the drops, then before and after side by side */
+  async function wear(ids,drops){const id=++tok,ok=()=>id===tok;split(-1);wipe();say('');await Host.boot();if(!Host.face||!ok())return;Host.claim(m);if(!PHOTO&&ids.length)await Promise.race([Host.face.marks(),wait(5000)]);if(!ok())return;
+    if(!ids.length){m.to=full();await ease(look([]),500,ok);return;}
+    let done=ids.filter(i=>!drops.includes(i));
+    if(drops.length){m.to=cam(0);await ease(look(done,drops),520,ok);if(!ok())return;say('قبل');await wait(REDUCE?0:750);
+      for(const[n,d]of drops.entries()){if(!ok())return;const rest=drops.slice(n+1),nx=[...done,d];both(look(done,[d,...rest]));setB(look(nx,rest));m.s.all=0;say(SER[d].n);await drip(d,ok);if(!ok())return;await wait(REDUCE?0:450);await tween(REDUCE?1:800,k=>{if(ok()){m.s.all=ss(k);paint();}});if(!ok())return;both(look(nx,rest));done=nx;}}
+    else await ease(look(ids),400,ok);
+    if(!ok())return;say('');m.to=full();both(look(ids));setA(look([],ids));
+    if(REDUCE){split(.5);return;}await tween(1000,k=>{if(ok())split(mix(1,.5,ss(k)));});if(!ok())return;await wait(500);await tween(1700,k=>{if(ok()&&!held)split(.5+.17*Math.sin(k*Math.PI*2)*(1-k*.3));});}
+  /* she drags the line herself */
+  let held=false;const mv=e=>{const q=m.el.getBoundingClientRect();split(cl((e.clientX-q.left)/q.width,.03,.97));},hb=cmp.querySelector('button');
+  m.el.addEventListener('pointerdown',e=>{if(cmp.hidden||e.target.closest('.pchip'))return;held=true;tok++;m.el.setPointerCapture(e.pointerId);if(e.pointerType==='mouse'||e.target===hb)mv(e);});m.el.addEventListener('pointermove',e=>{if(held)mv(e);});['pointerup','pointercancel','lostpointercapture'].forEach(n=>m.el.addEventListener(n,()=>{held=false;}));
+  hb.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?.05:e.key==='ArrowLeft'?-.05:0;if(d){e.preventDefault();tok++;split(cl(m.s.split+d,.03,.97));}});
   const buy=(id,c='btn')=>{const p=by(id);return`<a class="${c}" href="${o.esc(p.url)}" target="_blank" rel="noopener">اشتري ${SER[id].n} · ${o.esc(p.price)} ${o.esc(p.cur)}</a>`;};
   function draw(){
-    cards.innerHTML=IDS.map(id=>{const s=SER[id],on=pick.includes(id),op=open===id;return`<article class="srm${on?' on':''}${op?' op':''}" style="--ac:${s.ac}"><button type="button" class="sch" data-s="${id}" aria-expanded="${op}"><img src="img/bottle-${s.k}.png" alt=""><span><b>${s.n}</b><small>${s.t}</small></span><i aria-hidden="true">${on?'✓':'+'}</i></button><div class="scb"><div><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul><p>${s.f}</p><div class="sca"><button type="button" class="btn${on?' line':''}" data-k="${id}" aria-pressed="${on}">${on?'شيليه من اختياري':'اختاريه لبشرتي'}</button>${buy(id,'slink')}</div></div></div></article>`;}).join('');
+    cards.innerHTML=IDS.map(id=>{const s=SER[id],on=pick.includes(id),op=open===id;return`<article class="srm${on?' on':''}${op?' op':''}" style="--ac:${s.ac}${s.k==='H'?';--bf:transparent':''}"><button type="button" class="sch" data-s="${id}" aria-expanded="${op}"><img src="img/bottle-${s.k}.png" alt=""><span><b>${s.n}</b><small>${s.t}</small></span><i aria-hidden="true">${on?'✓':'+'}</i></button><div class="scb"><div><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul><p>${s.f}</p><div class="sca"><button type="button" class="btn${on?' line':''}" data-k="${id}" aria-pressed="${on}">${on?'شيليه من اختياري':'اختاريه لبشرتي'}</button>${buy(id,'slink')}</div></div></div></article>`;}).join('');
     const ks=pick.map(i=>SER[i].k).sort().join(''),sk=SKQ.find(q=>q[0]===skin);let h='';
     if(pick.length){const note=sk&&sk[2]&&(skin==='sens'||pick.includes(SID.H))?sk[2]:'',sug=pick.length===1?IDS.filter(i=>i!==pick[0]):[],sun=pick.map(i=>SER[i].sun).filter(Boolean).sort((a,b)=>b.length-a.length)[0];
-      h=`<h3>${pick.length===2?'اختيارك: الاثنين مع بعض':'إيش يتحسن في بشرتك؟'}</h3>${pick.length===2?`<p class="sbo">${BOTH[ks]}</p>`:''}<div class="sgr">${pick.map(i=>`<div style="--ac:${SER[i].ac}"><b>${SER[i].n}</b><ul>${SER[i].b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>${note?`<p class="snt">${note}</p>`:''}
+      h=`<h3>${pick.length===2?'اختيارك: الاثنين مع بعض':'إيش يتحسن في بشرتك؟'}</h3>${pick.length===2?`<p class="sbo">${BOTH[ks]}</p>`:''}<div class="sgr">${pick.map(i=>`<div style="--ac:${SER[i].ac}${SER[i].k==='H'?';--bf:transparent':''}"><b>${SER[i].n}</b><ul>${SER[i].b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>${note?`<p class="snt">${note}</p>`:''}
       ${sug.length?`<div class="sug"><b>تبين تضيفين الثاني؟</b>${sug.map(i=>`<button type="button" data-k="${i}" style="--ac:${SER[i].ac}"><i></i><span>${SER[i].n}<small>${SER[i].t}</small></span></button>`).join('')}</div>`:''}
       <p class="showto"><b>طريقة الاستخدام</b>${pick.length===2?'على وجه نظيف: 3 إلى 4 قطرات من الأول، وخليه يُمتص، ثم الثاني، وبعدهم مرطب يناسبك.':'على وجه نظيف: 3 إلى 4 قطرات على الوجه والرقبة، وبعد ما يُمتص مرطب يناسبك.'} ابعدي عن منطقة العين.${sun?' '+sun:''}</p>
       <div class="sbuy">${pick.map(i=>buy(i)).join('')}</div>`;}
@@ -195,7 +219,7 @@ function serums(P,o){
   cards.onclick=e=>{const k=e.target.closest('[data-k]'),s=e.target.closest('[data-s]');if(k){toggle(k.dataset.k);foc(`#scards [data-k="${k.dataset.k}"]`);}else if(s){const id=s.dataset.s,was=open===id;open=was?'':id;draw();foc(`#scards [data-s="${id}"]`);seeCard();if(!was)wear(pick.includes(id)?pick:[id],[id]);else wear(pick,[]);}};
   out.onclick=e=>{const k=e.target.closest('[data-k]');if(k){open='';toggle(k.dataset.k);toMir();}};
   m.tick=dt=>{m.move(dt,3.4);Host.face.live=false;};
-  serums.reset=()=>{tok++;open='';pick=[];skin='';goal=[];box.innerHTML='';$('sba').hidden=true;$('send').classList.remove('on');mode(false);draw();Object.assign(m.s,base(),{p:[0,0,0],clean:PHOTO?1:0});if(PHOTO)m.s.skin=PHOTO.skin;m.to=VIEW.full;m.view.cx=m.view.cy=.5;m.view.s=1;};
+  serums.reset=()=>{tok++;open='';pick=[];skin='';goal=[];wipe();split(-1);say('');mode(false);draw();both(look([]));Object.assign(m.s,{p:[0,0,0],clean:PHOTO?1:0});if(PHOTO)m.s.skin=PHOTO.skin;m.to=full();[m.view.cx,m.view.cy,m.view.s]=m.to;};
   serums.reset();Host.add(m);window.__ser={m,wear,state:()=>({open,pick,skin,goal})};
 }
 

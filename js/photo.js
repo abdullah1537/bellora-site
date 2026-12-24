@@ -64,6 +64,24 @@ async function build(file,step){
     const out=await paint(f,P,junk);drop();return out;
   }catch(e){drop();throw e;}
 }
+/* her own marks, half size: how much darker a point is than the skin on both sides of it.
+   Dark in every direction = spot, dark across only = line, wide and soft = patch. Closing never goes above the skin around, so nothing is lightened */
+function close4(Y,w,h,r){const lo=new Float32Array(w*h).fill(9),hi=new Float32Array(w*h),A=new Float32Array(w*h),B=new Float32Array(w*h);
+  for(const[dx,dy]of[[1,0],[0,1],[1,1],[1,-1]]){const n=dx&&dy?Math.round(r*.72):r,o=dy*w+dx;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,a=Math.min(n,dx?x:n,dy>0?y:dy<0?h-1-y:n),b=Math.min(n,dx?w-1-x:n,dy>0?h-1-y:dy<0?y:n);let v=Y[i];for(let k=-a;k<=b;k++){const t=Y[i+k*o];if(t>v)v=t;}A[i]=v;}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,a=Math.min(n,dx?x:n,dy>0?y:dy<0?h-1-y:n),b=Math.min(n,dx?w-1-x:n,dy>0?h-1-y:dy<0?y:n);let v=A[i];for(let k=-a;k<=b;k++){const t=A[i+k*o];if(t<v)v=t;}if(v<lo[i])lo[i]=v;if(v>hi[i])hi[i]=v;}}
+  A.fill(0);B.fill(0);return[lo,hi];}
+function marks(N,oval,at,E,lipO,sl){const W=IW/2,H=IH/2,[bx,by,bw,bh]=box(oval,8).map(v=>Math.floor(v/2)),grab=(q,m)=>{const c=cv(q[2],q[3]),g=cx(c);g.imageSmoothingQuality='high';g.drawImage(m,q[0],q[1],q[4],q[5],0,0,q[2],q[3]);const d=g.getImageData(0,0,q[2],q[3]).data,Y=new Float32Array(q[2]*q[3]);for(let i=0;i<Y.length;i++)Y[i]=(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2])/255;kill(c);return Y;};
+  /* where to look: open skin only. Eyes, brows, nose, lips and the edge of the face keep their own shadows */
+  const Mk=cv(W,H),m=cx(Mk);m.fillStyle='#000';m.fillRect(0,0,IW,IH);poly(m,[grow(oval,.93)],'#fff',14,.5);E.forEach(e=>{poly(m,[grow(e.eye,1.16,.24)],'#000',7,.5);poly(m,[grow(ring([...e.bu,...e.bl.slice().reverse()],60),1.05,.18)],'#000',7,.5);});poly(m,[grow(lipO,1.05,.04)],'#000',7,.5);
+  poly(m,[grow(ring(at([168,122,174,198,209,49,48,64,98,97,2,326,327,294,278,279,429,420,399,351]),90),1.05,.03)],'#000',9,.5);poly(m,[ring(at([98,97,2,326,327,267,0,37]),60)],'#000',9,.5);
+  const md=m.getImageData(bx,by,bw,bh).data,Y=grab([bx*2,by*2,bw,bh,bw*2,bh*2],N),[lo,hi]=close4(Y,bw,bh,11);
+  const q=4,sw=Math.ceil(bw/q),sh=Math.ceil(bh/q),y4=grab([bx*2,by*2,sw,sh,bw*2,bh*2],N),[l4]=close4(y4,sw,sh,13),pt=new ImageData(sw,sh);let pv=y4.map((v,i)=>{const t=1-v/Math.max(.02,l4[i]);return cl(4*ss(.015,.05,t)*t,0,.62);});
+  for(let n=0;n<2;n++)pv=pv.map((_,i)=>{const x=i%sw,y=(i-x)/sw;let t=0,k=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const X=x+a,Y=y+b;if(X<0||Y<0||X>=sw||Y>=sh)continue;t+=pv[Y*sw+X];k++;}return t/k;});for(let i=0;i<sw*sh;i++){pt.data[i*4]=255*pv[i];pt.data[i*4+3]=255;}
+  const pc=cv(sw,sh);cx(pc).putImageData(pt,0,0);const pb=cv(bw,bh),pg=cx(pb);pg.imageSmoothingQuality='high';pg.drawImage(pc,0,0,bw,bh);const pd=pg.getImageData(0,0,bw,bh).data;
+  const D=cv(W,H),g=cx(D);g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);const o=g.getImageData(bx,by,bw,bh),d=o.data;
+  for(let i=0;i<bw*bh;i++){const w=md[i*4]/255;if(w<.004)continue;const y=Math.max(.02,Y[i]),s=1-y/Math.max(y,lo[i]),l=1-y/Math.max(y,hi[i]),sp=s*ss(.012,.045,s)*(1-ss(.42,.55,s)),ln=Math.max(0,l-s)*ss(.012,.045,l-s)*(1-ss(.42,.55,l));d[i*4]=255*cl(sp*2,0,1)*w;d[i*4+1]=255*cl(ln*2,0,1)*w;d[i*4+2]=pd[i*4]*w;}
+  g.putImageData(o,bx,by);[Y,lo,hi,y4,l4,pv].forEach(a=>a.fill(0));kill(Mk,pc,pb);return D;}
 async function paint(f,P,junk){
   const at=a=>a.map(i=>P[i]),g=cx(f),im=g.getImageData(0,0,IW,IH),px=im.data;
   /* her skin tone, from forehead and cheeks: middle of the readings, so shine and shadow do not count */
@@ -139,7 +157,8 @@ async function paint(f,P,junk){
   {const q=8,w=Math.floor(IW/q),h=Math.floor(IH/q),K=cv(w,h),kg=cx(K),d=new ImageData(w,h);const top=P[1][1];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x*q+4,Y=y*q+4,c=l8(X,Y),L0=lum(c[0],c[1],c[2])/sl;d.data[(y*w+x)*4+3]=Y<top?255*ss(.30,.13,L0):0;}kg.putImageData(d,0,0);tg.imageSmoothingEnabled=true;tg.drawImage(K,0,0,IW,IH);kill(K);}
   cg.globalCompositeOperation='lighter';cg.drawImage(T,0,0);line(cg,PATH.lip,'#0c0',5,3);
   const hx=v=>'#'+v.map(q=>Math.round(enc(q)).toString(16).padStart(2,'0')).join('');const m2=k=>mid([...PATH[k+'L'],...PATH[k+'R']]),bm=m2('brow'),em=m2('k'),kl=mid([...E[0].k]),kr=mid([...E[1].k]),lc=mid(lipO);
-  return{f,n:N,a,b,c:C,skin:hx(sk),lip:tgt,ex,PATH,LIP,VIEW:{full:[.5,.5,1],brow:[bm[0]/IW,(bm[1]+30)/IH,1.72],kL:[kl[0]/IW,(kl[1]+8)/IH,2.55],kR:[kr[0]/IW,(kr[1]+8)/IH,2.55],kohl:[em[0]/IW,(em[1]+8)/IH,1.8],liner:[lc[0]/IW,(lc[1]-15)/IH,2.5]},
+  const D=marks(N,oval,at,E,lipO,sl);
+  return{f,n:N,a,b,c:C,d:D,skin:hx(sk),lip:tgt,ex,PATH,LIP,VIEW:{full:[.5,.5,1],brow:[bm[0]/IW,(bm[1]+30)/IH,1.72],kL:[kl[0]/IW,(kl[1]+8)/IH,2.55],kR:[kr[0]/IW,(kr[1]+8)/IH,2.55],kohl:[em[0]/IW,(em[1]+8)/IH,1.8],liner:[lc[0]/IW,(lc[1]-15)/IH,2.5]},
     GEO:{cx:(P[234][0]+P[454][0])/2,cy:(P[10][1]+P[152][1])/2,rx:(P[454][0]-P[234][0])/2,ry:(P[152][1]-P[10][1])/2}};
 }
 
@@ -154,10 +173,10 @@ function touch(){clearTimeout(idle);if(on)idle=setTimeout(()=>{clear();say('ان
 /* wipe everything that ever held a pixel of the photo */
 function clear(){clearTimeout(idle);busy++;['pfile','pcam'].forEach(i=>$(i).value='');if(!on)return;on=false;BelloraStudio.setPhoto(null);document.documentElement.classList.remove('hasphoto','isman');}
 async function take(inp){const file=inp.files&&inp.files[0];if(!file)return;const id=++busy;$('ppick').hidden=true;$('pbusy').hidden=false;msg('');let p=null;const step=t=>{if(id===busy)$('pstep').textContent=t;};
-  try{step('نجهّز المراية على جهازك');p=await build(file,step);inp.value='';const drop=()=>kill(p.f,p.n,p.a,p.b,p.c);if(id!==busy)return drop();
+  try{step('نجهّز المراية على جهازك');p=await build(file,step);inp.value='';const drop=()=>kill(p.f,p.n,p.a,p.b,p.c,p.d);if(id!==busy)return drop();
     if(on)BelloraStudio.setPhoto(null);const ok=await BelloraStudio.setPhoto(p,who);drop();if(id!==busy){BelloraStudio.setPhoto(null);return;}if(!ok)throw new Say('متصفحك ما يدعم المعاينة على صورتك. تقدرين تكملين بالموديل.');
     on=true;document.documentElement.classList.add('hasphoto');document.documentElement.classList.toggle('isman',who==='m');$('pskin').style.background=p.skin;touch();back=null;close();$('mirW').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});BelloraStudio.start();
-  }catch(e){inp.value='';if(p)kill(p.f,p.n,p.a,p.b,p.c);if(id!==busy)return;if(!(e instanceof Say))console.warn('photo',e&&e.message);$('pbusy').hidden=true;$('ppick').hidden=false;msg(e instanceof Say?e.message:'ما اشتغلت المعاينة على هذا الجهاز. تقدرين تكملين بالموديل.','bad');}}
+  }catch(e){inp.value='';if(p)kill(p.f,p.n,p.a,p.b,p.c,p.d);if(id!==busy)return;if(!(e instanceof Say))console.warn('photo',e&&e.message);$('pbusy').hidden=true;$('ppick').hidden=false;msg(e instanceof Say?e.message:'ما اشتغلت المعاينة على هذا الجهاز. تقدرين تكملين بالموديل.','bad');}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;const a=b.dataset.photo;if(a==='open')open();else if(a==='close')close();else if(a==='clear'){clear();say('انحذفت صورتك');}else if(a==='model'){clear();close();}});
 sheet.addEventListener('click',e=>{const w=e.target.closest('[data-who]');if(w)pick(w.dataset.who);if(e.target===sheet)close();});
 sheet.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const f=[...sheet.querySelectorAll('button,label[tabindex]')].filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});

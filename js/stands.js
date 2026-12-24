@@ -90,9 +90,22 @@ e07:['الحجر الوردي','Rose Onyx','جدار حجر وردي مضيء، 
 e08:['الصدفة','The Shell','ثلاث ألواح على شكل صدفة، ومعها لؤلؤة وسيروم الهيالورونيك وكاونترين. ومن فوق تنشاف الأرضية صدفة كبيرة وفيها حرف B ذهبي.'],
 e09:['بوابة B','The B Gate','حرف B كبير برفوفه، ووراه قوس من الحجر الوردي، وكاونترين على الجنبين. وعلى الأرض حرف B ذهبي ينشاف من فوق.'],
 e10:['الممشى','The Walk','طريق واحد مرسوم على الأرض يمر على كل المنتجات: إزالة المكياج، ثم تنظيف البشرة، ثم السيروم، ثم المكياج. ثلاث كاونترات مستقيمة وجدار واحد.']};
-const IDS=Object.keys(SET),src=(id,i)=>`img/st/n/${id}-${pad(i)}.webp`,cnt=id=>id[0]==='e'?NB:NF,mid=id=>id[0]==='e'?8:12,no=id=>+id.slice(1);
+const IDS=Object.keys(SET),src=id=>`img/st/n/${id}.webp`,cnt=id=>id[0]==='e'?NB:NF,mid=id=>id[0]==='e'?8:12,no=id=>+id.slice(1);
 const m_=v=>(v/100).toLocaleString('en',{maximumFractionDigits:2});
 const dims=id=>{const d=DIM[id];return!d?'':id[0]==='e'?`<bdi>${m_(d[0])} × ${m_(d[1])}</bdi> متر`:`ارتفاع ${d[2]} وعرض ${d[0]} سم`;};
+/* all turning views of one stand arrive as one file, widest steps first, and show up while it is still loading */
+const PACK=new Map();
+function pack(id){
+  if(PACK.has(id)){const k=PACK.get(id);PACK.delete(id);PACK.set(id,k);return k;}
+  const k={fr:Array(cnt(id)).fill(null),url:[],on:null,ac:new AbortController(),dead:false};k.fr[mid(id)]=load(src(id),()=>k.on&&k.on());PACK.set(id,k);
+  const add=(i,b)=>{if(k.fr[i]||k.dead)return;const u=URL.createObjectURL(new Blob([b],{type:'image/webp'}));k.url.push(u);k.fr[i]=load(u,()=>k.on&&k.on());};
+  const go=async n=>{try{const q=await fetch(`img/st/n/${id}.bin`,{signal:k.ac.signal});if(!q.ok)throw 0;let B=new Uint8Array(+q.headers.get('content-length')||1<<20),len=0,h=null,at=0,j=0;
+      const eat=()=>{const v=new DataView(B.buffer);if(!h){if(len<6)return;const c=v.getUint16(4,true);if(len<6+c*6)return;h=[];for(let i=0;i<c;i++)h.push([v.getUint16(6+i*6,true),v.getUint32(8+i*6,true)]);at=6+c*6;}while(j<h.length&&len>=at+h[j][1]){add(h[j][0],B.slice(at,at+h[j][1]));at+=h[j++][1];}};
+      const put=c=>{if(len+c.length>B.length){const g=new Uint8Array(Math.max(B.length*2,len+c.length));g.set(B.subarray(0,len));B=g;}B.set(c,len);len+=c.length;eat();};
+      if(q.body&&q.body.getReader){const rd=q.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;put(value);}}else put(new Uint8Array(await q.arrayBuffer()));
+      if(!h||j<h.length)throw 0;}catch(e){if(!k.dead&&n<5)setTimeout(()=>go(n+1),500*2**n);}};go(0);
+  if(PACK.size>5){const[o,d]=PACK.entries().next().value;PACK.delete(o);d.dead=true;d.ac.abort();d.url.forEach(u=>URL.revokeObjectURL(u));}
+  return k;}
 function Gallery(root,REDUCE){
   const $=q=>root.querySelector(q),grid=$('#sgrid'),tabs=$('#stabs'),lead=$('#slead'),scr=$('#sscr'),vw=document.getElementById('sview'),V=q=>vw.querySelector(q),cv=V('canvas'),c=cv.getContext('2d');
   let fam='a',only=false,cur=null,fr=[],top=null,pos=0,target=0,t0=0,touched=false,key='',raf=0,back=null,isTop=false;
@@ -100,13 +113,13 @@ function Gallery(root,REDUCE){
   const now0=()=>performance.now();
   const shown=()=>IDS.filter(i=>i[0]===fam&&(!only||SET[i][3]));
   function list(){tabs.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===fam;b.setAttribute('aria-selected',on);b.classList.toggle('on',on);});lead.textContent=FAM[fam][2];scr.setAttribute('aria-pressed',only);grid.className='sgrid'+(fam==='e'?' booths':'');
-    grid.innerHTML=shown().map(id=>{const s=SET[id];return`<button type="button" class="sc" data-id="${id}"><span class="si"><img src="${src(id,mid(id))}" alt="${s[0]}" loading="lazy" decoding="async" width="${id[0]==='e'?840:690}" height="${id[0]==='e'?672:920}">${s[3]?'<i class="sbg">فيه شاشة</i>':''}${id[0]==='e'?`<span class="tvw"><img src="img/st/n/${id}-top.webp" alt="${s[0]} من فوق" loading="lazy" decoding="async"><i>من فوق</i></span>`:''}</span><span class="sn"><em>${pad(no(id))}</em><b>${s[0]}</b><small>${dims(id)}</small></span></button>`;}).join('');}
+    grid.innerHTML=shown().map(id=>{const s=SET[id];return`<button type="button" class="sc" data-id="${id}"><span class="si"><img src="${src(id)}" alt="${s[0]}" loading="lazy" decoding="async" width="${id[0]==='e'?840:690}" height="${id[0]==='e'?672:920}">${s[3]?'<i class="sbg">فيه شاشة</i>':''}${id[0]==='e'?`<span class="tvw"><img src="img/st/n/${id}-top.webp" alt="${s[0]} من فوق" loading="lazy" decoding="async"><i>من فوق</i></span>`:''}</span><span class="sn"><em>${pad(no(id))}</em><b>${s[0]}</b><small>${dims(id)}</small></span></button>`;}).join('');}
   tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;fam=b.dataset.k;list();b.scrollIntoView({block:'nearest',inline:'center',behavior:REDUCE?'auto':'smooth'});};
   tabs.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!d)return;const k=Object.keys(FAM),n=k[(k.indexOf(fam)+d+k.length)%k.length];fam=n;list();tabs.querySelector(`[data-k=${n}]`).focus();});
   scr.onclick=()=>{only=!only;list();};
   /* moving the mouse over a card turns the stand */
-  if(matchMedia('(hover:hover)').matches&&!REDUCE){let hv=null,set={};grid.addEventListener('pointermove',e=>{const b=e.target.closest('.sc');if(!b||e.pointerType!=='mouse')return;const id=b.dataset.id,n=cnt(id),im=b.querySelector('img');if(hv!==b){hv=b;set={};for(let i=0;i<n;i+=id[0]==='e'?3:2)load(src(id,i),x=>{set[i]=x.src;});}
-      const r=b.getBoundingClientRect(),k=cl((e.clientX-r.left)/r.width),i=id[0]==='e'?Math.round(k*(n/3-1))*3:Math.round((1-k)*(n-1)/2)*2;if(set[i]&&im.src!==set[i])im.src=set[i];});grid.addEventListener('pointerout',e=>{const b=e.target.closest('.sc');if(b&&!b.contains(e.relatedTarget)){b.querySelector('img').src=src(b.dataset.id,mid(b.dataset.id));hv=null;}});}
+  if(matchMedia('(hover:hover)').matches&&!REDUCE){let hv=null,set={};grid.addEventListener('pointermove',e=>{const b=e.target.closest('.sc');if(!b||e.pointerType!=='mouse')return;const id=b.dataset.id,n=cnt(id),im=b.querySelector('img');if(hv!==b){if(hv){const o=hv.querySelector('img');o.src=src(hv.dataset.id);}hv=b;set=pack(id).fr;}
+      const r=b.getBoundingClientRect(),k=cl((e.clientX-r.left)/r.width),i=id[0]==='e'?Math.round(k*(n/3-1))*3:Math.round((1-k)*(n-1)/2)*2;if(ok(set[i])&&im.src!==set[i].src)im.src=set[i].src;});grid.addEventListener('pointerout',e=>{const b=e.target.closest('.sc');if(b&&!b.contains(e.relatedTarget)){b.querySelector('img').src=src(b.dataset.id);hv=null;}});}
   grid.onclick=e=>{const b=e.target.closest('.sc');if(b)location.hash='#stand-'+b.dataset.id;};
   /* ---- the viewer */
   const size=()=>{const s=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*s);cv.height=Math.round(cv.clientHeight*s);key='';place();};
@@ -118,7 +131,7 @@ function Gallery(root,REDUCE){
     V('.vn').textContent=`${FAM[fam][0]} ${pad(no(id))}`;V('.ve').textContent=s[1];V('h2').textContent=s[0];V('.vp').textContent=s[2];const d=DIM[id]||[];
     V('.vd').innerHTML=(fam==='e'?[['المساحة',d[0]?`<bdi>${m_(d[0])} × ${m_(d[1])}</bdi> <small>متر</small>`:''],['الارتفاع',d[2]?`${m_(d[2])} <small>متر</small>`:'']]:[['الارتفاع',d[2]?`${d[2]} <small>سم</small>`:''],['العرض',d[0]?`${d[0]} <small>سم</small>`:''],['العمق',d[1]?`${d[1]} <small>سم</small>`:'']]).map(([a,b])=>b?`<div><b>${b}</b><span>${a}</span></div>`:'').join('');
     V('.vc').innerHTML=d[3]?`<li><b>${d[3]}</b> قلم معروض</li>${d[4]?`<li><b>${d[4]}</b> ${d[5]?'منتج عناية معروض':'علبة عناية معروضة'}</li>`:''}${d[5]?`<li class="vk">المنتجات من <b>${d[5]}</b> إلى <b>${d[6]}</b> سم عن الأرض، وتحتها تخزين مقفّل</li>`:''}`:'';V('.vs').hidden=!s[3];rul(d);V('.vt').hidden=fam!=='e';top_(false);
-    vw.classList.toggle('booth',fam==='e');fr=Array(n).fill(null);top=null;const my=id,ord=[mid(id)];for(const g of fam==='e'?[12,6,3,1]:[4,2,1])for(let i=0;i<n;i+=g)if(!ord.includes(i))ord.push(i);let p=0;const next=()=>{if(cur!==my||p>=ord.length)return;const i=ord[p++];fr[i]=load(src(id,i),()=>{key='';next();});fr[i].onerror=next;};for(let q=0;q<6;q++)next();if(fam==='e')top=load(`img/st/n/${id}-top.webp`,()=>{key='';});
+    vw.classList.toggle('booth',fam==='e');top=null;const pk=pack(id);fr=pk.fr;pk.on=()=>{if(cur===id)key='';};if(fam==='e')top=load(`img/st/n/${id}-top.webp`,()=>{key='';});
     pos=target=fam==='e'?0:mid(id)/(n-1);touched=false;t0=now0();
     if(first){back=document.activeElement;vw.hidden=false;document.documentElement.classList.add('pso');requestAnimationFrame(()=>{vw.classList.add('on');size();});V('.vx').focus({preventScroll:true});cancelAnimationFrame(raf);(function loop(){if(!cur)return;draw(now0());raf=requestAnimationFrame(loop);})();}else size();vw.scrollTop=0;return true;}
   function hide(){if(!cur)return;const id=cur;cur=null;fr=[];vw.classList.remove('on');document.documentElement.classList.remove('pso');setTimeout(()=>{if(!cur)vw.hidden=true;},260);const b=grid.querySelector(`[data-id=${id}]`)||back;if(b)b.focus({preventScroll:true});}

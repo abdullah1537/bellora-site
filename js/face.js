@@ -8,7 +8,9 @@ const FS=`
 precision highp float;
 varying vec2 q;
 uniform sampler2D uF,uA,uB,uC,uM,uN;
-uniform vec4 uV;            /* cx,cy,1/scale,_ in image uv */
+uniform vec4 uV;            /* cx,cy,visible width and height in image uv */
+uniform sampler2D uD;       /* demonstration marks on the model: spots, fine lines, dryness */
+uniform vec4 uCareA;uniform vec3 uNeedA,uNeedB;uniform float uWetA,uAll,uSplit;uniform vec3 uK[4]; /* before state, and where the drops have landed */
 uniform vec3 uT,uBr,uKo,uLi;
 uniform vec3 uP;            /* reveal brow,kohl,lip */
 uniform float uWL,uCream,uMilk,uFoam,uWet,uTime,uBare,uHasM,uPhoto,uClean,uEx,uOrig;
@@ -33,7 +35,10 @@ vec4 bub(vec2 p,float sc,float t){p*=sc;vec2 i=floor(p),f=fract(p);vec4 b=vec4(0
     vec2 o=g+.5+.38*vec2(sin(h*40.+t),cos(h*57.+t*.8))-f;float R=.36+.36*fract(h*7.3),z=R*R-dot(o,o);
     if(z>0.){z=sqrt(z);if(z>b.z)b=vec4(-o/R,z,h);}}
   return b;}
-vec3 src(vec2 v,float m){vec3 a=texture2D(uF,v).rgb;return uPhoto>.5?mix(a,texture2D(uN,v).rgb,m):a;}
+/* on a customer's photo uD holds her own marks (how much darker than the skin around them): spots, lines, patches; K says how far to soften each */
+vec3 K=vec3(0.);
+vec3 src(vec2 v,float m){vec3 a=texture2D(uF,v).rgb;if(uPhoto<.5)return a;a=mix(a,texture2D(uN,v).rgb,m);
+  if(K.x+K.y+K.z>0.){vec3 d=texture2D(uD,v).rgb*vec3(.5,.5,.25)*K;d/=1.-d;a*=1.+(d.x+d.z)*vec3(.56,1.11,1.58)+d.y*vec3(.74,1.06,1.24);}return a;}
 /* what care does to the look of skin: blotches, spots and fine lines get softer; pores, light and shape stay as they are */
 vec3 care(vec2 u,float m,vec4 k){
   vec2 e=1./vec2(${IW}.,${IH}.);vec3 g=src(u,m),S=g,M=g,B=g;float y=lum(g),ws=1.,wm=1.,wb=1.;
@@ -42,14 +47,25 @@ vec3 care(vec2 u,float m,vec4 k){
   S/=ws;M/=wm;B=(B+M*wm)/(wb+wm);vec3 mid=S-B,fine=g-S;float dn=step(lum(mid),0.);
   g-=mid*clamp(k.x*mix(.48,.74,dn)+k.y*dn*.42+k.z*.16,0.,.92);g-=fine*step(lum(fine),0.)*k.z*.42;return g;}
 void main(){
-  vec2 u=uV.xy+(vec2(q.x,1.-q.y)-.5)*uV.z;
+  vec2 u=uV.xy+(vec2(q.x,1.-q.y)-.5)*uV.zw;
   float M_clean=0.,M_cream=0.,M_foam=0.;vec3 m0=vec3(0.);if(uHasM>.5)m0=texture2D(uM,u).rgb*(1.-uOrig);
   vec3 A=texture2D(uA,u).rgb,B=texture2D(uB,u).rgb,C=texture2D(uC,u).rgb;
-  float cm=max(uClean,m0.g)*(1.-uOrig);vec4 ck=uCare*(1.-uOrig);float cw=C.b*A.r*(1.-smoothstep(.0,.25,A.b));
+  float cm=max(uClean,m0.g)*(1.-uOrig);float kk=1.;
+  if(uSplit>=0.)kk=1.-step(uSplit,q.x);
+  else if(uAll<1.){kk=uAll;vec2 pw=u*vec2(${IW}.,${IH}.);float wb=26.*(vn(pw*.016)-.5)+12.*(vn(pw*.05)-.5);for(int i=0;i<4;i++){float rr=uK[i].z;if(rr>1.)kk=max(kk,1.-smoothstep(rr*.80,rr,length(pw-uK[i].xy)+wb*min(1.,rr/120.)));}}
+  vec4 ck=mix(uCareA,uCare,kk)*(1.-uOrig);vec3 nd=uPhoto>.5?vec3(0.):mix(uNeedA,uNeedB,kk);float wet=mix(uWetA,uWet,kk);float cw=C.b*A.r*(1.-smoothstep(.0,.25,A.b));
+  if(uPhoto>.5&&cm>.5)K=clamp(vec3(ck.y*.94+ck.z*.15+ck.w*.08,ck.z*.90+ck.y*.12+ck.w*.30,ck.y*.85),0.,.95);
   vec3 c=src(u,cm); /* balm reveals the clean version of the photo */
-  if(cw>.01&&max(max(ck.x,ck.y),ck.z)>.001)c=mix(c,care(u,cm,ck),cw);
+  if(cw>.01&&max(max(ck.x,ck.y),ck.z)>.001){vec3 g=care(u,cm,ck);c=mix(c,g,cw);}
+  float nm=max(max(nd.x,nd.y),nd.z);vec3 dm=vec3(0.);
+  if(nm>.001){dm=texture2D(uD,u).rgb;dm.yz=dm.yz*2.-1.;float w=C.b*A.r;c+=(c-care(u,cm,vec4(.9,0.,1.,0.)))*(.9*nd.y+.7*nd.z+.5*nd.x)*w;}
   c=pow(max(c,0.),vec3(2.2));
-  if(ck.y>.001){float y=lum(c),yt=lum(uT);c=mix(c,uT*(y/yt),.24*ck.y*cw);} /* one even tone, same depth */
+  if(nm>.001){float w=A.r*C.b;
+    c*=mix(vec3(1.),vec3(.60,.36,.235),dm.x*nd.x*.92);                                   /* spots and patches */
+    float v=max(0.,-dm.y),l=max(0.,dm.y);c*=mix(vec3(1.),vec3(.50,.37,.31),v*nd.y*.95);c*=1.+l*nd.y*.26; /* fine lines */
+    float dc=max(0.,-dm.z),dl=max(0.,dm.z);c*=mix(vec3(1.),vec3(.60,.47,.42),dc*nd.z*.60);c=mix(c,vec3(lum(c))*vec3(1.34,1.16,1.07),dl*nd.z*.42); /* dry flakes */
+    float hi=lum(c)/lum(R),dull=.75*nd.x+.35*nd.y+1.*nd.z;c*=1.-(.05+.17*smoothstep(.95,1.9,hi))*dull*w;c=mix(c,vec3(lum(c))*vec3(1.48,.97,.68),.13*min(1.,dull)*w);}
+  if(ck.y>.001){float y=lum(c),yt=lum(uT);c=mix(c,uT*(y/yt),.24*ck.y*cw*smoothstep(.35,.85,y/yt));} /* one even tone, same depth */
   /* ---- skin tone: the photo gives the light, the chosen tone gives the colour */
   float rl=lum(c)/(uPhoto>.5?lum(uT):lum(R)),ls=lum(uT),dk=clamp(1.-ls/lum(R),0.,1.);
   float lt=clamp(ls/lum(R)-1.,0.,1.);
@@ -121,7 +137,7 @@ void main(){
     }
   }
   /* ---- clean, dewy finish */
-  float wt=uWet*(1.-uOrig),rs=rl;vec3 dew=mix(vec3(1.,.95,.92),uT/max(max(uT.r,uT.g),uT.b),.55*dk);
+  float wt=wet*(1.-uOrig),rs=rl;vec3 dew=mix(vec3(1.,.95,.92),uT/max(max(uT.r,uT.g),uT.b),.55*dk);
   if(uPhoto>.5&&max(wt,ck.w)>.001&&A.r>.02){rs=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;rs+=lum(pow(src(u+vec2(cos(a),sin(a))*vec2(9./${IW}.,9./${IH}.),cm),vec3(2.2)));}rs=mix(rl,rs/8./ls,.8);}
   if(wt>.001){float g=smoothstep(.95,1.9,rs)*A.r*(1.-A.g);o+=dew*g*.16*wt*mix(1.,.6,dk);o=mix(o,o*1.05,A.r*wt);}
   if(ck.w>.001){float g=smoothstep(.86,1.45,rs)*A.r*C.b;o+=dew*g*g*(.066+.040*ls)*ck.w;o=mix(o,o*1.035,A.r*ck.w);}
@@ -142,7 +158,7 @@ class Face{
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-    this.u={};['uF','uA','uB','uC','uM','uV','uT','uBr','uKo','uLi','uP','uWL','uCream','uMilk','uFoam','uWet','uTime','uBare','uHasM','uPhoto','uClean','uNl','uN','uEx','uOrig','uCare'].forEach(n=>this.u[n]=gl.getUniformLocation(pr,n));
+    this.u={};['uF','uA','uB','uC','uM','uV','uT','uBr','uKo','uLi','uP','uWL','uCream','uMilk','uFoam','uWet','uTime','uBare','uHasM','uPhoto','uClean','uNl','uN','uEx','uOrig','uCare','uCareA','uNeedA','uNeedB','uWetA','uAll','uSplit','uK','uD'].forEach(n=>this.u[n]=gl.getUniformLocation(pr,n));
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
     this.tx=[];this.two=two;im.forEach((m,i)=>{gl.activeTexture(gl.TEXTURE0+i);const t=this.tx[i]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);
       const mip=two&&i===0;if(mip)gl.generateMipmap(gl.TEXTURE_2D);
@@ -153,6 +169,7 @@ class Face{
     [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(3));gl.uniform1i(this.u.uM,4);
     this.blankN();gl.uniform1i(this.u.uN,5);
+    gl.activeTexture(gl.TEXTURE6);this.td=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.td);[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([0,128,128]));gl.uniform1i(this.u.uD,6);
     this.ready=true;this.size();
     if('ResizeObserver'in window)new ResizeObserver(()=>{this.size();}).observe(this.cv);
     this.vis=true;new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;this.dirty=true;}).observe(this.cv);
@@ -162,23 +179,27 @@ class Face{
   blankN(){const gl=this.gl;gl.activeTexture(gl.TEXTURE5);if(this.tn)gl.deleteTexture(this.tn);const t=this.tn=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
     [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(3));}
+  /* unit 6: marks map, never mipmapped for a photo; without m it is emptied */
+  flat(m){const gl=this.gl;gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,this.td);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);if(m)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([0,128,128]));}
   up(i,m){const gl=this.gl;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,i===5?this.tn:this.tx[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);if(this.two&&i===0)gl.generateMipmap(gl.TEXTURE_2D);}
-  setPhoto(p){[p.f,p.a,p.b,p.c].forEach((m,i)=>this.up(i,m));this.up(5,p.n);this.photo={lip:p.lip,ex:p.ex||1};this.dirty=true;}
-  async clearPhoto(){this.photo=null;if(!this.ready)return;const gl=this.gl,z=new Uint8Array(3);for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,this.tx[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,z);if(this.two&&i===0)gl.generateMipmap(gl.TEXTURE_2D);}this.blankN();this.draw();
+  setPhoto(p){[p.f,p.a,p.b,p.c].forEach((m,i)=>this.up(i,m));this.up(5,p.n);this.mk=null;this.flat(p.d);this.photo={lip:p.lip,ex:p.ex||1};this.dirty=true;}
+  async clearPhoto(){this.photo=null;if(!this.ready)return;const gl=this.gl,z=new Uint8Array(3);for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,this.tx[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,z);if(this.two&&i===0)gl.generateMipmap(gl.TEXTURE_2D);}this.mk=null;this.flat();this.blankN();this.draw();
     const im=await loadImgs();if(!this.photo)im.forEach((m,i)=>this.up(i,m));this.dirty=true;}
+  /* the marks are fetched only when the serum stage needs them */
+  marks(){return this.mk||(this.mk=new Promise(ok=>{let n=0;const go=()=>{const i=new Image();i.onload=()=>{if(this.photo){this.mk=null;return ok(false);}const gl=this.gl;gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,this.td);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);if(this.two){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);}this.dirty=true;ok(true);};i.onerror=()=>n++<4?setTimeout(go,500*n):ok(false);i.src=BASE+'img/mk-d.webp'+(n?'?r='+n:'');};go();}));}
   size(){const r=this.cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2)*(this.q||1),w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));
     if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h;}this.dirty=true;if(this.ready)this.draw();}
   set(k,v){this.s[k]=v;this.dirty=true;}
   mask(cv){this.mc=cv;this.md=true;this.dirty=true;}
   draw(){const gl=this.gl,u=this.u,s=this.s,v=this.view;gl.viewport(0,0,this.cv.width,this.cv.height);
     if(this.mc&&this.md){gl.activeTexture(gl.TEXTURE4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,this.mc);this.md=false;}
-    const z=1/v.s,hz=z/2;const cx=Math.min(1-hz,Math.max(hz,v.cx)),cy=Math.min(1-hz,Math.max(hz,v.cy));this.vc=[cx,cy,z];
-    gl.uniform4f(u.uV,cx,cy,z,0);gl.uniform3fv(u.uT,lin(s.skin));gl.uniform3fv(u.uBr,lin(s.brow));gl.uniform3fv(u.uKo,lin(s.kohl));gl.uniform3fv(u.uLi,lin(s.lip));gl.uniform3fv(u.uP,s.p);
+    const ar=this.cv.width/this.cv.height*IH/IW,z=1/v.s*Math.min(1,ar),zy=1/v.s*Math.min(1,1/ar);const cx=Math.min(1-z/2,Math.max(z/2,v.cx)),cy=Math.min(1-zy/2,Math.max(zy/2,v.cy));this.vc=[cx,cy,z,zy];
+    gl.uniform4f(u.uV,cx,cy,z,zy);gl.uniform3fv(u.uT,lin(s.skin));gl.uniform3fv(u.uBr,lin(s.brow));gl.uniform3fv(u.uKo,lin(s.kohl));gl.uniform3fv(u.uLi,lin(s.lip));gl.uniform3fv(u.uP,s.p);
     gl.uniform1f(u.uWL,s.wl);gl.uniform1f(u.uCream,s.cream);gl.uniform1f(u.uMilk,s.milk);gl.uniform1f(u.uFoam,s.foam);gl.uniform1f(u.uWet,s.wet);gl.uniform1f(u.uBare,s.bare);
-    gl.uniform1f(u.uTime,(performance.now()/1000)%1000);gl.uniform1f(u.uHasM,this.mc?1:0);gl.uniform1f(u.uPhoto,this.photo?1:0);gl.uniform1f(u.uClean,s.clean||0);gl.uniform1f(u.uEx,this.photo?this.photo.ex:1);gl.uniform1f(u.uOrig,s.orig||0);gl.uniform4fv(u.uCare,s.care||[0,0,0,0]);gl.uniform3fv(u.uNl,this.photo?this.photo.lip:[.5,.13,.1]);gl.drawArrays(gl.TRIANGLES,0,3);}
+    gl.uniform1f(u.uTime,(performance.now()/1000)%1000);gl.uniform1f(u.uHasM,this.mc?1:0);gl.uniform1f(u.uPhoto,this.photo?1:0);gl.uniform1f(u.uClean,s.clean||0);gl.uniform1f(u.uEx,this.photo?this.photo.ex:1);gl.uniform1f(u.uOrig,s.orig||0);gl.uniform4fv(u.uCare,s.care||[0,0,0,0]);gl.uniform4fv(u.uCareA,s.careA||s.care||[0,0,0,0]);gl.uniform3fv(u.uNeedB,s.need||[0,0,0]);gl.uniform3fv(u.uNeedA,s.needA||s.need||[0,0,0]);gl.uniform1f(u.uWetA,s.wetA===undefined?s.wet:s.wetA);gl.uniform1f(u.uAll,s.all===undefined?1:s.all);gl.uniform1f(u.uSplit,s.split===undefined?-1:s.split);gl.uniform3fv(u.uK,s.land||[0,0,0,0,0,0,0,0,0,0,0,0]);gl.uniform3fv(u.uNl,this.photo?this.photo.lip:[.5,.13,.1]);gl.drawArrays(gl.TRIANGLES,0,3);}
   /* image px → css px inside the canvas */
-  at(x,y){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1];return[((x/IW-v[0])/v[2]+.5)*r.width,((y/IH-v[1])/v[2]+.5)*r.height,r.width/IW/v[2]];}
-  from(px,py){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1];return[((px/r.width-.5)*v[2]+v[0])*IW,((py/r.height-.5)*v[2]+v[1])*IH];}
+  at(x,y){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1,1];return[((x/IW-v[0])/v[2]+.5)*r.width,((y/IH-v[1])/v[3]+.5)*r.height,r.width/IW/v[2]];}
+  from(px,py){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1,1];return[((px/r.width-.5)*v[2]+v[0])*IW,((py/r.height-.5)*v[3]+v[1])*IH];}
 }
 window.BelloraFace=Face;
 })();
