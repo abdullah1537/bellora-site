@@ -53,8 +53,8 @@ void main(){
   float cm=max(uClean,m0.g)*(1.-uOrig);float kk=1.;
   if(uSplit>=0.)kk=1.-step(uSplit,q.x);
   else if(uAll<1.){kk=uAll;vec2 pw=u*vec2(${IW}.,${IH}.);float wb=26.*(vn(pw*.016)-.5)+12.*(vn(pw*.05)-.5);for(int i=0;i<4;i++){float rr=uK[i].z;if(rr>1.)kk=max(kk,1.-smoothstep(rr*.80,rr,length(pw-uK[i].xy)+wb*min(1.,rr/120.)));}}
-  vec4 ck=mix(uCareA,uCare,kk)*(1.-uOrig);vec3 nd=uPhoto>.5?vec3(0.):mix(uNeedA,uNeedB,kk);float wet=mix(uWetA,uWet,kk);float cw=C.b*A.r*(1.-smoothstep(.0,.25,A.b));
-  if(uPhoto>.5&&cm>.5)K=clamp(vec3(ck.y*.94+ck.z*.15+ck.w*.08,ck.z*.90+ck.y*.12+ck.w*.30,ck.y*.85),0.,.95);
+  vec4 ck=mix(uCareA,uCare,kk)*(1.-uOrig);vec3 nd=uPhoto>.5?vec3(0.):mix(uNeedA,uNeedB,kk);float wet=mix(uWetA,uWet,kk);float hr=smoothstep(.0,.25,A.b),cw=C.b*A.r*(1.-hr);
+  if(uPhoto>.5&&cm>.5)K=clamp(vec3(ck.y*.94+ck.z*.15+ck.w*.08,ck.z*.90+ck.y*.12+ck.w*.30,ck.y*.85),0.,.95)*(1.-hr);
   vec3 c=src(u,cm); /* balm reveals the clean version of the photo */
   if(cw>.01&&max(max(ck.x,ck.y),ck.z)>.001){vec3 g=care(u,cm,ck);c=mix(c,g,cw);}
   float nm=max(max(nd.x,nd.y),nd.z);vec3 dm=vec3(0.);
@@ -138,9 +138,9 @@ void main(){
   }
   /* ---- clean, dewy finish */
   float wt=wet*(1.-uOrig),rs=rl;vec3 dew=mix(vec3(1.,.95,.92),uT/max(max(uT.r,uT.g),uT.b),.55*dk);
-  if(uPhoto>.5&&max(wt,ck.w)>.001&&A.r>.02){rs=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;rs+=lum(pow(src(u+vec2(cos(a),sin(a))*vec2(9./${IW}.,9./${IH}.),cm),vec3(2.2)));}rs=mix(rl,rs/8./ls,.8);}
-  if(wt>.001){float g=smoothstep(.95,1.9,rs)*A.r*(1.-A.g);o+=dew*g*.16*wt*mix(1.,.6,dk);o=mix(o,o*1.05,A.r*wt);}
-  if(ck.w>.001){float g=smoothstep(.86,1.45,rs)*A.r*C.b;o+=dew*g*g*(.066+.040*ls)*ck.w;o=mix(o,o*1.035,A.r*ck.w);}
+  if(uPhoto>.5&&max(wt,ck.w)>.001&&A.r>.02){rs=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;rs+=lum(pow(src(u+vec2(cos(a),sin(a))*vec2(9./${IW}.,9./${IH}.),cm),vec3(2.2)));}rs=mix(rl,rs/8./ls,.8);}float sk=uPhoto>.5?1.-hr*.9:1.; /* no dew on brows or a beard */
+  if(wt>.001){float g=smoothstep(.95,1.9,rs)*A.r*(1.-A.g);o+=dew*g*.16*wt*mix(1.,.6,dk)*sk;o=mix(o,o*1.05,A.r*wt*sk);}
+  if(ck.w>.001){float g=smoothstep(.86,1.45,rs)*A.r*C.b;o+=dew*g*g*(.066+.040*ls)*ck.w*sk;o=mix(o,o*1.035,A.r*ck.w*sk);}
   gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);
 }`;
 const lin=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255].map(v=>Math.pow(v,2.2));};

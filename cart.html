@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- the only page that may talk to the store. It never sees a photo: it only knows product numbers and quantities -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://bellorasa.com; img-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<title>السلة | Bellora</title>
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://bellorasa.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3b2430;--mute:#87656f;--line:#f0d3dc;--bronze:#986c3b;--gold:#c9a173}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px 18px;color:var(--ink);font:17px/1.8 "Readex Pro",Tahoma,sans-serif;background:radial-gradient(110% 80% at 50% 12%,#fff 0%,#fdebf0 52%,#f6d2dd 100%) fixed}
+main{width:min(520px,100%);background:rgba(255,255,255,.86);border-radius:32px;padding:34px clamp(20px,6vw,40px) 30px;text-align:center;box-shadow:0 0 0 1px rgba(201,161,115,.5),0 50px 100px -34px rgba(120,50,75,.45)}
+.logo{height:84px;width:auto;margin:0 auto 18px;display:block}
+h1{font-size:clamp(24px,6.4vw,31px);font-weight:400;line-height:1.45;margin:0 0 8px;text-wrap:balance}
+#d{margin:0 auto 22px;color:#6f525b;max-width:400px;text-wrap:balance}
+.bar{height:3px;border-radius:3px;background:rgba(201,161,115,.25);overflow:hidden;margin:0 0 22px}.bar i{display:block;height:100%;width:38%;border-radius:3px;background:var(--gold);animation:go 1.5s ease-in-out infinite}@keyframes go{from{transform:translateX(110%)}to{transform:translateX(-280%)}}
+@media(prefers-reduced-motion:reduce){.bar i{animation-duration:4s}}
+ul{list-style:none;margin:0;padding:0;text-align:start;max-height:38svh;overflow:auto;border-block:1px solid var(--line)}
+li{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:10px 2px}li+li{border-top:1px solid var(--line)}
+li img{width:54px;height:60px;object-fit:contain;background:#fff;border-radius:12px}li b{display:block;font-weight:400;font-size:16px;line-height:1.5}li small{font-size:15px;color:var(--mute)}li span{white-space:nowrap}
+li.no b,li.no span{opacity:.5}li a{color:var(--ink);text-underline-offset:6px;display:inline-flex;align-items:center;min-height:44px;font-size:16px}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:500;padding:14px 2px 0}
+.act{display:grid;gap:8px;margin-top:22px}
+.btn{font:inherit;font-weight:500;font-size:17px;min-height:58px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 18px}.btn:hover{background:var(--bronze);border-color:var(--bronze)}
+.act a:not(.btn){color:var(--ink);text-underline-offset:7px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="img/logo.png" alt="Bellora بيلورا">
+  <h1 id="t" role="status">ننقل سلتك لمتجر بيلورا الرسمي</h1>
+  <p id="d">ثواني وتنفتح صفحة الطلب، وهناك تنكتب البيانات مرة وحدة.</p>
+  <div class="bar" id="bar"><i></i></div>
+  <ul id="l" hidden></ul>
+  <div class="tot" id="tot" hidden><span>المجموع</span><span id="sum"></span></div>
+  <div class="act" id="act" hidden><button type="button" class="btn" id="again">إعادة المحاولة</button><a class="btn" id="go" href="https://bellorasa.com/" hidden>متابعة الطلب بالباقي</a><a href="./">الرجوع لتجربة بيلورا</a></div>
+</main>
+<script>
+const $=i=>document.getElementById(i),STORE='https://bellorasa.com',API=STORE+'/_app/ucp/carts';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+/* the cart arrives after the #: product:quantity,product:quantity */
+const want=location.hash.slice(1).split(',').map(x=>/^(\d{3,20}):(\d{1,2})$/.exec(x)).filter(Boolean).map(m=>[m[1],Math.min(20,Math.max(1,+m[2]))]);
+let items=[];
+const show=(t,d)=>{$('t').textContent=t;$('d').textContent=d;};
+const own=u=>{try{const x=new URL(u);return x.protocol==='https:'&&/^(www\.)?bellorasa\.com$/.test(x.hostname);}catch(e){return false;}};
+function list(gone,links){$('l').hidden=$('tot').hidden=!items.length;
+  $('l').innerHTML=items.map(([p,q])=>{const no=gone&&gone.has(p.id);return `<li class="${no?'no':''}"><img src="${esc(p.img)}" alt=""><div><b>${esc(p.name)}</b><small>${no?'غير متوفر الحين':'العدد '+q}</small></div>${links?`<a href="${esc(p.url)}">شراء</a>`:`<span>${money(p.price*q)} ر.س</span>`}</li>`;}).join('');
+  $('sum').textContent=money(items.reduce((a,[p,q])=>a+(gone&&gone.has(p.id)?0:p.price*q),0))+' ر.س';}
+async function ask(version){const stop=new AbortController(),t=setTimeout(()=>stop.abort(),20000);
+  try{return await fetch(API,{method:'POST',credentials:'omit',signal:stop.signal,headers:{'Content-Type':'application/json','UCP-Agent':`profile="${new URL('ucp.json',location.href.split('#')[0])}"${version}`},body:JSON.stringify({line_items:items.map(([p,q])=>({item:{id:p.id},quantity:q}))})});}finally{clearTimeout(t);}}
+async function send(){
+  $('act').hidden=$('go').hidden=true;$('again').hidden=false;$('bar').hidden=false;show('ننقل سلتك لمتجر بيلورا الرسمي','ثواني وتنفتح صفحة الطلب، وهناك تنكتب البيانات مرة وحدة.');list();
+  try{let r=await ask('; version="2026-04-08"');if(r.status>=400&&r.status<500&&r.status!==429)r=await ask('');if(!r.ok)throw new Error('store '+r.status);
+    const j=await r.json();if(!own(j.continue_url))throw new Error('no link');
+    const got=new Map((j.line_items||[]).map(x=>[String(x.item&&x.item.id||x.id),x.quantity])),gone=new Set(items.filter(([p])=>!got.get(p.id)).map(([p])=>p.id));
+    if(gone.size===items.length)throw new Error('empty');
+    if(!gone.size){location.replace(j.continue_url);return;}
+    $('bar').hidden=true;list(gone);show('بعض المنتجات غير متوفرة الحين','باقي سلتك جاهز في متجر بيلورا الرسمي.');$('go').href=j.continue_url;$('go').hidden=false;$('again').hidden=true;$('act').hidden=false;
+  }catch(e){console.warn('cart',e&&e.message);$('bar').hidden=true;list(null,true);show('ما قدرنا ننقل السلة الحين','إعادة المحاولة غالبًا تكفي، أو الشراء لكل منتج من رابطه هنا.');$('act').hidden=false;}}
+$('again').onclick=send;
+(async()=>{let P=[];try{P=await(await fetch('products.json')).json();}catch(e){}
+  items=want.map(([i,q])=>[P.find(p=>p.id===i),q]).filter(x=>x[0]);
+  if(!items.length){$('bar').hidden=true;$('again').hidden=true;$('act').hidden=false;show('السلة فاضية','نرجع للتجربة ونضيف المنتجات اللي أعجبتك.');return;}
+  send();})();
+</script>
+</body>
+</html>

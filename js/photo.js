@@ -82,6 +82,12 @@ function marks(N,oval,at,E,lipO,sl){const W=IW/2,H=IH/2,[bx,by,bw,bh]=box(oval,8
   const D=cv(W,H),g=cx(D);g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);const o=g.getImageData(bx,by,bw,bh),d=o.data;
   for(let i=0;i<bw*bh;i++){const w=md[i*4]/255;if(w<.004)continue;const y=Math.max(.02,Y[i]),s=1-y/Math.max(y,lo[i]),l=1-y/Math.max(y,hi[i]),sp=s*ss(.012,.045,s)*(1-ss(.42,.55,s)),ln=Math.max(0,l-s)*ss(.012,.045,l-s)*(1-ss(.42,.55,l));d[i*4]=255*cl(sp*2,0,1)*w;d[i*4+1]=255*cl(ln*2,0,1)*w;d[i*4+2]=pd[i*4]*w;}
   g.putImageData(o,bx,by);[Y,lo,hi,y4,l4,pv].forEach(a=>a.fill(0));kill(Mk,pc,pb);return D;}
+/* a man's beard and moustache: hair is dense and dark, a spot stands alone. The serum works on the skin around it, never on the hair */
+function beard(px,P,E,lipO,oval,sl){const q=8,w=Math.floor(IW/q),h=Math.floor(IH/q),T=new Float32Array(w*h),L=new Float32Array(w*h),top=Math.min(...E.map(e=>Math.max(...e.und.map(p=>p[1])))),[bx,by,bW,bH]=box(oval,24),x0=Math.max(0,Math.floor(bx/q)),x1=Math.min(w,Math.ceil((bx+bW)/q)),y0=Math.max(0,Math.floor(Math.max(by,top)/q)),y1=Math.min(h,Math.ceil((by+bH)/q));
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let s=0,lo=9;for(let b=0;b<q;b+=2)for(let a=0;a<q;a+=2){let v=0;for(let j=0;j<4;j++){const o=((y*q+b+(j>>1))*IW+x*q+a+(j&1))*4;v+=.2126*LUT[px[o]]+.7152*LUT[px[o+1]]+.0722*LUT[px[o+2]];}v/=4;s+=v/16;if(v<lo)lo=v;}L[y*w+x]=s/sl;T[y*w+x]=1-lo/Math.max(s,.004);}
+  const[mx,my,mw,mh]=box(lipO,6),mouth=(x,y)=>x*q>mx&&x*q<mx+mw&&y*q>my&&y*q<my+mh,av=(A,R)=>{const o=new Float32Array(w*h);for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let s=0,k=0;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const X=x+a,Y=y+b;if(X<x0||X>=x1||Y<y0||Y>=y1||mouth(X,Y))continue;s+=A[Y*w+X];k++;}o[y*w+x]=k?s/k:A===L?1:0;}return o;},t=av(T,4),l=av(L,4),m0=t.map((v,i)=>Math.max(ss(.125,.20,v),ss(.38,.24,l[i]))),m=av(m0,4),d=new ImageData(w,h);
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*w+x;d.data[i*4+2]=66*ss(.02,.62,m[i]);d.data[i*4+3]=255;}
+  const c=cv(w,h);cx(c).putImageData(d,0,0);const K=cv(IW/2,IH/2),k=cx(K);k.imageSmoothingQuality='high';k.drawImage(c,0,0,IW/2,IH/2);poly(k,[grow(lipO,1.02,.02)],'#000',5,.5);kill(c);[T,L,t,l,m0,m,d.data].forEach(a=>a.fill(0));return K;}
 async function paint(f,P,junk){
   const at=a=>a.map(i=>P[i]),g=cx(f),im=g.getImageData(0,0,IW,IH),px=im.data;
   /* her skin tone, from forehead and cheeks: middle of the readings, so shine and shadow do not count */
@@ -140,6 +146,7 @@ async function paint(f,P,junk){
   E.forEach((e,i)=>{const B=box(br[i],26),K=cv(B[2],B[3]),kg=cx(K);kg.fillStyle='#000';kg.fillRect(0,0,B[2],B[3]);kg.globalCompositeOperation='lighter';const mv=p=>[p[0]-B[0],p[1]-B[1]];poly(kg,[grow(br[i],1.0).map(mv)],'#f00',4);poly(kg,[grow(br[i],1.05,.22).map(mv)],'#0f0',7);const d=kg.getImageData(0,0,B[2],B[3]),q=d.data;
     for(let y=0;y<B[3];y++)for(let x=0;x<B[2];x++){const o=(y*B[2]+x)*4,p=q[o]/255,p2=q[o+1]/255;let v=0;if(p2>.01){const X=x+B[0],Y=y+B[1],j=(Y*IW+X)*4,c=l32(X,Y),ref=Math.max(lum(c[0],c[1],c[2]),sl*.72),hr=ss(.12,.62,1-lum(LUT[px[j]],LUT[px[j+1]],LUT[px[j+2]])/ref),st=vn((X*.92+e.sg*Y*-.55)*.34,(Y*.80-e.sg*X*.10)*.075);v=Math.max(p*(.34+.34*st+.42*hr),p2*hr*.92);}
       q[o]=0;q[o+1]=0;q[o+2]=255*cl(v);q[o+3]=255;}kg.putImageData(d,0,0);ag.drawImage(K,B[0],B[1]);kill(K);});
+  if(who==='m'){const K=beard(px,P,E,lipO,oval,sl);ag.drawImage(K,0,0,IW,IH);kill(K);}
   /* ---- mask B: upper kohl, lower lash line, order of appearance */
   const b=cv(IW,IH),bg=cx(b);bg.fillStyle='#000';bg.fillRect(0,0,IW,IH);bg.globalCompositeOperation='lighter';
   E.forEach(e=>{const m=e.k.length-1,th=t=>e.w*(t<.80?mix(.016,.078,ss(0,.78,t)):mix(.078,.004,Math.pow((t-.80)/.20,.8))),top=e.k.map((p,i)=>{const h=th(i/m);return[p[0]+e.upv[0]*h,p[1]+e.upv[1]*h];}),bot=e.k.map((p,i)=>{const h=i/m<.8?e.w*.010:0;return[p[0]-e.upv[0]*h,p[1]-e.upv[1]*h];});poly(bg,[[...top,...bot.reverse()]],'#f00',1.7);line(bg,curve(e.lo.slice(0,8),40),'#0f0',e.w*.046,1.5);});
@@ -168,7 +175,7 @@ const say=t=>window.belloraToast&&belloraToast(t);
 const msg=(t,c='')=>{const m=$('pmsg');m.textContent=t;m.className='pmsg '+c;};
 function open(){back=document.activeElement;sheet.hidden=false;document.documentElement.classList.add('pso');requestAnimationFrame(()=>sheet.classList.add('on'));msg('');$('pbusy').hidden=true;$('ppick').hidden=false;pick(who);lib().catch(()=>{});$('px').focus({preventScroll:true});}
 function close(){busy++;sheet.classList.remove('on');document.documentElement.classList.remove('pso');setTimeout(()=>{if(!sheet.classList.contains('on'))sheet.hidden=true;},260);if(back&&back.focus)back.focus({preventScroll:true});}
-function pick(w){who=w;sheet.querySelectorAll('[data-who]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===w));$('pwho').textContent=w==='m'?'للرجال: بلسم التنظيف الكريمي ورغوة التنظيف.':'للنساء: البلسم، ثم الرغوة، ثم السيروم، ثم أقلام الحواجب والكحل والشفاه.';}
+function pick(w){who=w;sheet.querySelectorAll('[data-who]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===w));$('pwho').textContent=w==='m'?'للرجال: البلسم، ثم الرغوة، ثم السيروم.':'للنساء: البلسم، ثم الرغوة، ثم السيروم، ثم أقلام الحواجب والكحل والشفاه.';}
 function touch(){clearTimeout(idle);if(on)idle=setTimeout(()=>{clear();say('انحذفت صورتك تلقائيًا');},IDLE);}
 /* wipe everything that ever held a pixel of the photo */
 function clear(){clearTimeout(idle);busy++;['pfile','pcam'].forEach(i=>$(i).value='');if(!on)return;on=false;BelloraStudio.setPhoto(null);document.documentElement.classList.remove('hasphoto','isman');}
