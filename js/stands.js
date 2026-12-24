@@ -27,14 +27,15 @@ function Spin(el,n,REDUCE){
 }
 
 /* ---- the collection: 42 stands in five families, and ten mall booths. Sizes come from the 3D models. */
-const DIM=/*DIM*/{a03:[108,46,156,210,30,82,113],a04:[64,74,196,87,32,82,121],a05:[93,40,200,234,88,80,140],a06:[62,63,190,64,73,80,136],a07:[116,53,184,114,41,80,95],a09:[110,46,197,165,62,82,152],a10:[106,43,202,234,34,84,122],b01:[113,47,199,531,50,80,144],b02:[108,48,204,261,50,80,117],b03:[64,65,208,96,43,80,136],b04:[66,67,206,151,43,80,135],b05:[104,47,207,348,68,80,145],b06:[100,45,203,150,29,82,94],b07:[92,45,210,117,54,82,119],b08:[108,49,196,108,28,80,96],b09:[112,65,204,327,50,80,143],b10:[122,48,208,213,35,83,122],c01:[119,54,184,213,61,80,144],c02:[101,48,209,32,57,82,117],c03:[73,75,197,80,49,81,115],c04:[104,49,208,64,55,82,116],c05:[82,49,210,54,50,93,142],c06:[126,53,193,128,55,80,143],c07:[107,47,213,117,35,82,119],c08:[73,75,208,80,49,81,128],c09:[90,48,207,69,70,82,125],c10:[70,71,203,80,45,80,115],d01:[124,51,198,228,33,80,117],d02:[106,48,209,160,25,82,117],d03:[92,49,201,261,54,80,117],d04:[125,50,188,267,49,81,148],d05:[98,49,206,114,28,82,94],d06:[120,53,192,100,20,80,99],d07:[82,83,206,96,33,80,99],d08:[120,49,202,213,46,80,117],d09:[96,54,201,156,26,80,116],d10:[113,54,208,232,62,80,116],e01:[400,400,312,756,72],e02:[400,400,343,444,84],e03:[320,240,322,564,30],e04:[500,500,277,640,140],e05:[500,500,429,282,39],e06:[470,580,246,1251,132],e07:[500,420,336,1732,134],e08:[495,498,326,564,71],e09:[500,500,338,843,115],e10:[640,500,243,639,346],l01:[112,73,192,192,20,82,110],l02:[112,73,192,138,40,82,144],l03:[86,89,217,138,62,89,144],l04:[138,53,213,117,45,80,147],l05:[112,70,195,48,20,82,117]}/*DIM*/,NF=17,NB=72;
+/* pencils and care items on show */
+const QTY={a03:[210,30],a04:[87,32],a05:[234,88],a06:[64,73],a07:[114,41],a09:[165,62],a10:[234,34],b01:[531,50],b02:[261,50],b03:[96,43],b04:[151,43],b05:[348,68],b06:[150,29],b07:[117,54],b08:[108,28],b09:[327,50],b10:[213,35],c01:[213,61],c02:[32,57],c03:[80,49],c04:[64,55],c05:[54,50],c06:[128,55],c07:[117,35],c08:[80,49],c09:[69,70],c10:[80,45],d01:[228,33],d02:[160,25],d03:[261,54],d04:[267,49],d05:[114,28],d06:[100,20],d07:[96,33],d08:[213,46],d09:[156,26],d10:[232,62],e01:[756,72],e02:[444,84],e03:[564,30],e04:[640,140],e05:[282,39],e07:[1732,134],e08:[564,71],e09:[843,115],l01:[192,20],l02:[138,40],l03:[138,62],l04:[117,45],l05:[48,20]},NF=17,NB=72;
 const FAM={
   a:['مودرن','Modern','سبعة أشكال مختلفة، والعناية والأقلام كلها بمستوى اليد والعين.'],
   l:['حرف B','The Letter B','شعار بيلورا نفسه بخمس أفكار. أول ثلاثة من الجهتين: حرفين ظهر بظهر وبينهم لوح يفصلهم، والشعار ينقرا صح من كل جهة.'],
   b:['مجسم مكياج','Giant Makeup','قلم بيلورا بحجم كبير ينشاف من بعيد، وعند اليد كل الأقلام والعناية.'],
   c:['مجسم عناية','Giant Skincare','السيروم والرغوة والبلسم بحجم كبير، ومن بعيد يعرفون إن بيلورا عندها عناية.'],
   d:['اثنين في واحد','Two in One','منتج عناية وقلم مكياج جنب بعض مثل الأصحاب، ويبان إن بيلورا الاثنين.'],
-  e:['البوثات','Booths','عشر بوثات لنص المول. من رقم 6 إلى 10 مفتوحة من فوق وبدون أعمدة، وقطعها قليلة عشان يسهل تركيبها. ورقم 6 و10 فيها مسار يمر على كل المنتجات.']};
+  e:['البوثات','Booths','ثمان بوثات لنص المول. من رقم 6 إلى 8 مفتوحة من فوق وبدون أعمدة، وقطعها قليلة عشان يسهل تركيبها.']};
 const SET={
 a03:['شاشة النص','Center Screen','العناية على جهة والمكياج على الجهة الثانية، على نفس الارتفاع، والشاشة بينهم.',1],
 a04:['مراية الشمس','Sun Mirror','مراية مضيئة، وتحتها الأقلام بنص دائرة، ثم العناية. تجرّب اللون وتشوفه في نفس المكان.'],
@@ -48,7 +49,7 @@ l02:['نص مراية ونص أقلام','Half Mirror','من الجهتين: ف�
 l03:['الشعار اللي يلف','Turning Emblem','من الجهتين على قاعدة مدوّرة، وفوقه شعار بيلورا يلف. السيرومات فوق، والأقلام وباقي العناية في الدائرة.'],
 l04:['التاج','The Crown','الشعار طالع فوق الحرف ومكتوب تحته بيلورا. السيرومات والأقلام داخل الحرف، والبلسم والرغوة على الجهتين.'],
 l05:['البلكونة','The Balcony','شاشة في الفتحة اللي فوق، والأقلام والعناية طالعين لقدام على صواني بنص دائرة.',1],
-b01:['عمود القلم','Pencil Column','قلم شفاه بطول 192 سم وعليه مراية، وجنبه العناية وفوقها رفّين أقلام.'],
+b01:['عمود القلم','Pencil Column','قلم شفاه طويل وعليه مراية، وجنبه العناية وفوقها رفّين أقلام.'],
 b02:['بوابة الأقلام','Pencil Gate','قلمين كبار مثل البوابة، وبينهم العناية والأقلام، والشاشة فوقهم.',1],
 b03:['المقلمة','Pencil Cup','كوب كبير فيه خمسة أقلام، وعلى حافته كل الدرجات، وتحته العناية من كل جهة.'],
 b04:['برج الكحل','Kohl Tower','قلم كحل في النص، والعناية والأقلام حوله على صواني مدوّرة.'],
@@ -58,7 +59,7 @@ b07:['علبة الألوان','Color Box','الدرجات الـ16 كلها ط�
 b08:['الشفاه','The Lips','شفاه حمراء محددة بالضوء، وتحتها الأقلام في النص والعناية على الجهتين.'],
 b09:['جدار الأقلام','Pencil Wall','13 قلم كبير تسوي جدار مقوّس، وداخله المراية ورفّين أقلام، والعناية قدامها.'],
 b10:['المروحة','The Fan','تسعة أقلام شفاه مفتوحة مثل المروحة، وتحتها رف كامل للعناية ورف للأقلام.'],
-c01:['عمود فيتامين سي','Vitamin C Column','قارورة فيتامين سي بطول 162 سم، وجنبها العناية على رفّين والأقلام فوقها.'],
+c01:['عمود فيتامين سي','Vitamin C Column','قارورة فيتامين سي بحجم كبير، وجنبها العناية على رفّين والأقلام فوقها.'],
 c02:['الرغوة والفقاعات','Foam Bubbles','الفرشاة تطلّع فقاعات فيها معلومات عن الرغوة، وتحتها رف عناية بعرض الستاند.',1],
 c03:['البلسم المفتوح','Open Balm','القاعدة علبة البلسم والتخزين داخلها، والعناية مرصوصة على حافتها، وغطاها فوق كأنها توّها انفتحت.'],
 c04:['منصة السيرومات','Serum Podium','السيرومات الثلاثة على منصة وفيتامين سي في النص، وتحتها خانتين للعناية وبينهم الشاشة.',1],
@@ -71,7 +72,7 @@ c10:['عمود الترطيب','Water Column','الهيالورونيك داخل
 d01:['الحضن الذهبي','Golden Hug','فيتامين سي وقلم الكحل يضمّهم حزام ذهبي واحد. العناية جنب السيروم، والأقلام جنب القلم.'],
 d02:['الرغوة والكحل','Foam & Kohl','الرغوة والكحل واقفين جنب بعض، وتحتهم خانة للعناية وخانة للمكياج وبينهم شاشة.',1],
 d03:['البلسم والشفاه','Balm & Lips','غطا البلسم وقلم الشفاه داخل قوس مضيء، وتحتهم رف الأقلام ثم العناية.'],
-d04:['الباكوتشيول والحواجب','Bakuchiol & Brow','السيروم بطول 144 سم وجنبه قلم الحواجب، والعناية على رفّين والأقلام تحتها.'],
+d04:['الباكوتشيول والحواجب','Bakuchiol & Brow','السيروم بحجم كبير وجنبه قلم الحواجب، والعناية على رفّين والأقلام تحتها.'],
 d05:['نص ونص','Half & Half','نص أبيض للعناية، ونص وردي للمكياج، واسم بيلورا يجمعهم.',1],
 d06:['القلب','The Heart','السيروم وقلم الشفاه قدام قلب مضيء، والعناية على جهة والأقلام على الجهة الثانية.'],
 d07:['الطاولة المدوّرة','Round Table','الرغوة والقلم في النص، والأقلام والعناية حولهم من كل جهة.'],
@@ -81,18 +82,14 @@ d10:['الجسر','The Bridge','برج للعناية وبرج للأقلام، 
 e01:['جزيرة القطرات','Drop Island','أربع كاونترات حول قارورة فيتامين سي، وقطرات السيروم معلّقة فوقها.'],
 e02:['علبة البلسم','Balm Jar','الكاونتر علبة البلسم، وغطاها هو السقف، وينقرا من الدور الثاني.'],
 e03:['عربة بيلورا','Bellora Cart','عربة هدايا أعمدتها أقلام بيلورا، وتشتغل من الجهتين.'],
-e04:['بيت الأقلام','Pencil Pavilion','12 قلم بطول 258 سم تشيل السقف، وداخله بار تجربة بأربع مرايات، وفي الزوايا أربع كاونترات للعناية.'],
-e05:['مسرح الرغوة','Foam Stage','شاشة مقوّسة كبيرة، وقدامها الرغوة وفقاعاتها طالعة فوقها. الجدار نفسه 2.76 متر.',1],
-e06:['مسار B','The B Path','الكاونترات ترسم حرف B لما تشوفونها من فوق. العميلة تمشي داخله من رقم 1 إلى 4، وتمر على كل المنتجات لين توصل لجدار المكياج والمرايات.'],
+e04:['بيت الأقلام','Pencil Pavilion','12 قلم كبير تشيل السقف، وداخله بار تجربة بأربع مرايات، وفي الزوايا أربع كاونترات للعناية.'],
+e05:['مسرح الرغوة','Foam Stage','شاشة مقوّسة كبيرة، وقدامها الرغوة وفقاعاتها طالعة فوقها.',1],
 e07:['الحجر الوردي','Rose Onyx','جدار حجر وردي مضيء، وقدامه كاونتر طويل وطاولتين تجربة بمرايات. واسم BELLORA ذهبي كبير على الأرض، ينقرا من الدور الثاني.'],
 e08:['الصدفة','The Shell','ثلاث ألواح على شكل صدفة، ومعها لؤلؤة وسيروم الهيالورونيك وكاونترين. ومن فوق تنشاف الأرضية صدفة كبيرة وفيها حرف B ذهبي.'],
-e09:['بوابة B','The B Gate','حرف B كبير برفوفه، ووراه قوس من الحجر الوردي، وكاونترين على الجنبين. وعلى الأرض حرف B ذهبي ينشاف من فوق.'],
-e10:['الممشى','The Walk','طريق واحد مرسوم على الأرض يمر على كل المنتجات: إزالة المكياج، ثم تنظيف البشرة، ثم السيروم، ثم المكياج. ثلاث كاونترات مستقيمة وجدار واحد.']};
+e09:['بوابة B','The B Gate','حرف B كبير برفوفه، ووراه قوس من الحجر الوردي، وكاونترين على الجنبين. وعلى الأرض حرف B ذهبي ينشاف من فوق.']};
 const IDS=Object.keys(SET),src=id=>`img/st/n/${id}.webp`,TW={l01:1,l02:1,l03:1},cnt=id=>id[0]==='e'?NB:TW[id]?36:NF,mid=id=>id[0]==='e'?8:TW[id]?4:12,no=id=>IDS.filter(i=>i[0]===id[0]).indexOf(id)+1;
 /* pencils shown closed with their own cap, or some open to try and the rest closed */
 const CAP={};'a03 a06 b02 b05 b08 b10 d01 d03 l04'.split(' ').forEach(i=>CAP[i]='الأقلام مقفلة بغطاها، مثل ما تنباع');'a04 a07 b01 b09 d08 l01 l02 l03'.split(' ').forEach(i=>CAP[i]='أقلام مفتوحة للتجربة، والباقي مقفل بغطاه');
-const m_=v=>(v/100).toLocaleString('en',{maximumFractionDigits:2});
-const dims=id=>{const d=DIM[id];return!d?'':id[0]==='e'?`<bdi>${m_(d[0])} × ${m_(d[1])}</bdi> متر`:`ارتفاع ${d[2]} وعرض ${d[0]} سم`;};
 /* all turning views of one stand arrive as one file, widest steps first, and show up while it is still loading */
 const PACK=new Map();
 function pack(id){
@@ -114,7 +111,7 @@ function Gallery(root,REDUCE){
   const shown=()=>IDS.filter(i=>i[0]===fam&&(!only||SET[i][3]));
   function list(){tabs.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===fam;b.setAttribute('aria-selected',on);b.classList.toggle('on',on);});lead.textContent=FAM[fam][2];scr.setAttribute('aria-pressed',only);grid.className='sgrid'+(fam==='e'?' booths':'');
     grid.style.setProperty('--cols',[7,8].includes(shown().length)?4:5);
-    grid.innerHTML=shown().map(id=>{const s=SET[id];return`<button type="button" class="sc" data-id="${id}"><span class="si"><img src="${src(id)}" alt="${s[0]}" loading="lazy" decoding="async" width="${id[0]==='e'?840:690}" height="${id[0]==='e'?672:920}">${s[3]?'<i class="sbg">فيه شاشة</i>':TW[id]?'<i class="sbg">من الجهتين</i>':''}${id[0]==='e'?`<span class="tvw"><img src="img/st/n/${id}-top.webp" alt="${s[0]} من فوق" loading="lazy" decoding="async"><i>من فوق</i></span>`:''}</span><span class="sn"><em>${pad(no(id))}</em><b>${s[0]}</b><small>${dims(id)}</small></span></button>`;}).join('');}
+    grid.innerHTML=shown().map(id=>{const s=SET[id];return`<button type="button" class="sc" data-id="${id}"><span class="si"><img src="${src(id)}" alt="${s[0]}" loading="lazy" decoding="async" width="${id[0]==='e'?840:690}" height="${id[0]==='e'?672:920}">${s[3]?'<i class="sbg">فيه شاشة</i>':TW[id]?'<i class="sbg">من الجهتين</i>':''}${id[0]==='e'?`<span class="tvw"><img src="img/st/n/${id}-top.webp" alt="${s[0]} من فوق" loading="lazy" decoding="async"><i>من فوق</i></span>`:''}</span><span class="sn"><em>${pad(no(id))}</em><b>${s[0]}</b></span></button>`;}).join('');}
   tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;fam=b.dataset.k;list();b.scrollIntoView({block:'nearest',inline:'center',behavior:REDUCE?'auto':'smooth'});};
   tabs.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!d)return;const k=Object.keys(FAM),n=k[(k.indexOf(fam)+d+k.length)%k.length];fam=n;list();tabs.querySelector(`[data-k=${n}]`).focus();});
   scr.onclick=()=>{only=!only;list();};
@@ -123,15 +120,10 @@ function Gallery(root,REDUCE){
       const r=b.getBoundingClientRect(),k=cl((e.clientX-r.left)/r.width),i=id[0]==='e'||TW[id]?Math.round(k*(n/3-1))*3:Math.round((1-k)*(n-1)/2)*2;if(ok(set[i])&&im.src!==set[i].src)im.src=set[i].src;});grid.addEventListener('pointerout',e=>{const b=e.target.closest('.sc');if(b&&!b.contains(e.relatedTarget)){b.querySelector('img').src=src(b.dataset.id);hv=null;}});}
   grid.onclick=e=>{const b=e.target.closest('.sc');if(b)location.hash='#stand-'+b.dataset.id;};
   /* ---- the viewer */
-  const size=()=>{const s=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*s);cv.height=Math.round(cv.clientHeight*s);key='';place();};
-  /* height ruler beside the stand: closed storage under, goods at hand and eye level. Same camera as the pictures */
-  const RU=V('.vr'),up=z=>.5+((z/100-1.36)*1.04+.325)/2.42;let rd=null;
-  const rul=d=>{rd=d[5]?d:null;RU.hidden=!rd;if(rd){RU.querySelector('.r1').textContent=rd[5];RU.querySelector('.r2').textContent=rd[6];place();}};
-  function place(){if(!rd)return;const w=cv.clientWidth,h=cv.clientHeight,k=Math.min(w/690,h/920),iw=690*k,ih=920*k,Y=z=>up(z)*ih,b0=cv.parentNode.clientHeight-cv.offsetTop-h,x0=cv.offsetLeft+(w-iw)/2;RU.style.cssText=`left:${Math.max(10,x0-(w>iw+90?(w<700?48:30):0))}px;height:${Y(rd[6])-Y(0)}px;bottom:${b0+Y(0)}px`;RU.classList.toggle('tight',Y(rd[6])-Y(rd[5])<54);RU.classList.toggle('snug',Y(rd[6])-Y(rd[5])<26);RU.style.setProperty('--lo',(Y(rd[5])-Y(0))/(Y(rd[6])-Y(0))*100+'%');}
+  const size=()=>{const s=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*s);cv.height=Math.round(cv.clientHeight*s);key='';};
   function show(id){if(!SET[id])return false;const s=SET[id],n=cnt(id),first=!cur;cur=id;fam=id[0];if(only&&!s[3])only=false;list();
-    V('.vn').textContent=`${FAM[fam][0]} ${pad(no(id))}`;V('.ve').textContent=s[1];V('h2').textContent=s[0];V('.vp').textContent=s[2];const d=DIM[id]||[];
-    V('.vd').innerHTML=(fam==='e'?[['المساحة',d[0]?`<bdi>${m_(d[0])} × ${m_(d[1])}</bdi> <small>متر</small>`:''],['الارتفاع',d[2]?`${m_(d[2])} <small>متر</small>`:'']]:[['الارتفاع',d[2]?`${d[2]} <small>سم</small>`:''],['العرض',d[0]?`${d[0]} <small>سم</small>`:''],['العمق',d[1]?`${d[1]} <small>سم</small>`:'']]).map(([a,b])=>b?`<div><b>${b}</b><span>${a}</span></div>`:'').join('');
-    V('.vc').innerHTML=d[3]?`<li><b>${d[3]}</b> قلم معروض</li>${d[4]?`<li><b>${d[4]}</b> ${d[5]?'منتج عناية معروض':'علبة عناية معروضة'}</li>`:''}${CAP[id]?`<li class="vk">${CAP[id]}</li>`:''}${d[5]?`<li class="vk">المنتجات من <b>${d[5]}</b> إلى <b>${d[6]}</b> سم عن الأرض، وتحتها تخزين مقفّل</li>`:''}`:'';V('.vs').hidden=!s[3];rul(d);V('.vt').hidden=fam!=='e';top_(false);
+    V('.vn').textContent=`${FAM[fam][0]} ${pad(no(id))}`;V('.ve').textContent=s[1];V('h2').textContent=s[0];V('.vp').textContent=s[2];const d=QTY[id]||[];
+    V('.vc').innerHTML=d[0]?`<li><b>${d[0]}</b> قلم معروض</li>${d[1]?`<li><b>${d[1]}</b> ${fam!=='e'?'منتج عناية معروض':'علبة عناية معروضة'}</li>`:''}${CAP[id]?`<li class="vk">${CAP[id]}</li>`:''}${fam!=='e'?'<li class="vk">المنتجات قريبة من اليد والعين، وتحتها تخزين مقفّل</li>':''}`:'';V('.vs').hidden=!s[3];V('.vt').hidden=fam!=='e';top_(false);
     vw.classList.toggle('booth',fam==='e');top=null;const pk=pack(id);fr=pk.fr;pk.on=()=>{if(cur===id)key='';};if(fam==='e')top=load(`img/st/n/${id}-top.webp`,()=>{key='';});
     pos=target=fam==='e'?0:TW[id]?mid(id)/n:mid(id)/(n-1);touched=false;t0=now0();
     if(first){back=document.activeElement;vw.hidden=false;document.documentElement.classList.add('pso');requestAnimationFrame(()=>{vw.classList.add('on');size();});V('.vx').focus({preventScroll:true});cancelAnimationFrame(raf);(function loop(){if(!cur)return;draw(now0());raf=requestAnimationFrame(loop);})();}else size();vw.scrollTop=0;return true;}
@@ -179,15 +171,13 @@ window.BelloraStands=function(root,opt){
     st.style.setProperty('--lit',lit);
     /* title */
     const tk=mob?1-ss(seg(k,.015,.055)):1-ss(seg(k,.10,.17));tit.style.opacity=tk;tit.style.visibility=tk<.01?'hidden':'visible';tit.style.transform=`translate3d(0,${-(1-tk)*60}px,0)`;
-    /* dimension lines draw themselves over the front view */
+    /* part names draw themselves over the front view */
     const d=ss(seg(k,.392,.415))*(1-ss(seg(k,.545,.575)));svg.style.opacity=d;svg.style.visibility=d<.01?'hidden':'visible';
-    if(d>0){const X=v=>x+v*w,Y=v=>y+v*h,p=q=>io(seg(k,.392+q*.012,.430+q*.012)),gx=X(PT.l)-(mob?22:46),rx=X(PT.r)+(mob?16:42),by=Y(PT.b)+(mob?30:28);
+    if(d>0){const X=v=>x+v*w,Y=v=>y+v*h,p=q=>io(seg(k,.392+q*.012,.430+q*.012)),rx=X(PT.r)+(mob?16:42);
       const line=(n,x1,y1,x2,y2,q)=>{const e=svg.querySelector(n),mx=(x1+x2)/2,my=(y1+y2)/2,v=p(q),g=e.children,dx=(x2-x1)/2*v,dy=(y2-y1)/2*v,vert=x1===x2;
         const set=(o,a,b,cc,dd)=>{o.setAttribute('x1',a);o.setAttribute('y1',b);o.setAttribute('x2',cc);o.setAttribute('y2',dd);};set(g[0],mx-dx,my-dy,mx+dx,my+dy);if(vert){set(g[1],x1-7,my-dy,x1+7,my-dy);set(g[2],x1-7,my+dy,x1+7,my+dy);}else{set(g[1],mx-dx,y1-7,mx-dx,y1+7);set(g[2],mx+dx,y1-7,mx+dx,y1+7);}
         g[3].style.opacity=ss(v*2-1);return[mx,my,g[3]];};
       const tr=(o,X_,Y_)=>o.setAttribute('transform',`translate(${X_} ${Y_})`);let q;
-      q=line('.dH',gx,Y(PT.t),gx,Y(PT.b),0);tr(q[2],mob?gx-10:gx-18,q[1]);
-      q=line('.dW',X(PT.l),by,X(PT.r),by,1);tr(q[2],q[0],by+(mob?26:30));
       [['.d1',PT.t,PT.h],['.d2',PT.h,PT.p],['.d3',PT.p,PT.c],['.d4',PT.c,PT.b]].forEach(([n,a_,b_],j)=>{q=line(n,rx,Y(a_)+3,rx,Y(b_)-3,2+j);tr(q[2],rx+(mob?10:20),q[1]);});}
     const w3=[[.615,.70],[.755,.835],[.905,2]];cap.forEach((e,j)=>{const v=ss(seg(k,w3[j][0],w3[j][0]+.035))*(1-ss(seg(k,w3[j][1],w3[j][1]+.03)));e.style.opacity=v;e.style.visibility=v<.01?'hidden':'visible';e.style.pointerEvents=v>.6?'auto':'none';e.style.transform=`translate3d(0,${(1-v)*30}px,0)`;});
     const hk=k>.93?1:0;hint.style.opacity=hk*(Math.abs(turnT)>.04?0:1);st.style.cursor=hk?'grab':'';
