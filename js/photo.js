@@ -29,6 +29,7 @@ const ring=(P,n)=>{const m=P.length,Q=[];for(let i=0;i<n;i++){const t=i/n*m,k=Ma
 /* feathered polygon: only its shadow lands on the canvas, so every browser blurs it the same way */
 function poly(g,rings,col,blur,k=1){g.save();g.shadowColor=col;g.shadowBlur=blur*2*k;g.shadowOffsetX=20000;g.fillStyle=col;g.beginPath();for(const P of rings){P.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0]*k-20000,p[1]*k));g.closePath();}g.fill('evenodd');g.restore();}
 function line(g,P,col,w,blur){g.save();g.shadowColor=col;g.shadowBlur=blur*2;g.shadowOffsetX=20000;g.strokeStyle=col;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0]-20000,p[1]));g.stroke();g.restore();}
+function line2(g,P,col,w,blur){line(g,P.map(p=>[p[0]*.5,p[1]*.5]),col,w*.5,blur);}
 const grow=(P,k,dy=0)=>{const c=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);return P.map(p=>[c[0]+(p[0]-c[0])*k,c[1]+(p[1]-c[1])*(k+dy)]);};
 const box=(P,m)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;P.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1]);});a=Math.max(0,Math.floor(a-m));b=Math.max(0,Math.floor(b-m));return[a,b,Math.min(IW,Math.ceil(c+m))-a,Math.min(IH,Math.ceil(d+m))-b];};
 /* smooth low-resolution copy with bilinear lookup, linear light */
@@ -73,18 +74,41 @@ async function paint(f,P,junk){
   const wh=[];E.forEach(e=>{for(let i=0;i<9;i++)for(let j=1;j<6;j++){const u=e.up[Math.min(8,i)],l=e.lo[8-i]||e.lo[0],x=Math.round(mix(u[0],l[0],j/6)),y=Math.round(mix(u[1],l[1],j/6)),o=(y*IW+x)*4;wh.push(lum(LUT[px[o]],LUT[px[o+1]],LUT[px[o+2]]));}});wh.sort((a,b)=>a-b);const ex=cl(Math.pow((wh[Math.floor(wh.length*.84)]||.4)/.34,.6),.42,1);
   const lipO=ring(at(I.lipO),90),lipI=ring(at(I.lipI),70),oval=ring(at(I.oval),120);
   /* ---- region weights, half size */
-  const Z=cv(IW/2,IH/2),z=cx(Z);z.fillStyle='#000';z.fillRect(0,0,IW,IH);z.globalCompositeOperation='lighter';E.forEach(e=>poly(z,[[...curve(e.up,20),...curve(e.lid2,20).reverse()]],'#f00',9,.5));poly(z,[lipO,lipI],'#0f0',5,.5);poly(z,[grow(oval,.985)],'#00f',26,.5);
-  const zd=z.getImageData(0,0,IW/2,IH/2).data,zw=IW/2;junk.push(Z);const l8=low(f,8),l32=low(f,32);await breath();
+  const Z=cv(IW/2,IH/2),z=cx(Z);z.fillStyle='#000';z.fillRect(0,0,IW,IH);z.globalCompositeOperation='lighter';E.forEach(e=>poly(z,[[...curve(e.up,20),...curve(e.lid2,20).reverse()]],'#f00',9,.5));poly(z,[lipO,lipI],'#0f0',5,.5);poly(z,[grow(oval,.985)],'#00f',26,.5);z.globalCompositeOperation='source-over';E.forEach(e=>poly(z,[e.eye],'#000',1.4,.5));
+  const zd=z.getImageData(0,0,IW/2,IH/2).data,zw=IW/2;junk.push(Z);
+  /* where make-up sits around the eyes: liner and wing above, kohl below and on the water line, filled brows */
+  const Y2=cv(IW/2,IH/2),y2=cx(Y2);junk.push(Y2);y2.fillStyle='#000';y2.fillRect(0,0,IW,IH);y2.globalCompositeOperation='lighter';
+  E.forEach(e=>{const n0=[-e.dir[1]*e.sg,e.dir[0]*e.sg],up=n0[1]<0?n0:[-n0[0],-n0[1]],off=(e.upv0=up,(P_,k)=>P_.map(p=>[p[0]+up[0]*e.w*k,p[1]+up[1]*e.w*k])),U=[...curve(e.up,20),[e.ou[0]+e.dir[0]*e.w*.34+up[0]*e.w*.10,e.ou[1]+e.dir[1]*e.w*.34+up[1]*e.w*.10]],D=[[e.ou[0]+e.dir[0]*e.w*.10,e.ou[1]+e.dir[1]*e.w*.10],...curve(e.lo,20)];
+    {const w0=U.map((p,i)=>{const k=i<20?.034*Math.min(1,(20-i)/3):-.05;return[p[0]+up[0]*e.w*k,p[1]+up[1]*e.w*k];});poly(y2,[[...w0,...off(U,.17).reverse()]],'#f00',4,.5);}poly(y2,[[...D,...off(D,-.13).reverse()]],'#0f0',5,.5);
+    y2.globalCompositeOperation='source-over';poly(y2,[grow(e.eye,.985)],'#000',1.2,.5);y2.globalCompositeOperation='lighter';line2(y2,curve(e.lo,24),'#00f',e.w*.035,1.2);});
+  const yd=y2.getImageData(0,0,IW/2,IH/2).data;y2.globalCompositeOperation='source-over';y2.fillStyle='#000';y2.fillRect(0,0,IW,IH);E.forEach(e=>poly(y2,[grow(ring([...e.bu,...e.bl.slice().reverse()],60),1.02,.10)],'#f00',5,.5));y2.globalCompositeOperation='lighter';poly(y2,[grow(lipO,1.16,.16)],'#0f0',11,.5);E.forEach(e=>{const a=[e.ou[0]+e.dir[0]*e.w*.03,e.ou[1]+e.dir[1]*e.w*.03],q=(x,y)=>[a[0]+e.dir[0]*e.w*x+e.upv0[0]*e.w*y,a[1]+e.dir[1]*e.w*x+e.upv0[1]*e.w*y];poly(y2,[[q(0,-.05),q(.30,.01),q(.38,.21),q(.12,.15),q(0,.09)]],'#00f',6,.5);});const bd=y2.getImageData(0,0,IW/2,IH/2).data;const l8=low(f,8),l32=low(f,32);await breath();
   /* ---- natural version: lids, lips and shine go back to her own skin; never lighter than her tone, no reshaping */
   const N=cv(IW,IH),ng=cx(N);ng.drawImage(f,0,0);const[bx,by,bW,bH]=box(oval,40),nd=ng.getImageData(bx,by,bW,bH),n=nd.data;
   let L=[0,0,0],Lc=0;const[lx,ly,lw,lh]=box(lipO,16);for(let y=ly;y<ly+lh;y+=2)for(let x=lx;x<lx+lw;x+=2){if(zd[((y>>1)*zw+(x>>1))*4+1]>170){const o=(y*IW+x)*4;for(let j=0;j<3;j++)L[j]+=LUT[px[o+j]];Lc++;}}L=L.map(v=>v/Math.max(1,Lc));
-  const Ll=lum(...L)||.05,nat=[sk[0]*.80,sk[1]*.50,sk[2]*.52],nl=lum(...nat),dv=Math.hypot(L[0]/Ll-nat[0]/nl,L[1]/Ll-nat[1]/nl,L[2]/Ll-nat[2]/nl)+Math.abs(Math.log(Ll/nl))*.6,lm_=ss(.35,1.0,dv),tgt=L.map((v,j)=>mix(v,nat[j],lm_*.92));
-  const ck=sk.map(v=>v/sl);
-  for(let y=0;y<bH;y++){const Y=y+by;for(let x=0;x<bW;x++){const X=x+bx,zi=((Y>>1)*zw+(X>>1))*4,wo=zd[zi+2]/255;if(wo<.01)continue;const wl=zd[zi]/255,wp=zd[zi+1]/255,o=(y*bW+x)*4;let r=LUT[n[o]],G=LUT[n[o+1]],b=LUT[n[o+2]];
-    if(wp>.01){r*=mix(1,tgt[0]/Math.max(L[0],.004),wp);G*=mix(1,tgt[1]/Math.max(L[1],.004),wp);b*=mix(1,tgt[2]/Math.max(L[2],.004),wp);}
-    const c=l8(X,Y),c0=c[0],c1=c[1],c2=c[2],cm=lum(c0,c1,c2)||.01;
-    if(wl>.01){const dc=Math.hypot(c0/cm-ck[0],c1/cm-ck[1],c2/cm-ck[2]),dk=ss(.42,.14,cm/sl)*ss(.03,.16,lum(r,G,b)/sl+.05),m=wl*Math.max(ss(.30,.9,dc),dk)*.72,t=Math.max(cm,sl*.52);r*=mix(1,cl(ck[0]*t/Math.max(c0,.004),.5,2.6),m);G*=mix(1,cl(ck[1]*t/Math.max(c1,.004),.5,2.6),m);b*=mix(1,cl(ck[2]*t/Math.max(c2,.004),.5,2.6),m);}
-    const w=wo*(1-wp)*(1-wl);if(w>.01){const q=.30*w*ss(.45,.8,cm/sl);r*=mix(1,cl(ck[0]*cm/Math.max(c0,.004),.75,1.2),q);G*=mix(1,cl(ck[1]*cm/Math.max(c1,.004),.75,1.2),q);b*=mix(1,cl(ck[2]*cm/Math.max(c2,.004),.75,1.2),q);const y1=lum(r,G,b)/sl;if(y1>1.35){const d=mix(1,(1.35+(y1-1.35)*.62)/y1,w);r*=d;G*=d;b*=d;}}
+  const Ll=lum(...L)||.05,nat=[sk[0]*.78,sk[1]*.54,sk[2]*.57],nl=lum(...nat),dv=Math.hypot(L[0]/Ll-nat[0]/nl,L[1]/Ll-nat[1]/nl,L[2]/Ll-nat[2]/nl)+Math.abs(Math.log(Ll/nl))*.6,lm_=ss(.35,1.0,dv),tgt=L.map((v,j)=>mix(v,nat[j],lm_*.92));
+  const ck=sk.map(v=>v/sl),lv=L.map((v,j)=>v/Ll-ck[j]),l2=Math.max(.03,lv[0]**2+lv[1]**2+lv[2]**2),tl=lum(...tgt),lx_=L.map((v,j)=>v/Ll-tgt[j]/tl);
+  /* skin right next to each eye: what the liner is taken back to */
+  E.forEach(e=>{const m=(Q,lo)=>{const c=[0,0,0];Q.forEach(p=>{const v=l8(p[0],p[1]);for(let j=0;j<3;j++)c[j]+=v[j]/Q.length;});const y=lum(...c)||.01,t=cl(y,sl*lo,sl*.92);return[0,1,2].map(j=>mix(c[j]/y,ck[j],.7)*t);};
+    e.ru=m(e.lid.slice(1,-1).map((p,i)=>[(p[0]+e.lid2[i+1][0])/2,(p[1]+e.lid2[i+1][1])/2]),.58);e.rl=m(e.und.slice(1,-1),.62);const q=(x,y)=>[e.ou[0]+e.dir[0]*e.w*x+e.upv0[0]*e.w*y,e.ou[1]+e.dir[1]*e.w*x+e.upv0[1]*e.w*y];{const a=m([q(.60,.04),q(.52,.34),q(.46,-.20)],.66);e.rw=a.map((v,j)=>(v+e.ru[j])/2);}});
+  const mx0=(E[0].inn[0]+E[1].inn[0])/2,side=X=>E[X<mx0===E[0].inn[0]<E[1].inn[0]?0:1],pk=(a,b,c)=>Math.log(Math.max(a,.002)*Math.max(c,.002)/Math.max(b,.002)**2),pk0=pk(...sk);
+  /* how much is she wearing? a bare face is left as it is, natural shadows are never touched */
+  E.forEach(e=>e.n=[0,0,0,0,0,0,0,0]);for(let y=0;y<bH;y+=2)for(let x=0;x<bW;x+=2){const X=x+bx,Y=y+by,zi=((Y>>1)*zw+(X>>1))*4,o=(y*bW+x)*4,e=side(X);let v=-1;const f_=(w,i,ref)=>{if(w>150){if(v<0)v=lum(LUT[n[o]],LUT[n[o+1]],LUT[n[o+2]]);e.n[i*2]++;if(i<3?v/lum(...ref)<.36:1)e.n[i*2+1]+=i<3?1:v/sl;}};f_(bd[zi+2],0,e.rw);f_(yd[zi],1,e.ru);f_(yd[zi+1],2,e.rl);f_(bd[zi],3);}
+  E.forEach(e=>{const q=i=>e.n[i*2+1]/Math.max(1,e.n[i*2]);e.q=[q(0),q(1),q(2),q(3)];e.w1=e.w0=ss(.32,.47,q(1));e.w2=ss(.14,.23,q(2));e.w3=ss(.29,.20,q(3));});
+  for(let y=0;y<bH;y++){const Y=y+by;for(let x=0;x<bW;x++){const X=x+bx,zi=((Y>>1)*zw+(X>>1))*4,wo=zd[zi+2]/255,wu=yd[zi]/255,wd=yd[zi+1]/255,ww=yd[zi+2]/255;if(wo<.01&&wu<.01&&wd<.01&&ww<.01&&bd[zi+2]<3&&bd[zi+1]<3)continue;const wl=zd[zi]/255,wp=zd[zi+1]/255,wb=bd[zi]/255,wx=bd[zi+1]/255,wo2=bd[zi+2]/255,o=(y*bW+x)*4;let r=LUT[n[o]],G=LUT[n[o+1]],b=LUT[n[o+2]];
+    if(wp>.01||wx>.01){const y0=lum(r,G,b)||.004,t=((r/y0-ck[0])*lv[0]+(G/y0-ck[1])*lv[1]+(b/y0-ck[2])*lv[2])/l2,m=Math.max(wp,wx*lm_*.9),h=cl(t,0,1.4)*m,k=mix(1,tl/Ll,cl(t)*m);r=Math.max(.0005,(r-y0*h*lx_[0])*k);G=Math.max(.0005,(G-y0*h*lx_[1])*k);b=Math.max(.0005,(b-y0*h*lx_[2])*k);}
+    const c=l8(X,Y),c0=c[0],c1=c[1],c2=c[2],cm=lum(c0,c1,c2)||.01,pd=pk(c0,c1,c2)-pk0,e=side(X);
+    /* eyeshadow */
+    if(wl>.01){const m=wl*(1-wu*.25)*Math.max(ss(.10,.38,Math.abs(pd)),ss(.05,.26,c2/cm-ck[2]),ss(.30,.13,cm/sl)*.8)*.92,t=Math.max(cm,sl*.70);r*=mix(1,cl(ck[0]*t/Math.max(c0,.004),.45,3),m);G*=mix(1,cl(ck[1]*t/Math.max(c1,.004),.45,3),m);b*=mix(1,cl(ck[2]*t/Math.max(c2,.004),.45,3),m);const yr=lum(r,G,b),h=m*.8;r=mix(r,ck[0]*yr,h);G=mix(G,ck[1]*yr,h);b=mix(b,ck[2]*yr,h);}
+    /* liner and kohl: only what is much darker than the skin beside it, lashes stay */
+    if(wu>.01||wd>.01||ww>.01||wo2>.01){const R=wo2>.25?e.rw:wu>=wd?e.ru:e.rl,v=lum(r,G,b)/lum(...R),m=Math.max(wu*.86*e.w1*ss(.66,.22,v),wd*.80*e.w2*ss(.80,.30,v),wo2*.92*e.w0*ss(.74,.44,v)),g=.90+.10*cl(v);r=mix(r,R[0]*g,m);G=mix(G,R[1]*g,m);b=mix(b,R[2]*g,m);
+      if(ww>.01){const q=ww*.42*e.w2*ss(.30,.06,lum(r,G,b)/sl);r=mix(r,sk[0]*.74,q);G=mix(G,sk[1]*.50,q);b=mix(b,sk[2]*.52,q);}}
+    /* pencil in the brows */
+    if(wb>.01){const q=wb*.30*e.w3*ss(.44,.12,cm/sl),k=mix(1,cl(sl*.62/cm,1,2.6),q),y0=lum(r,G,b)*k,h=wb*e.w3*.45;r=mix(r*k,y0*mix(1,ck[0],.5),h);G=mix(G*k,y0*mix(1,ck[1],.5),h);b=mix(b*k,y0*mix(1,ck[2],.5),h);}
+    /* blush, contour and shine on the skin */
+    const w=wo*(1-wp)*(1-wl)*(1-wb)*(1-wx);if(w>.01){const pn=ss(.07,.32,pd),q0=.24*w*(1-pn)*ss(.45,.8,cm/sl),q1=.94*w*pn*ss(.30,.60,cm/sl),t=Math.max(cm,mix(cm,sl*.95,pn*.85));
+      r*=mix(1,cl(ck[0]*cm/Math.max(c0,.004),.82,1.16),q0);G*=mix(1,cl(ck[1]*cm/Math.max(c1,.004),.82,1.16),q0);b*=mix(1,cl(ck[2]*cm/Math.max(c2,.004),.82,1.16),q0);
+      r*=mix(1,cl(ck[0]*t/Math.max(c0,.004),.6,1.8),q1);G*=mix(1,cl(ck[1]*t/Math.max(c1,.004),.6,1.8),q1);b*=mix(1,cl(ck[2]*t/Math.max(c2,.004),.6,1.8),q1);
+      const kr=ss(.10,.45,pk(r,G,b)-pk0)*ss(.05,.20,pd)*w*.8;if(kr>.01){const yr=lum(r,G,b);r=mix(r,ck[0]*yr,kr);G=mix(G,ck[1]*yr,kr);b=mix(b,ck[2]*yr,kr);}const y1=lum(r,G,b)/sl;if(y1>1.35){const d=mix(1,(1.35+(y1-1.35)*.62)/y1,w);r*=d;G*=d;b*=d;}}
     n[o]=enc(r);n[o+1]=enc(G);n[o+2]=enc(b);}if(y%240===239)await breath();}
   ng.putImageData(nd,bx,by);await breath();
   /* ---- pencil paths */
@@ -125,7 +149,7 @@ const say=t=>window.belloraToast&&belloraToast(t);
 const msg=(t,c='')=>{const m=$('pmsg');m.textContent=t;m.className='pmsg '+c;};
 function open(){back=document.activeElement;sheet.hidden=false;document.documentElement.classList.add('pso');requestAnimationFrame(()=>sheet.classList.add('on'));msg('');$('pbusy').hidden=true;$('ppick').hidden=false;pick(who);lib().catch(()=>{});$('px').focus({preventScroll:true});}
 function close(){busy++;sheet.classList.remove('on');document.documentElement.classList.remove('pso');setTimeout(()=>{if(!sheet.classList.contains('on'))sheet.hidden=true;},260);if(back&&back.focus)back.focus({preventScroll:true});}
-function pick(w){who=w;sheet.querySelectorAll('[data-who]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===w));$('pwho').textContent=w==='m'?'للرجال: بلسم التنظيف الكريمي ورغوة التنظيف.':'للنساء: البلسم، ثم الرغوة، ثم أقلام الحواجب والكحل والشفاه.';}
+function pick(w){who=w;sheet.querySelectorAll('[data-who]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===w));$('pwho').textContent=w==='m'?'للرجال: بلسم التنظيف الكريمي ورغوة التنظيف.':'للنساء: البلسم، ثم الرغوة، ثم السيروم، ثم أقلام الحواجب والكحل والشفاه.';}
 function touch(){clearTimeout(idle);if(on)idle=setTimeout(()=>{clear();say('انحذفت صورتك تلقائيًا');},IDLE);}
 /* wipe everything that ever held a pixel of the photo */
 function clear(){clearTimeout(idle);busy++;['pfile','pcam'].forEach(i=>$(i).value='');if(!on)return;on=false;BelloraStudio.setPhoto(null);document.documentElement.classList.remove('hasphoto','isman');}
@@ -138,7 +162,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');i
 sheet.addEventListener('click',e=>{const w=e.target.closest('[data-who]');if(w)pick(w.dataset.who);if(e.target===sheet)close();});
 sheet.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const f=[...sheet.querySelectorAll('button,label[tabindex]')].filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
 sheet.querySelectorAll('label[tabindex]').forEach(l=>l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.click();}}));
-$('wgo').addEventListener('click',e=>{e.preventDefault();$('tryon').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+[['wgo','serum'],['sgo','tryon']].forEach(([a,b])=>$(a).addEventListener('click',e=>{e.preventDefault();$(b).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}));
 ['pfile','pcam'].forEach(i=>{$(i).value='';$(i).addEventListener('change',e=>take(e.target));});
 ['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,touch,{passive:true}));
 document.querySelectorAll('.mir').forEach(m=>['contextmenu','dragstart'].forEach(t=>m.addEventListener(t,e=>{if(on)e.preventDefault();})));

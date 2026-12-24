@@ -11,7 +11,8 @@ uniform sampler2D uF,uA,uB,uC,uM,uN;
 uniform vec4 uV;            /* cx,cy,1/scale,_ in image uv */
 uniform vec3 uT,uBr,uKo,uLi;
 uniform vec3 uP;            /* reveal brow,kohl,lip */
-uniform float uWL,uCream,uMilk,uFoam,uWet,uTime,uBare,uHasM,uPhoto,uClean,uEx;
+uniform float uWL,uCream,uMilk,uFoam,uWet,uTime,uBare,uHasM,uPhoto,uClean,uEx,uOrig;
+uniform vec4 uCare;         /* clear skin, dark spots, fine lines, plump dew */
 uniform vec3 uNl;            /* customer photo: her own natural lip colour */
 const vec3 W=vec3(.2126,.7152,.0722);
 const vec3 R=vec3(.650,.300,.189);
@@ -32,12 +33,23 @@ vec4 bub(vec2 p,float sc,float t){p*=sc;vec2 i=floor(p),f=fract(p);vec4 b=vec4(0
     vec2 o=g+.5+.38*vec2(sin(h*40.+t),cos(h*57.+t*.8))-f;float R=.36+.36*fract(h*7.3),z=R*R-dot(o,o);
     if(z>0.){z=sqrt(z);if(z>b.z)b=vec4(-o/R,z,h);}}
   return b;}
+vec3 src(vec2 v,float m){vec3 a=texture2D(uF,v).rgb;return uPhoto>.5?mix(a,texture2D(uN,v).rgb,m):a;}
+/* what care does to the look of skin: blotches, spots and fine lines get softer; pores, light and shape stay as they are */
+vec3 care(vec2 u,float m,vec4 k){
+  vec2 e=1./vec2(${IW}.,${IH}.);vec3 g=src(u,m),S=g,M=g,B=g;float y=lum(g),ws=1.,wm=1.,wb=1.;
+  for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a));vec3 t=src(u+d*e*3.6,m);float w=smoothstep(.20,.05,abs(lum(t)-y));S+=t*w;ws+=w;
+    t=src(u+d.yx*e*12.,m);w=smoothstep(.17,.04,abs(lum(t)-y));M+=t*w;wm+=w;t=src(u+d*e*27.,m);w=smoothstep(.15,.03,abs(lum(t)-y));B+=t*w;wb+=w;}
+  S/=ws;M/=wm;B=(B+M*wm)/(wb+wm);vec3 mid=S-B,fine=g-S;float dn=step(lum(mid),0.);
+  g-=mid*clamp(k.x*mix(.48,.74,dn)+k.y*dn*.42+k.z*.16,0.,.92);g-=fine*step(lum(fine),0.)*k.z*.42;return g;}
 void main(){
   vec2 u=uV.xy+(vec2(q.x,1.-q.y)-.5)*uV.z;
-  float M_clean=0.,M_cream=0.,M_foam=0.;vec3 m0=vec3(0.);if(uHasM>.5)m0=texture2D(uM,u).rgb;
-  vec3 c=pow(texture2D(uF,u).rgb,vec3(2.2));
-  if(uPhoto>.5)c=mix(c,pow(texture2D(uN,u).rgb,vec3(2.2)),max(uClean,m0.g)); /* balm reveals the clean version of the photo */
+  float M_clean=0.,M_cream=0.,M_foam=0.;vec3 m0=vec3(0.);if(uHasM>.5)m0=texture2D(uM,u).rgb*(1.-uOrig);
   vec3 A=texture2D(uA,u).rgb,B=texture2D(uB,u).rgb,C=texture2D(uC,u).rgb;
+  float cm=max(uClean,m0.g)*(1.-uOrig);vec4 ck=uCare*(1.-uOrig);float cw=C.b*A.r*(1.-smoothstep(.0,.25,A.b));
+  vec3 c=src(u,cm); /* balm reveals the clean version of the photo */
+  if(cw>.01&&max(max(ck.x,ck.y),ck.z)>.001)c=mix(c,care(u,cm,ck),cw);
+  c=pow(max(c,0.),vec3(2.2));
+  if(ck.y>.001){float y=lum(c),yt=lum(uT);c=mix(c,uT*(y/yt),.24*ck.y*cw);} /* one even tone, same depth */
   /* ---- skin tone: the photo gives the light, the chosen tone gives the colour */
   float rl=lum(c)/(uPhoto>.5?lum(uT):lum(R)),ls=lum(uT),dk=clamp(1.-ls/lum(R),0.,1.);
   float lt=clamp(ls/lum(R)-1.,0.,1.);
@@ -109,7 +121,10 @@ void main(){
     }
   }
   /* ---- clean, dewy finish */
-  if(uWet>.001){float g=smoothstep(.95,1.9,rl)*A.r*(1.-A.g);o+=vec3(1.,.95,.92)*g*.16*uWet*mix(1.,.6,dk);o=mix(o,o*1.05,A.r*uWet);}
+  float wt=uWet*(1.-uOrig),rs=rl;vec3 dew=mix(vec3(1.,.95,.92),uT/max(max(uT.r,uT.g),uT.b),.55*dk);
+  if(uPhoto>.5&&max(wt,ck.w)>.001&&A.r>.02){rs=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;rs+=lum(pow(src(u+vec2(cos(a),sin(a))*vec2(9./${IW}.,9./${IH}.),cm),vec3(2.2)));}rs=mix(rl,rs/8./ls,.8);}
+  if(wt>.001){float g=smoothstep(.95,1.9,rs)*A.r*(1.-A.g);o+=dew*g*.16*wt*mix(1.,.6,dk);o=mix(o,o*1.05,A.r*wt);}
+  if(ck.w>.001){float g=smoothstep(.86,1.45,rs)*A.r*C.b;o+=dew*g*g*(.066+.040*ls)*ck.w;o=mix(o,o*1.035,A.r*ck.w);}
   gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);
 }`;
 const lin=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255].map(v=>Math.pow(v,2.2));};
@@ -127,7 +142,7 @@ class Face{
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-    this.u={};['uF','uA','uB','uC','uM','uV','uT','uBr','uKo','uLi','uP','uWL','uCream','uMilk','uFoam','uWet','uTime','uBare','uHasM','uPhoto','uClean','uNl','uN','uEx'].forEach(n=>this.u[n]=gl.getUniformLocation(pr,n));
+    this.u={};['uF','uA','uB','uC','uM','uV','uT','uBr','uKo','uLi','uP','uWL','uCream','uMilk','uFoam','uWet','uTime','uBare','uHasM','uPhoto','uClean','uNl','uN','uEx','uOrig','uCare'].forEach(n=>this.u[n]=gl.getUniformLocation(pr,n));
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
     this.tx=[];this.two=two;im.forEach((m,i)=>{gl.activeTexture(gl.TEXTURE0+i);const t=this.tx[i]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);
       const mip=two&&i===0;if(mip)gl.generateMipmap(gl.TEXTURE_2D);
@@ -160,7 +175,7 @@ class Face{
     const z=1/v.s,hz=z/2;const cx=Math.min(1-hz,Math.max(hz,v.cx)),cy=Math.min(1-hz,Math.max(hz,v.cy));this.vc=[cx,cy,z];
     gl.uniform4f(u.uV,cx,cy,z,0);gl.uniform3fv(u.uT,lin(s.skin));gl.uniform3fv(u.uBr,lin(s.brow));gl.uniform3fv(u.uKo,lin(s.kohl));gl.uniform3fv(u.uLi,lin(s.lip));gl.uniform3fv(u.uP,s.p);
     gl.uniform1f(u.uWL,s.wl);gl.uniform1f(u.uCream,s.cream);gl.uniform1f(u.uMilk,s.milk);gl.uniform1f(u.uFoam,s.foam);gl.uniform1f(u.uWet,s.wet);gl.uniform1f(u.uBare,s.bare);
-    gl.uniform1f(u.uTime,(performance.now()/1000)%1000);gl.uniform1f(u.uHasM,this.mc?1:0);gl.uniform1f(u.uPhoto,this.photo?1:0);gl.uniform1f(u.uClean,s.clean||0);gl.uniform1f(u.uEx,this.photo?this.photo.ex:1);gl.uniform3fv(u.uNl,this.photo?this.photo.lip:[.5,.13,.1]);gl.drawArrays(gl.TRIANGLES,0,3);}
+    gl.uniform1f(u.uTime,(performance.now()/1000)%1000);gl.uniform1f(u.uHasM,this.mc?1:0);gl.uniform1f(u.uPhoto,this.photo?1:0);gl.uniform1f(u.uClean,s.clean||0);gl.uniform1f(u.uEx,this.photo?this.photo.ex:1);gl.uniform1f(u.uOrig,s.orig||0);gl.uniform4fv(u.uCare,s.care||[0,0,0,0]);gl.uniform3fv(u.uNl,this.photo?this.photo.lip:[.5,.13,.1]);gl.drawArrays(gl.TRIANGLES,0,3);}
   /* image px → css px inside the canvas */
   at(x,y){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1];return[((x/IW-v[0])/v[2]+.5)*r.width,((y/IH-v[1])/v[2]+.5)*r.height,r.width/IW/v[2]];}
   from(px,py){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1];return[((px/r.width-.5)*v[2]+v[0])*IW,((py/r.height-.5)*v[2]+v[1])*IH];}

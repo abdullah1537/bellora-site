@@ -21,7 +21,7 @@ const Host={face:null,cur:null,list:[],err:false,
 };
 class Mirror{
   constructor(el,s){this.el=el;this.still=document.createElement('canvas');this.still.className='still';this.view={cx:.5,cy:.5,s:1};this.to=VIEW.full;this.r=0;
-    this.s=Object.assign({skin:SKINS[2][1],brow:PEN[303].c,kohl:PEN[101].c,lip:PEN[208].c,p:[0,0,0],wl:0,cream:0,milk:0,foam:0,wet:0,bare:0,clean:0},s);}
+    this.s=Object.assign({skin:SKINS[2][1],brow:PEN[303].c,kohl:PEN[101].c,lip:PEN[208].c,p:[0,0,0],wl:0,cream:0,milk:0,foam:0,wet:0,bare:0,clean:0,orig:0,care:[0,0,0,0]},s);}
   move(dt,sp=4.2){const v=this.view,t=this.to,k=REDUCE?1:1-Math.exp(-dt*sp);const d=Math.abs(v.cx-t[0])+Math.abs(v.cy-t[1])+Math.abs(v.s-t[2]);if(d>.0004){v.cx=mix(v.cx,t[0],k);v.cy=mix(v.cy,t[1],k);v.s=mix(v.s,t[2],k);Host.face.dirty=true;}}
   px(){return Host.cur===this;}
 }
@@ -61,10 +61,9 @@ function tryOn(P,o){
   function ui(){const p=byCode(T[tab]);
     document.querySelectorAll('#ttabs button').forEach(b=>{const on=b.dataset.t===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
     $('tshades').innerHTML=list(tab).map(x=>`<button type="button" data-c="${x.code}" class="${x.code===T[tab]?'on':''}" aria-pressed="${x.code===T[tab]}"><i style="background:${PEN[x.code].c}"></i><b>${x.code}</b><span>${o.esc(shortName(x))}</span></button>`).join('');
-    $('tsel').innerHTML=`<img src="${o.esc(p.img)}" alt=""><div><h3>${o.esc(p.name)}</h3><p>${o.esc(p.sub)}</p><div class="row"><b>${o.esc(p.price)} <small>${o.esc(p.cur)}</small></b><button class="btn" type="button" id="toAdd">أضيفي إلى السلة</button><a href="#p-${o.esc(p.id)}">التفاصيل</a></div></div>`;
-    $('toAdd').onclick=()=>o.add(p.id,1);
+    $('tsel').innerHTML=`<img src="${o.esc(p.img)}" alt=""><div><h3>${o.esc(p.name)}</h3><p>${o.esc(p.sub)}</p><div class="row"><b>${o.esc(p.price)} <small>${o.esc(p.cur)}</small></b><a class="btn" href="${o.esc(p.url)}" target="_blank" rel="noopener">اشتريه من المتجر</a><a href="#p-${o.esc(p.id)}">التفاصيل</a></div></div>`;
     const L=['brow','kohl','liner'].map(t=>byCode(T[t])),sum=L.reduce((a,x)=>a+x.price,0);
-    $('look').innerHTML=`<div class="lk">${L.map(x=>`<span><i style="background:${PEN[x.code].c}"></i>${x.code}</span>`).join('')}</div><button type="button" id="lookAdd"><span>أضيفي الإطلالة كاملة</span><b>${o.money(sum)} ر.س</b></button>`;
+    $('look').innerHTML=`<div class="lk">${L.map(x=>`<span><i style="background:${PEN[x.code].c}"></i>${x.code}</span>`).join('')}</div><button type="button" id="lookAdd"><span>احفظي الإطلالة في اختياراتي</span><b>${o.money(sum)} ر.س</b></button>`;
     $('lookAdd').onclick=()=>L.forEach(x=>o.add(x.id,1));}
   $('tskins').innerHTML=SKINS.map(([n,c],i)=>`<button type="button" data-i="${i}" aria-label="بشرة ${n}"><i style="background:${c}"></i><span>${n}</span></button>`).join('');
   let si=2;const skinUI=()=>document.querySelectorAll('#tskins button').forEach((b,i)=>{b.classList.toggle('on',i===si);b.setAttribute('aria-pressed',i===si);});skinUI();
@@ -80,7 +79,7 @@ function tryOn(P,o){
     for(const t of['brow','kohl','liner']){if(!auto||id!==gen)return;tab=t;ui();if(!await apply(t,true))return;}busy=false;}
   new IntersectionObserver(en=>{seen=en[0].isIntersecting;demo();},{threshold:.4}).observe(m.el);
   /* new face in the mirror: start from a clean look */
-  tryOn.reset=()=>{gen++;tok++;ran=false;auto=true;busy=false;penS.a=penS.ta=0;pen.style.visibility='hidden';m.s.p=[0,0,0];m.s.bare=0;$('ba').setAttribute('aria-pressed','false');m.s.clean=PHOTO?1:0;Host.list.forEach(x=>x.s.skin=PHOTO?PHOTO.skin:SKINS[si][1]);m.to=VIEW.full;m.view.cx=m.view.cy=.5;m.view.s=1;tab='brow';ui();demo();};
+  tryOn.reset=()=>{gen++;tok++;ran=false;auto=true;busy=false;penS.a=penS.ta=0;pen.style.visibility='hidden';m.s.p=[0,0,0];m.s.bare=0;$('ba').setAttribute('aria-pressed','false');m.s.clean=PHOTO?1:0;m.s.care=PHOTO?[.75,0,0,0]:[0,0,0,0];m.s.wet=PHOTO?.28:0;Host.list.forEach(x=>x.s.skin=PHOTO?PHOTO.skin:SKINS[si][1]);m.to=VIEW.full;m.view.cx=m.view.cy=.5;m.view.s=1;tab='brow';ui();demo();};
   Host.add(m);window.__try={m,apply,T,ui,setTab:t=>{tab=t;ui();}};
 }
 
@@ -89,10 +88,11 @@ function wash(P,o){
   const MW=410,MH=512,mk=document.createElement('canvas');mk.width=MW;mk.height=MH;const g=mk.getContext('2d',{willReadFrequently:false});
   const m=new Mirror($('mirW'),{p:[1,1,1],cream:1,foam:1});m.mask=mk;
   const ring=$('wring'),bt=$('wbot'),steps=[...document.querySelectorAll('#wsteps li')],bar=$('wbar');
-  let step=0,cov=new Set(),run=0,manual=0,pos=null,prev=null,held=false,tool=0,done=false;
+  let step=0,cov=new Set(),run=0,manual=0,pos=null,prev=null,held=false,tool=0,done=false,flow=false,touched=0;['pointerdown','wheel','touchmove','keydown'].forEach(t=>addEventListener(t,()=>touched=performance.now(),{passive:true}));
   const cells=()=>{const a=[];for(let y=0;y<9;y++)for(let x=0;x<7;x++)if(((x*.909-2.727)/3)**2+((y-4)/4.76)**2<1)a.push(x+','+y);return new Set(a);},CELLS=cells();
   const cell=(x,y)=>Math.round(((x-GEO.cx)/GEO.rx*350+318)/106)+','+Math.round(((y-GEO.cy)/GEO.ry*500+420)/105);
-  function reset(){g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,MW,MH);up();cov.clear();m.s.milk=0;m.s.wet=0;m.s.p=PHOTO?[0,0,0]:[1,1,1];m.s.skin=PHOTO?PHOTO.skin:m.s.skin;m.s.cream=1;m.s.foam=1;done=false;$('wend').classList.remove('on');}
+  function reset(){g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,MW,MH);up();cov.clear();m.s.milk=0;m.s.wet=0;m.s.orig=0;m.s.care=[0,0,0,0];wba(false);m.s.p=PHOTO?[0,0,0]:[1,1,1];m.s.skin=PHOTO?PHOTO.skin:m.s.skin;m.s.cream=1;m.s.foam=1;done=false;says('');}
+  const wend=$('wend').firstElementChild,says=t=>{if(t)wend.textContent=t;$('wend').classList.toggle('on',!!t);},wba=on=>{$('wba').hidden=!on;$('wba').setAttribute('aria-pressed','false');};
   const up=()=>{if(Host.face&&m.px())Host.face.mask(mk);};
   function stamp(x,y){const X=x/IW*MW,Y=y/IH*MH;const dab=(R,c)=>{const q=g.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,c[0]);q.addColorStop(.55,c[1]);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(X-R,Y-R,R*2,R*2);};
     g.globalCompositeOperation='lighter';if(step===1){dab(30,['rgba(255,0,0,.20)','rgba(255,0,0,.09)']);dab(27,['rgba(0,255,0,.34)','rgba(0,255,0,.20)']);}else dab(35,['rgba(0,0,255,.24)','rgba(0,0,255,.11)']);
@@ -105,19 +105,20 @@ function wash(P,o){
   const prog=k=>bar.style.setProperty('--k',k);
   async function rubStep(n,id,from){setStep(n);cov.clear();tool=n===1?1:2;const need=n===1?.93:.9;let t=0,lt=performance.now(),jump=true;
     await new Promise(res=>{(function f(now){if(id!==run)return res();const dt=Math.min(60,now-lt);lt=now;
-      if(m.on){if(!held&&now-manual>2600){if(jump){prev=null;jump=false;}t=Math.min(1,t+dt/(n===1?6200:5600));const q=path(t);pos=q;rub(q[0],q[1]);}else jump=true;}
+      if(m.on){if(!held&&now-manual>2600){if(jump){prev=null;jump=false;}t=Math.min(1,t+dt/(n===1?5400:4800));const q=path(t);pos=q;rub(q[0],q[1]);}else jump=true;}
       const c=cl(cov.size/(CELLS.size*need));prog((n===1?0:.5)+c*.35);if(t>=1||c>=1)return res();requestAnimationFrame(f);})(lt);});
     tool=0;}
-  async function play(from=1){const id=++run,ok=()=>id===run;manual=0;held=false;$('wplay').hidden=true;if(from===1)reset();else if(from===3){g.globalCompositeOperation='source-over';g.fillStyle='rgb(0,255,0)';g.fillRect(0,0,MW,MH);up();m.s.wet=0;$('wend').classList.remove('on');}
+  async function play(from=1){const id=++run,ok=()=>id===run;manual=0;held=false;$('wplay').hidden=true;if(from===1)reset();else if(from===3){g.globalCompositeOperation='source-over';g.fillStyle='rgb(0,255,0)';g.fillRect(0,0,MW,MH);up();m.s.wet=.55;m.s.orig=0;m.s.care=[0,0,0,0];wba(false);says('');}
     if(from<=1){m.to=[.5,.44,1.16];await rubStep(1,id);if(!ok())return;
       g.globalCompositeOperation='lighter';g.fillStyle='rgb(0,255,0)';g.fillRect(0,0,MW,MH);up();await wait(350);if(!ok())return;}
     if(from<=2){setStep(2);if(from===2){reset();g.globalCompositeOperation='source-over';g.fillStyle='rgb(200,255,0)';g.fillRect(0,0,MW,MH);up();}
       await tween(2000,k=>{if(ok()){m.s.milk=ss(k);prog(.35+k*.08);if(Host.face)Host.face.dirty=true;}});if(!ok())return;await wait(300);
-      await tween(1700,k=>{if(ok()){rinse(ss(k));prog(.43+k*.07);}});if(!ok())return;m.s.milk=0;}
+      await tween(1700,k=>{if(ok()){rinse(ss(k));m.s.wet=.62*ss(k*1.3-.3);prog(.43+k*.07);}});if(!ok())return;m.s.milk=0;says(PHOTO&&PHOTO.man?'الشوائب ذابت، والبشرة مترطبة':'المكياج ذاب، والبشرة مترطبة');await wait(REDUCE?300:1900);if(!ok())return;says('');}
     if(from<=3){await wait(250);if(!ok())return;await rubStep(3,id);if(!ok())return;await wait(450);}
     if(!ok())return;setStep(4);if(from===4){g.globalCompositeOperation='source-over';g.fillStyle='rgb(0,255,200)';g.fillRect(0,0,MW,MH);up();}
-    await tween(2300,k=>{if(ok()){rinse(ss(k));m.s.wet=ss(k*1.2-.2);prog(.85+k*.15);}});if(!ok())return;
-    m.to=VIEW.full;done=true;steps.forEach(l=>{l.classList.add('ok');l.classList.remove('on');});$('wend').classList.add('on');$('wplay').hidden=false;$('wnext').hidden=false;}
+    await tween(2300,k=>{if(ok()){rinse(ss(k));m.s.wet=mix(from===4?0:.62,.34,ss(k));m.s.care=[ss(k*1.2-.2),0,0,0];prog(.85+k*.15);}});if(!ok())return;
+    m.to=VIEW.full;done=true;steps.forEach(l=>{l.classList.add('ok');l.classList.remove('on');});says('بشرة نظيفة ونقية');wba(true);$('wplay').hidden=false;$('wnext').hidden=false;
+    if(flow&&PHOTO&&!PHOTO.man){flow=false;const t0=performance.now();await wait(3000);if(ok()&&m.on&&m.r>.55&&touched<t0&&!document.hidden)$('serum').scrollIntoView({behavior:REDUCE?'auto':'smooth'});}}
   m.tick=(dt,n)=>{m.move(dt,3);const f=Host.face;f.live=!done&&step>0&&!REDUCE;
     const show=(e,on)=>{const a=+(e.dataset.a||0),b=a+((on?1:0)-a)*(1-Math.exp(-dt*8));e.dataset.a=b;e.style.opacity=b;e.style.visibility=b<.01?'hidden':'visible';};
     show(ring,tool===1);show(bt,tool===2);if(pos){const[x,y,sc]=f.at(pos[0],pos[1]);ring.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
@@ -130,21 +131,82 @@ function wash(P,o){
   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){el.dataset.hover=1;prev=null;}});el.addEventListener('pointerleave',()=>{delete el.dataset.hover;prev=null;});
   steps.forEach((l,i)=>l.querySelector('button').onclick=async()=>{await Host.boot();if(Host.face){Host.claim(m);play(i+1);}});
   $('wplay').onclick=()=>play(1);
-  $('wadd').onclick=()=>{o.add('722549823',1);o.add('1859316901',1);};
+  $('wba').onclick=()=>{const b=$('wba'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$('wend').classList.toggle('on',!on);const a=m.s.orig;tween(REDUCE?1:360,k=>{m.s.orig=mix(a,on?1:0,ss(k));if(Host.face)Host.face.dirty=true;});};
   wash.reset=()=>{run++;tool=0;step=0;pos=null;reset();$('wnext').hidden=true;$('wplay').hidden=false;prog(0);steps.forEach(l=>l.classList.remove('on','ok'));m.to=VIEW.full;m.view.cx=m.view.cy=.5;m.view.s=1;};
-  wash.start=()=>{ran=true;Host.claim(m);play(1);};
+  wash.start=()=>{ran=flow=true;Host.claim(m);play(1);};
   reset();let ran=false;
   new IntersectionObserver(async(en,ob)=>{if(!en[0].isIntersecting||ran)return;ran=true;ob.disconnect();await Host.boot();if(!Host.face)return;await wait(700);if(!run)play(1);},{threshold:.45}).observe(el);
   Host.add(m);window.__wash={m,play,get step(){return step;},get done(){return done;}};
 }
+/* ---------- serum stage: get to know the three, try them on the face, choose one or two ----------
+   every claim below is taken from the product pages of the store */
+const SER={
+ '2004031838':{k:'C',n:'فيتامين سي',ac:'#b8620a',t:'للتصبغات والبهتان',b:['يقلل مظهر التصبغات وآثار الحبوب والبقع الداكنة','يوحّد مظهر لون البشرة ويقلل البهتان','يعزز إشراقة البشرة ونضارتها'],f:'للبشرة الباهتة وغير المتجانسة في اللون. قوامه خفيف وما يترك إحساس دهني.',sun:'إذا استخدمتيه الصباح، كمّلي بواقي شمس SPF 30 أو أعلى.'},
+ '522012410':{k:'B',n:'الباكوتشيول',ac:'#7440b0',t:'للخطوط الرفيعة والمرونة',b:['يقلل مظهر التجاعيد والخطوط الرفيعة','يحسّن مظهر مرونة البشرة ونعومتها','يعزز نضارة البشرة ويحسّن ملمسها'],f:'لمن تبحث عن العناية بعلامات تقدم سن البشرة. مكوّن نباتي بديل للريتينول.',sun:'إذا استخدمتيه الصباح، كمّلي بواقي شمس مناسب.'},
+ '1608267579':{k:'H',n:'الهيالورونيك',ac:'#1f6fae',t:'للجفاف ونقص الترطيب',b:['يرطّب البشرة على ثلاثة مستويات','يعوّض الرطوبة ويقلل مظهر خطوط الجفاف','يعطي البشرة مظهر أكثر امتلاء وإشراق'],f:'لمختلف أنواع البشرة، وخاصة الجافة والمختلطة. وللدهنية ترطيب خفيف بدون ملمس زيتي.',sun:''}};
+const SID={C:'2004031838',B:'522012410',H:'1608267579'},IDS=Object.values(SID);
+const BOTH={CH:'فيتامين سي لإشراقة ولون أوحد، والهيالورونيك لترطيب عميق وامتلاء.',BC:'فيتامين سي لمظهر التصبغات والبهتان، والباكوتشيول لمظهر الخطوط الرفيعة والمرونة.',BH:'الباكوتشيول لمظهر التجاعيد والنعومة، والهيالورونيك يعوّض الرطوبة ويهدّي خطوط الجفاف.'};
+const SKQ=[['dry','جافة','الهيالورونيك مناسب خاصة للبشرة الجافة، يعوّض الرطوبة المفقودة.'],['mix','مختلطة','الهيالورونيك مناسب خاصة للبشرة المختلطة اللي تحتاج ترطيب إضافي.'],['oily','دهنية','الهيالورونيك يعطي البشرة الدهنية ترطيب خفيف بدون ملمس زيتي.'],['norm','عادية',''],['sens','حساسة','بشرتك حساسة، فاختبري المنتج على منطقة صغيرة قبل أول استخدام.']];
+const GOQ=[['C','تصبغات وآثار حبوب'],['C','بهتان ولون غير موحد'],['B','خطوط رفيعة وتجاعيد'],['B','مرونة ونعومة أقل'],['H','جفاف ونقص ترطيب']];
+function serums(P,o){
+  const m=new Mirror($('mirS'),{skin:SKINS[2][1]}),by=id=>P.find(p=>p.id===id),box=$('sdrop'),cards=$('scards'),quiz=$('squiz'),out=$('sout'),tag=$('sendt');
+  let open='',pick=[],skin='',goal=[],tok=0,base=()=>({care:[.75,0,0,0],wet:.28});
+  const mix4=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k)),target=ids=>{const t=base();ids.forEach(id=>{const k=SER[id].k;if(k==='C')t.care[1]=1;if(k==='B')t.care[2]=1;if(k==='H'){t.care[3]=1;t.wet=.75;}});return t;};
+  const ease=(t,ms,ok)=>{const a=m.s.care.slice(),w=m.s.wet;return tween(REDUCE?1:ms,k=>{if(!ok())return;k=ss(k);m.s.care=mix4(a,t.care,k);m.s.wet=mix(w,t.wet,k);if(Host.face)Host.face.dirty=true;});};
+  /* the real dropper: cap and glass pipette from the product photo */
+  function dropper(id){const S=o.srm[id],W=m.el.clientWidth,rw=W*.115*S.W/S.collar,rh=rw*S.H/S.W,capH=rh*S.split/S.H,pH=rh*o.pip.H*S.collar/o.pip.collar/S.H,pW=rw*o.pip.W*S.collar/o.pip.collar/S.W;
+    box.innerHTML=`<div class="sdp"><img src="img/pipette.png" alt="" style="left:${rw*S.nx-pW/2}px;top:${capH-2}px;width:${pW}px;height:${pH}px"><img src="img/cap-${S.k}.png" alt="" style="left:0;top:0;width:${rw}px;height:${capH}px"></div><div class="sdd">${o.drop(S.c,'sd'+S.k)}</div>`;
+    return{S,d:box.firstChild,q:box.lastChild,tx:rw*S.nx,ty:capH+pH};}
+  const spots=()=>[[GEO.cx,GEO.cy-GEO.ry*.60],[GEO.cx-GEO.rx*.50,GEO.cy+GEO.ry*.16],[GEO.cx+GEO.rx*.50,GEO.cy+GEO.ry*.16],[GEO.cx,GEO.cy+GEO.ry*.80]];
+  async function drip(id,ok){if(REDUCE||!Host.face||!m.px())return;const D=dropper(id),f=Host.face;let px=null;const put=(x,y,a=1)=>{D.d.style.transform=`translate3d(${x-D.tx}px,${y-D.ty}px,0)`;D.d.style.opacity=a;};
+    for(const[i,s]of spots().entries()){if(!ok())break;const g=()=>{const[x,y]=f.at(s[0],s[1]);return[x,y-m.el.clientHeight*.085];},a=px||[g()[0]+60,-40];
+      await tween(i?300:460,k=>{if(!ok())return;const[x,y]=g();k=ss(k);put(mix(a[0],x,k),mix(a[1],y,k),i?1:k);});if(!ok())break;px=g();
+      await tween(330,k=>{if(!ok())return;const[x,y]=g(),fl=cl((k-.45)/.55),h=m.el.clientHeight*.085*fl*fl,z=.35+.65*cl(k/.4);D.q.style.opacity=1;D.q.style.transform=`translate3d(${x}px,${y+h-3}px,0) translate(-50%,-12%) scale(${z},${z*(1+.25*Math.sin(fl*Math.PI))})`;});D.q.style.opacity=0;if(!ok())break;
+      const[x,y,sc]=f.at(s[0],s[1]),e=document.createElement('i');e.className='sfilm';const r=GEO.rx*sc*(i===3?.5:.72);e.style.cssText=`left:${x}px;top:${y}px;width:${r*2}px;height:${r*1.7}px;--c:${D.S.c[2]};--r:${D.S.ring}`;box.append(e);setTimeout(()=>e.remove(),1500);}
+    if(px&&ok())tween(320,k=>{if(ok())put(px[0]+40*k,px[1]-60*k,1-k);});}
+  /* show these serums on the face */
+  async function wear(ids,drops){const id=++tok,ok=()=>id===tok;$('sba').hidden=true;$('sba').setAttribute('aria-pressed','false');box.innerHTML='';$('send').classList.remove('on');await Host.boot();if(!Host.face||!ok())return;Host.claim(m);
+    if(drops.length){m.to=[.5,.45,1.14];await ease(base(),260,ok);await wait(REDUCE?0:180);let on=ids.filter(i=>!drops.includes(i));for(const d of drops){if(!ok())return;await drip(d,ok);on=[...on,d];if(!ok())return;ease(target(on),1300,ok);await wait(REDUCE?0:drops.length>1?500:900);}}
+    else await ease(target(ids),500,ok);
+    if(!ok())return;m.to=VIEW.full;if(ids.length){tag.textContent=ids.map(i=>SER[i].n).join(' + ');$('send').classList.add('on');$('sba').hidden=false;}}
+  $('sba').onclick=()=>{const b=$('sba'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const id=++tok,ids=open&&!pick.includes(open)?[open]:pick;ease(on?base():target(ids),380,()=>id===tok);};
+  const buy=(id,c='btn')=>{const p=by(id);return`<a class="${c}" href="${o.esc(p.url)}" target="_blank" rel="noopener">اشتري ${SER[id].n} · ${o.esc(p.price)} ${o.esc(p.cur)}</a>`;};
+  function draw(){
+    cards.innerHTML=IDS.map(id=>{const s=SER[id],on=pick.includes(id),op=open===id;return`<article class="sc${on?' on':''}${op?' op':''}" style="--ac:${s.ac}"><button type="button" class="sch" data-s="${id}" aria-expanded="${op}"><img src="img/bottle-${s.k}.png" alt=""><span><b>${s.n}</b><small>${s.t}</small></span><i aria-hidden="true">${on?'✓':'+'}</i></button><div class="scb"><div><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul><p>${s.f}</p><div class="sca"><button type="button" class="btn${on?' line':''}" data-k="${id}" aria-pressed="${on}">${on?'شيليه من اختياري':'اختاريه لبشرتي'}</button>${buy(id,'slink')}</div></div></div></article>`;}).join('');
+    const ks=pick.map(i=>SER[i].k).sort().join(''),sk=SKQ.find(q=>q[0]===skin);let h='';
+    if(pick.length){const note=sk&&sk[2]&&(skin==='sens'||pick.includes(SID.H))?sk[2]:'',sug=pick.length===1?IDS.filter(i=>i!==pick[0]):[],sun=pick.map(i=>SER[i].sun).filter(Boolean).sort((a,b)=>b.length-a.length)[0];
+      h=`<h3>${pick.length===2?'اختيارك: الاثنين مع بعض':'إيش يتحسن في بشرتك؟'}</h3>${pick.length===2?`<p class="sbo">${BOTH[ks]}</p>`:''}<div class="sgr">${pick.map(i=>`<div style="--ac:${SER[i].ac}"><b>${SER[i].n}</b><ul>${SER[i].b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>${note?`<p class="snt">${note}</p>`:''}
+      ${sug.length?`<div class="sug"><b>تبين تضيفين الثاني؟</b>${sug.map(i=>`<button type="button" data-k="${i}" style="--ac:${SER[i].ac}"><i></i><span>${SER[i].n}<small>${SER[i].t}</small></span></button>`).join('')}</div>`:''}
+      <p class="show"><b>طريقة الاستخدام</b>${pick.length===2?'على وجه نظيف: 3 إلى 4 قطرات من الأول، وخليه يُمتص، ثم الثاني، وبعدهم مرطب يناسبك.':'على وجه نظيف: 3 إلى 4 قطرات على الوجه والرقبة، وبعد ما يُمتص مرطب يناسبك.'} ابعدي عن منطقة العين.${sun?' '+sun:''}</p>
+      <div class="sbuy">${pick.map(i=>buy(i)).join('')}</div>`;}
+    out.innerHTML=h;out.hidden=!h;aside();}
+  function drawQuiz(){quiz.innerHTML=`<fieldset><legend>بشرتك إيش؟</legend><div>${SKQ.map(q=>`<button type="button" data-q="${q[0]}" aria-pressed="${skin===q[0]}">${q[1]}</button>`).join('')}</div></fieldset><fieldset><legend>إيش أكثر شيء تبين يتحسن؟ <small>واحد أو اثنين</small></legend><div>${GOQ.map((q,i)=>`<button type="button" data-g="${i}" aria-pressed="${goal.includes(i)}">${q[1]}</button>`).join('')}</div></fieldset>`;}
+  function advise(){if(!skin||!goal.length)return;const ids=[...new Set(goal.map(i=>SID[GOQ[i][0]]))];if(ids.length<2&&skin==='dry'&&!ids.includes(SID.H))ids.push(SID.H);const nw=ids.filter(i=>!pick.includes(i));const same=ids.length===pick.length&&!nw.length;pick=ids;open='';draw();if(!same)wear(pick,nw.length?nw:[]);
+    toMir();}
+  /* phones: the mirror stays on top while the cards pass below, and steps aside for the long result */
+  const small=()=>innerWidth<=860,toMir=()=>{if(small())scrollTo({top:scrollY+cards.getBoundingClientRect().top-$('mirS').offsetHeight-104,behavior:REDUCE?'auto':'smooth'});};
+  const seeCard=()=>setTimeout(()=>{const c=cards.querySelector('.op');if(!c||!small())return;const t=94+$('mirS').offsetHeight,r=c.getBoundingClientRect();if(r.top<$('mirS').getBoundingClientRect().bottom||r.bottom>innerHeight-8)scrollBy({top:r.top-t,behavior:REDUCE?'auto':'smooth'});},REDUCE?30:430);
+  const aside=()=>{const r=out.getBoundingClientRect();$('mirS').classList.toggle('away',small()&&!out.hidden&&r.top<innerHeight*.66);};addEventListener('scroll',aside,{passive:true});addEventListener('resize',aside);
+  const mode=h=>{document.querySelectorAll('#smode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='help')===h));quiz.hidden=!h;if(h)drawQuiz();};
+  $('smode').onclick=e=>{const b=e.target.closest('button');if(b)mode(b.dataset.m==='help');};
+  quiz.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q)skin=b.dataset.q;else{const i=+b.dataset.g;goal=goal.includes(i)?goal.filter(x=>x!==i):[...goal,i].slice(-2);}const f=b.dataset.q?`[data-q=${skin}]`:`[data-g="${b.dataset.g}"]`;drawQuiz();quiz.querySelector(f).focus({preventScroll:true});advise();};
+  const toggle=id=>{if(pick.includes(id)){pick=pick.filter(i=>i!==id);draw();wear(pick,[]);return;}if(pick.length===2){pick=[pick[1]];o.toast('أكثر شيء سيرومين مع بعض');}pick=[...pick,id];draw();wear(pick,open===id&&pick.length===1?[]:[id]);};
+  const foc=q=>{const e=$('serum').querySelector(q);if(e)e.focus({preventScroll:true});};
+  cards.onclick=e=>{const k=e.target.closest('[data-k]'),s=e.target.closest('[data-s]');if(k){toggle(k.dataset.k);foc(`#scards [data-k="${k.dataset.k}"]`);}else if(s){const id=s.dataset.s,was=open===id;open=was?'':id;draw();foc(`#scards [data-s="${id}"]`);seeCard();if(!was)wear(pick.includes(id)?pick:[id],[id]);else wear(pick,[]);}};
+  out.onclick=e=>{const k=e.target.closest('[data-k]');if(k){open='';toggle(k.dataset.k);toMir();}};
+  m.tick=dt=>{m.move(dt,3.4);Host.face.live=false;};
+  serums.reset=()=>{tok++;open='';pick=[];skin='';goal=[];box.innerHTML='';$('sba').hidden=true;$('send').classList.remove('on');mode(false);draw();Object.assign(m.s,base(),{p:[0,0,0],clean:PHOTO?1:0});if(PHOTO)m.s.skin=PHOTO.skin;m.to=VIEW.full;m.view.cx=m.view.cy=.5;m.view.s=1;};
+  serums.reset();Host.add(m);window.__ser={m,wear,state:()=>({open,pick,skin,goal})};
+}
+
 /* swap the model for her photo (null puts the model back and wipes every copy) */
 async function setPhoto(p,who){
   if(p){await Host.boot();if(!Host.face||!Host.face.ready)return false;try{Host.face.setPhoto(p);}catch(e){Host.face.clearPhoto();return false;}
     PHOTO={skin:p.skin,man:who==='m'};PATH=p.PATH;VIEW=p.VIEW;LIP=p.LIP;GEO=p.GEO;}
   else{PHOTO=null;({PATH,VIEW,LIP,GEO}=MODEL);if(Host.face)Host.face.clearPhoto();Host.list.forEach(m=>{m.still.width=m.still.height=0;});}
-  const f=Host.face;wash.reset();tryOn.reset();if(f){f.dirty=true;Host.list.forEach(m=>{const c=m.still;c.width=c.height=0;});if(f.ready)f.draw();}
+  const f=Host.face;wash.reset();serums.reset();tryOn.reset();if(f){f.dirty=true;Host.list.forEach(m=>{const c=m.still;c.width=c.height=0;});if(f.ready)f.draw();}
   words(!!(PHOTO&&PHOTO.man));return true;}
 /* the ritual text speaks to him or to her */
 function words(man){document.querySelectorAll('[data-man]').forEach(e=>{if(!e.dataset.her)e.dataset.her=e.textContent;e.textContent=man?e.dataset.man:e.dataset.her;});}
-window.BelloraStudio={init(P,o){wash(P,o);tryOn(P,o);},Host,setPhoto,start:()=>wash.start(),get photo(){return !!PHOTO;}};
+window.BelloraStudio={init(P,o){wash(P,o);serums(P,o);tryOn(P,o);},Host,setPhoto,start:()=>wash.start(),get photo(){return !!PHOTO;}};
 })();
