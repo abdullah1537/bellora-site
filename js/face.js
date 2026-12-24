@@ -45,7 +45,7 @@ vec3 care(vec2 u,float m,vec4 k){
   for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a));vec3 t=src(u+d*e*3.6,m);float w=smoothstep(.20,.05,abs(lum(t)-y));S+=t*w;ws+=w;
     t=src(u+d.yx*e*12.,m);w=smoothstep(.17,.04,abs(lum(t)-y));M+=t*w;wm+=w;t=src(u+d*e*27.,m);w=smoothstep(.15,.03,abs(lum(t)-y));B+=t*w;wb+=w;}
   S/=ws;M/=wm;B=(B+M*wm)/(wb+wm);vec3 mid=S-B,fine=g-S;float dn=step(lum(mid),0.);
-  g-=mid*clamp(k.x*mix(.48,.74,dn)+k.y*dn*.42+k.z*.16,0.,.92);g-=fine*step(lum(fine),0.)*k.z*.42;return g;}
+  g-=mid*clamp(k.x*mix(.48,.74,dn)+k.y*dn*.42+k.z*.16,0.,.92)*(uPhoto>.5?.66:1.);g-=fine*step(lum(fine),0.)*k.z*(uPhoto>.5?.30:.42);return g;}
 void main(){
   vec2 u=uV.xy+(vec2(q.x,1.-q.y)-.5)*uV.zw;
   float M_clean=0.,M_cream=0.,M_foam=0.;vec3 m0=vec3(0.);if(uHasM>.5)m0=texture2D(uM,u).rgb*(1.-uOrig);
@@ -139,8 +139,8 @@ void main(){
   /* ---- clean, dewy finish */
   float wt=wet*(1.-uOrig),rs=rl;vec3 dew=mix(vec3(1.,.95,.92),uT/max(max(uT.r,uT.g),uT.b),.55*dk);
   if(uPhoto>.5&&max(wt,ck.w)>.001&&A.r>.02){rs=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;rs+=lum(pow(src(u+vec2(cos(a),sin(a))*vec2(9./${IW}.,9./${IH}.),cm),vec3(2.2)));}rs=mix(rl,rs/8./ls,.8);}float sk=uPhoto>.5?1.-hr*.9:1.; /* no dew on brows or a beard */
-  if(wt>.001){float g=smoothstep(.95,1.9,rs)*A.r*(1.-A.g);o+=dew*g*.16*wt*mix(1.,.6,dk)*sk;o=mix(o,o*1.05,A.r*wt*sk);}
-  if(ck.w>.001){float g=smoothstep(.86,1.45,rs)*A.r*C.b;o+=dew*g*g*(.066+.040*ls)*ck.w*sk;o=mix(o,o*1.035,A.r*ck.w*sk);}
+  if(wt>.001){float g=smoothstep(.95,1.9,rs)*A.r*(1.-A.g);float pw_=uPhoto>.5?.62:1.;o+=dew*g*.16*wt*mix(1.,.6,dk)*sk*pw_;o=mix(o,o*1.05,A.r*wt*sk*pw_);}
+  if(ck.w>.001){float g=smoothstep(.86,1.45,rs)*A.r*C.b;float pw_=uPhoto>.5?.50:1.;o+=dew*g*g*(.066+.040*ls)*ck.w*sk*pw_;o=mix(o,o*1.035,A.r*ck.w*sk*pw_);}
   gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);
 }`;
 const lin=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255].map(v=>Math.pow(v,2.2));};

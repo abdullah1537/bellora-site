@@ -93,20 +93,22 @@ function wash(P,o){
   function reset(){g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,MW,MH);up();cov.clear();m.s.milk=0;m.s.wet=0;m.s.orig=0;m.s.care=[0,0,0,0];wba(false);m.s.p=PHOTO?[0,0,0]:[1,1,1];m.s.skin=PHOTO?PHOTO.skin:m.s.skin;m.s.cream=1;m.s.foam=1;done=false;says('');}
   const wend=$('wend').firstElementChild,says=t=>{if(t)wend.textContent=t;$('wend').classList.toggle('on',!!t);},wba=on=>{$('wba').hidden=!on;$('wba').setAttribute('aria-pressed','false');};
   const up=()=>{if(Host.face&&m.px())Host.face.mask(mk);};
-  function stamp(x,y){const X=x/IW*MW,Y=y/IH*MH;const dab=(R,c)=>{const q=g.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,c[0]);q.addColorStop(.55,c[1]);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(X-R,Y-R,R*2,R*2);};
+  function stamp(x,y){const X=x/IW*MW,Y=y/IH*MH,z=PHOTO?Math.max(1,(GEO.rx/350+GEO.ry/500)/2):1;const dab=(R,c)=>{R*=z;const q=g.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,c[0]);q.addColorStop(.55,c[1]);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(X-R,Y-R,R*2,R*2);};
     g.globalCompositeOperation='lighter';if(step===1){dab(30,['rgba(255,0,0,.20)','rgba(255,0,0,.09)']);dab(27,['rgba(0,255,0,.34)','rgba(0,255,0,.20)']);}else dab(35,['rgba(0,0,255,.24)','rgba(0,0,255,.11)']);
     const c=cell(x,y);if(CELLS.has(c))cov.add(c);}
   function rub(x,y){if(prev){const d=Math.hypot(x-prev[0],y-prev[1]),n=Math.min(40,Math.ceil(d/22));for(let i=1;i<=n;i++)stamp(mix(prev[0],x,i/n),mix(prev[1],y,i/n));}else stamp(x,y);prev=[x,y];up();}
   function rinse(k){const y0=k*1.4*MH-90;g.globalCompositeOperation='multiply';for(let x=0;x<MW;x+=5){const yo=y0+Math.sin(x*.021+1)*34+Math.sin(x*.053+k*3)*16+Math.sin(x*.11)*7;if(yo<=-44)continue;const q=g.createLinearGradient(0,yo-44,0,yo+44);q.addColorStop(0,'rgb(0,255,0)');q.addColorStop(1,'rgb(255,255,255)');g.fillStyle='rgb(0,255,0)';if(yo>44)g.fillRect(x,0,5,yo-44);g.fillStyle=q;g.fillRect(x,yo-44,5,88);}up();}
   /* circular massage path: forehead → eyes → cheeks → mouth → chin */
-  const path=t=>{const y=mix(462,1335,t),hw=322*Math.sqrt(Math.max(.12,1-((y-880)/520)**2));const w=t*Math.PI*2*5.2;return[GEO.cx+(Math.sin(w)*hw+Math.cos(w*4.1)*44)*GEO.rx/350,GEO.cy+(y-890+Math.sin(w*4.1)*46)*GEO.ry/500];};
+  const path=t=>{const y=mix(PHOTO?418:462,1335,t),hw=322*Math.sqrt(Math.max(PHOTO?.40:.12,1-((y-880)/520)**2));const w=t*Math.PI*2*(PHOTO?6.2:5.2);return[GEO.cx+(Math.sin(w)*hw+Math.cos(w*4.1)*44)*GEO.rx/350,GEO.cy+(y-890+Math.sin(w*4.1)*46)*GEO.ry/500];};
   const setStep=n=>{step=n;prev=null;steps.forEach((l,i)=>{l.classList.toggle('on',i===n-1);l.classList.toggle('ok',i<n-1);});};
   const prog=k=>bar.style.setProperty('--k',k);
   async function rubStep(n,id,from){setStep(n);cov.clear();tool=n===1?1:2;const need=n===1?.93:.9;let t=0,lt=performance.now(),jump=true;
     await new Promise(res=>{(function f(now){if(id!==run)return res();const dt=Math.min(60,now-lt);lt=now;
       if(m.on){if(!held&&now-manual>2600){if(jump){prev=null;jump=false;}t=Math.min(1,t+dt/(n===1?5400:4800));const q=path(t);pos=q;rub(q[0],q[1]);}else jump=true;}
       const c=cl(cov.size/(CELLS.size*need));prog((n===1?0:.5)+c*.35);if(t>=1||c>=1)return res();requestAnimationFrame(f);})(lt);});
-    tool=0;}
+    tool=0;if(id!==run)return;
+    /* the last bare spots fill in, so the cream reaches the hairline, the temples and the jaw on every face */
+    let k0=0;await tween(REDUCE?1:620,k=>{if(id!==run)return;const d=Math.round((k-k0)*(n===1?235:255));if(d<1)return;k0=k;g.globalCompositeOperation='lighter';g.fillStyle=n===1?`rgb(${d},0,0)`:`rgb(0,0,${d})`;g.fillRect(0,0,MW,MH);up();});}
   async function play(from=1){const id=++run,ok=()=>id===run;manual=0;held=false;$('wplay').hidden=true;if(from===1)reset();else if(from===3){g.globalCompositeOperation='source-over';g.fillStyle='rgb(0,255,0)';g.fillRect(0,0,MW,MH);up();m.s.wet=.55;m.s.orig=0;m.s.care=[0,0,0,0];wba(false);says('');}
     if(from<=1){m.to=[.5,.44,1.16];await rubStep(1,id);if(!ok())return;
       g.globalCompositeOperation='lighter';g.fillStyle='rgb(0,255,0)';g.fillRect(0,0,MW,MH);up();await wait(350);if(!ok())return;}
@@ -164,7 +166,7 @@ function serums(P,o){
   const DR={};IDS.forEach(id=>{const S=o.srm[id],d=document.createElement('div'),q=document.createElement('div');d.className='sdp';q.className='sdd';d.innerHTML=`<img src="img/pip-${S.k}.png" alt=""><img src="img/cap-C.png" alt="">`;q.innerHTML=o.drop(S.c,'sd'+S.k);box.append(d,q);DR[id]={S,d,q};});
   const wipe=()=>{box.querySelectorAll('.sfilm').forEach(e=>e.remove());IDS.forEach(id=>{DR[id].d.style.opacity=DR[id].q.style.opacity=0;});};
   const seen=i=>i.complete&&i.naturalWidth?true:new Promise(r=>{const f=()=>r(true);i.addEventListener('load',f,{once:true});setTimeout(()=>r(!!i.naturalWidth),6000);});
-  const spots=()=>[[GEO.cx,GEO.cy-GEO.ry*.50],[GEO.cx-GEO.rx*.52,GEO.cy+GEO.ry*.17],[GEO.cx+GEO.rx*.52,GEO.cy+GEO.ry*.17],[GEO.cx,GEO.cy+GEO.ry*.80]],REACH=[430,400,400,400];
+  const spots=()=>[[GEO.cx,GEO.cy-GEO.ry*.50],[GEO.cx-GEO.rx*.52,GEO.cy+GEO.ry*.17],[GEO.cx+GEO.rx*.52,GEO.cy+GEO.ry*.17],[GEO.cx,GEO.cy+GEO.ry*.80]],REACH=[430,400,400,400],reach=i=>REACH[i]*(PHOTO?GEO.ry/470:1);
   async function dropper(id){const D=DR[id],C=o.srm[SID.C],[pp,cp]=D.d.children;if(!(await Promise.all([seen(pp),seen(cp)])).every(Boolean))return null;
     const W=m.el.clientWidth,H=m.el.clientHeight,c0=cam(0),zy=wide()?W/H>0?IW/IH/(W/H):1:1/c0[2],top=wide()?0:c0[1]-zy/2,room=(spots()[0][1]/IH-top)/zy*H-W*.045-4;
     let rw=W*.128*C.W/C.collar;const tall=w=>w*C.H/C.W*(C.split/C.H+o.pip.H*C.collar/o.pip.collar/C.H);rw*=Math.min(1,room/tall(rw));
@@ -173,7 +175,7 @@ function serums(P,o){
     return{S:D.S,d:D.d,q:D.q,tx:rw*C.nx,ty:capH+pH*.975,W};}
   /* a drop lands, spreads, and the skin under it changes from that point outwards */
   function land(i,D,ok){const f=Host.face,s=spots()[i],[x,y,sc]=f.at(s[0],s[1]),e=document.createElement('i');e.className='sfilm'+(D.S.clear?' clr':'');const w=GEO.rx*sc*(i===3?1.15:1.5);e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${w*.84}px;--c:${D.S.c[2]};--r:${D.S.ring}`;box.append(e);setTimeout(()=>e.remove(),2000);
-    const k3=i*3;tween(1250,k=>{if(!ok())return;const L=m.s.land.slice();L[k3]=s[0];L[k3+1]=s[1];L[k3+2]=REACH[i]*(1-Math.pow(1-k,2.4));m.s.land=L;paint();});}
+    const k3=i*3;tween(1250,k=>{if(!ok())return;const L=m.s.land.slice();L[k3]=s[0];L[k3+1]=s[1];L[k3+2]=reach(i)*(1-Math.pow(1-k,2.4));m.s.land=L;paint();});}
   async function drip(id,ok){if(REDUCE||!Host.face||!m.px())return;const D=await dropper(id),f=Host.face;if(!D||!ok())return;let px=null;const put=(x,y,a=1)=>{D.d.style.transform=`translate3d(${x-D.tx}px,${y-D.ty}px,0)`;D.d.style.opacity=a;};
     for(const[i,s]of spots().entries()){if(!ok())break;m.to=cam(i);const fall=D.W*(i?.075:.045),g=()=>{const[x,y]=f.at(s[0],s[1]);return[x,y-fall];},a=px||[g()[0]+60,-40];
       await tween(i?420:520,k=>{if(!ok())return;const[x,y]=g();k=ss(k);put(mix(a[0],x,k),mix(a[1],y,k),i?1:k);});if(!ok())break;
@@ -199,7 +201,7 @@ function serums(P,o){
     cards.innerHTML=IDS.map(id=>{const s=SER[id],on=pick.includes(id),op=open===id;return`<article class="srm${on?' on':''}${op?' op':''}" style="--ac:${s.ac}${s.k==='H'?';--bf:transparent':''}"><button type="button" class="sch" data-s="${id}" aria-expanded="${op}"><img src="img/bottle-${s.k}.png" alt=""><span><b>${s.n} <em>${o.esc(by(id).price)} ${o.esc(by(id).cur)}</em></b><small>${s.t}</small></span><i aria-hidden="true">${on?'✓':'+'}</i></button><div class="scb"><div><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul><p>${s.f}</p><div class="sca"><div class="pbb">${o.addB(by(id))}${o.buyA(by(id))}</div><button type="button" class="btn line" data-k="${id}" aria-pressed="${on}">${on?g('شيليه من اختياري','شيله من اختياري'):g('اختاريه لبشرتي','اختره لبشرتي')}</button></div></div></div></article>`;}).join('');
     const ks=pick.map(i=>SER[i].k).sort().join(''),sk=SKQ.find(q=>q[0]===skin);let h='';
     if(pick.length){const note=sk&&sk[2]&&(skin==='sens'||pick.includes(SID.H))?sk[2]:'',sug=pick.length===1?IDS.filter(i=>i!==pick[0]):[],sun=pick.map(i=>sunny(SER[i])).filter(Boolean).sort((a,b)=>b.length-a.length)[0];
-      h=`<h3>${pick.length===2?'اختيارك: الاثنين مع بعض':'إيش يتحسن في بشرتك؟'}</h3>${pick.length===2?`<p class="sbo">${BOTH[ks]}</p>`:''}<div class="sgr">${pick.map(i=>`<div style="--ac:${SER[i].ac}${SER[i].k==='H'?';--bf:transparent':''}"><b>${SER[i].n}</b><ul>${SER[i].b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>${note?`<p class="snt">${note}</p>`:''}
+      h=`<h3>${pick.length===2?'اختيارك: الاثنين مع بعض':'إيش يتحسن في بشرتك؟'}</h3>${pick.length===2?`<p class="sbo">${BOTH[ks]}</p>`:''}<div class="sgr">${pick.map(i=>`<div style="--ac:${SER[i].ac}${SER[i].k==='H'?';--bf:transparent':''}"><b>${SER[i].n}</b><ul>${SER[i].b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div><p class="snt">يبان الفرق مع الاستخدام المنتظم، تقريبًا خلال شهر، مو من يوم أو يومين.</p>${note?`<p class="snt">${note}</p>`:''}
       ${sug.length?`<div class="sug"><b>${g('تبين تضيفين الثاني؟','تبي تضيف الثاني؟')}</b>${sug.map(i=>`<button type="button" data-k="${i}" style="--ac:${SER[i].ac}"><i></i><span>${SER[i].n}<small>${SER[i].t}</small></span></button>`).join('')}</div>`:''}
       <p class="showto"><b>طريقة الاستخدام</b>${pick.length===2?'على وجه نظيف: 3 إلى 4 قطرات من الأول، وبعد ما يُمتص الثاني، وبعدهم مرطب يناسبك.':'على وجه نظيف: 3 إلى 4 قطرات على الوجه والرقبة، وبعد ما يُمتص مرطب يناسبك.'} ${g('ابعدي','ابعد')} عن منطقة العين.${sun?' '+sun:''}</p>
       <div class="prs">${pick.map(i=>o.prow(by(i))).join('')}</div>`;}
