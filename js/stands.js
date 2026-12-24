@@ -99,7 +99,7 @@ e10:['الممشى','The Walk','طريق واحد مرسوم على الأرض �
 const IDS=Object.keys(SET),src=id=>`img/st/n/${id}.webp`,TW={l01:1,l02:1,l03:1,p01:1},cnt=id=>id[0]==='e'?NB:TW[id]?36:NF,mid=id=>id[0]==='e'?8:id==='p01'?2:TW[id]?4:12,no=id=>IDS.filter(i=>i[0]===id[0]).indexOf(id)+1;
 /* pencils shown closed with their own cap, or some open to try and the rest closed */
 const CAP={};'a03 a06 b02 b05 b08 b10 d01 d03 l04'.split(' ').forEach(i=>CAP[i]='الأقلام مقفلة بغطاها، مثل ما تنباع');'a04 a07 b01 b09 d08 l01 l02 l03 l08 l09 l10 p02'.split(' ').forEach(i=>CAP[i]='أقلام مفتوحة للتجربة، والباقي مقفل بغطاه');
-'p01 l06 l07'.split(' ').forEach(i=>CAP[i]='أقلام البيانو مفتوحة للتجربة، والجاهزة في الخانات تحت نفس الرقم');
+'p01 l06 l07'.split(' ').forEach(i=>CAP[i]='أقلام البيانو مفتوحة للتجربة، والجاهزة في الخانات بنفس الرقم');
 /* close looks shown next to the piano and the photo stand */
 const NEAR=[['p01','piano','البيانو عن قرب','لكل قلم خانة ورقم'],['l07','stock','رقمها جاهز','تشوف الرقم وتاخذه بنفسها'],['p01','try','جرّبي وامسحي','مناديل بالماء وبلسم مفتوح']];
 const m_=v=>(v/100).toLocaleString('en',{maximumFractionDigits:2});
