@@ -26,11 +26,12 @@ function Spin(el,n,REDUCE){
     c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingQuality='high';if(old)put(old,1);if(!im)return;put(im,old?ss(fade):1);if(fade>=1)prev=null;};
 }
 
-/* ---- the collection: 42 stands in five families, and ten mall booths. Sizes come from the 3D models. */
-const DIM=/*DIM*/{a03:[108,46,156,210,30,82,113],a04:[64,74,196,87,32,82,121],a05:[93,40,200,234,88,80,140],a06:[62,63,190,64,73,80,136],a07:[116,53,184,114,41,80,95],a09:[110,46,197,165,62,82,152],a10:[106,43,202,234,34,84,122],b01:[113,47,199,531,50,80,144],b02:[108,48,204,261,50,80,117],b03:[64,65,208,96,43,80,136],b04:[66,67,206,151,43,80,135],b05:[104,47,207,348,68,80,145],b06:[100,45,203,150,29,82,94],b07:[92,45,210,117,54,82,119],b08:[108,49,196,108,28,80,96],b09:[112,65,204,327,50,80,143],b10:[122,48,208,213,35,83,122],c01:[119,54,184,213,61,80,144],c02:[101,48,209,32,57,82,117],c03:[73,75,197,80,49,81,115],c04:[104,49,208,64,55,82,116],c05:[82,49,210,54,50,93,142],c06:[126,53,193,128,55,80,143],c07:[107,47,213,117,35,82,119],c08:[73,75,208,80,49,81,128],c09:[90,48,207,69,70,82,125],c10:[70,71,203,80,45,80,115],d01:[124,51,198,228,33,80,117],d02:[106,48,209,160,25,82,117],d03:[92,49,201,261,54,80,117],d04:[125,50,188,267,49,81,148],d05:[98,49,206,114,28,82,94],d06:[120,53,192,100,20,80,99],d07:[82,83,206,96,33,80,99],d08:[120,49,202,213,46,80,117],d09:[96,54,201,156,26,80,116],d10:[113,54,208,232,62,80,116],e01:[400,400,312,756,72],e02:[400,400,343,444,84],e03:[320,240,322,564,30],e04:[500,500,277,640,140],e05:[500,500,429,282,39],e06:[470,580,246,1251,132],e07:[500,420,336,1732,134],e08:[495,498,326,564,71],e09:[500,500,338,843,115],e10:[640,500,243,639,346],l01:[112,73,192,192,20,82,110],l02:[112,73,192,138,40,82,144],l03:[86,89,217,138,62,89,144],l04:[138,53,213,117,45,80,147],l05:[112,70,195,48,20,82,117]}/*DIM*/,NF=17,NB=72;
+/* ---- the collection: 49 stands in six families, and ten mall booths. Sizes come from the 3D models. */
+const DIM=/*DIM*/{l10:[132,51,160,64,24,80,136],l09:[134,50,160,96,19,80,101],l08:[132,50,160,48,25,80,101],l07:[132,50,160,371,29,80,132],l06:[170,52,160,276,28,85,127],p02:[114,50,160,69,7,80,96],p01:[67,49,160,744,23,91,143],a03:[108,46,156,210,30,82,113],a04:[64,74,196,87,32,82,121],a05:[93,40,200,234,88,80,140],a06:[62,63,190,64,73,80,136],a07:[116,53,184,114,41,80,95],a09:[110,46,197,165,62,82,152],a10:[106,43,202,234,34,84,122],b01:[113,47,199,531,50,80,144],b02:[108,48,204,261,50,80,117],b03:[64,65,208,96,43,80,136],b04:[66,67,206,151,43,80,135],b05:[104,47,207,348,68,80,145],b06:[100,45,203,150,29,82,94],b07:[92,45,210,117,54,82,119],b08:[108,49,196,108,28,80,96],b09:[112,65,204,327,50,80,143],b10:[122,48,208,213,35,83,122],c01:[119,54,184,213,61,80,144],c02:[101,48,209,32,57,82,117],c03:[73,75,197,80,49,81,115],c04:[104,49,208,64,55,82,116],c05:[82,49,210,54,50,93,142],c06:[126,53,193,128,55,80,143],c07:[107,47,213,117,35,82,119],c08:[73,75,208,80,49,81,128],c09:[90,48,207,69,70,82,125],c10:[70,71,203,80,45,80,115],d01:[124,51,198,228,33,80,117],d02:[106,48,209,160,25,82,117],d03:[92,49,201,261,54,80,117],d04:[125,50,188,267,49,81,148],d05:[98,49,206,114,28,82,94],d06:[120,53,192,100,20,80,99],d07:[82,83,206,96,33,80,99],d08:[120,49,202,213,46,80,117],d09:[96,54,201,156,26,80,116],d10:[113,54,208,232,62,80,116],e01:[400,400,312,756,72],e02:[400,400,343,444,84],e03:[320,240,322,564,30],e04:[500,500,277,640,140],e05:[500,500,429,282,39],e06:[470,580,246,1251,132],e07:[500,420,336,1732,134],e08:[495,498,326,564,71],e09:[500,500,338,843,115],e10:[640,500,243,639,346],l01:[114,73,160,138,50,80,101],l02:[114,71,160,64,60,80,136],l03:[96,99,160,32,24,80,101],l04:[114,51,160,32,27,80,119],l05:[114,54,160,48,24,80,107]}/*DIM*/,NF=17,NB=72;
 const FAM={
+  l:['حرف B','The Letter B','شعار بيلورا نفسه بعشر أفكار، وكلها بارتفاع الستاند الرسمي 160 سم وتحتها 80 سم تخزين. أول ثلاثة من الجهتين.'],
+  p:['البيانو والصورة','Piano & Photo','الستاند الرسمي بأفكار جديدة: الأقلام مثل مفاتيح البيانو، وشاشة تصوّر العميلة. وعلى الجنب رف صغير فيه مناديل بالماء وبلسم مفتوح للتجربة.'],
   a:['مودرن','Modern','سبعة أشكال مختلفة، والعناية والأقلام كلها بمستوى اليد والعين.'],
-  l:['حرف B','The Letter B','شعار بيلورا نفسه بخمس أفكار. أول ثلاثة من الجهتين: حرفين ظهر بظهر وبينهم لوح يفصلهم، والشعار ينقرا صح من كل جهة.'],
   b:['مجسم مكياج','Giant Makeup','قلم بيلورا بحجم كبير ينشاف من بعيد، وعند اليد كل الأقلام والعناية.'],
   c:['مجسم عناية','Giant Skincare','السيروم والرغوة والبلسم بحجم كبير، ومن بعيد يعرفون إن بيلورا عندها عناية.'],
   d:['اثنين في واحد','Two in One','منتج عناية وقلم مكياج جنب بعض مثل الأصحاب، ويبان إن بيلورا الاثنين.'],
@@ -43,11 +44,18 @@ a06:['المدوّر','Round Trays','العناية على صينيتين، وا
 a07:['التسريحة','The Vanity','ثلاث مرايات وشاشة، والأقلام في النص والعناية على الجهتين، مثل تسريحة البيت.',1],
 a09:['حرف B','The Letter B','شعار بيلورا نفسه هو الستاند: السيرومات في القوس اللي فوق، والبلسم والرغوة والأقلام داخل الدائرة.'],
 a10:['الشنطة','The Trunk','شنطة فاخرة مفتوحة: جهة للعناية والشاشة، وجهة للأقلام والمراية.',1],
-l01:['مراية الحرف','The Mirror','من الجهتين: مراية مضيئة في الفتحة اللي فوق، وتحتها الأقلام والعناية داخل الدائرة. والقالب أكريليك شفاف.'],
-l02:['نص مراية ونص أقلام','Half Mirror','من الجهتين: فوق نصها مراية ونصها أقلام، تجرّب اللون وتشوفه على طول. والدائرة كلها للعناية.'],
-l03:['الشعار اللي يلف','Turning Emblem','من الجهتين على قاعدة مدوّرة، وفوقه شعار بيلورا يلف. السيرومات فوق، والأقلام وباقي العناية في الدائرة.'],
+l01:['مراية الحرف','The Mirror','من الجهتين: مراية مضيئة في الفتحة اللي فوق، والبلسم والرغوة في الدائرة، والأقلام والسيرومات على الجنبين.'],
+l02:['نص مراية ونص أقلام','Half Mirror','من الجهتين: فوق نصها مراية ونصها أقلام، تجرّب اللون وتشوفه على طول. والدائرة للسيرومات، والبلسم والرغوة على الجنبين.'],
+l03:['الشعار اللي يلف','Turning Emblem','من الجهتين على قاعدة مدوّرة: شعار بيلورا يلف داخل الفتحة اللي فوق، والعناية في الدائرة، والأقلام على الجنبين.'],
 l04:['التاج','The Crown','الشعار طالع فوق الحرف ومكتوب تحته بيلورا. السيرومات والأقلام داخل الحرف، والبلسم والرغوة على الجهتين.'],
-l05:['البلكونة','The Balcony','شاشة في الفتحة اللي فوق، والأقلام والعناية طالعين لقدام على صواني بنص دائرة.',1],
+l05:['البلكونة','The Balcony','شاشة في الفتحة اللي فوق، والأقلام طالعة لقدام على صينية بنص دائرة، والعناية تحتها وعلى الجنبين.',1],
+l06:['مراية الصورة','The Selfie Mirror','مراية كبيرة على شكل حرف B في النص، والأقلام على اليسار، والمكياج والعناية على اليمين. العميلة تتصور في المراية ويطلع الستاند كامل معاها.'],
+l07:['بيانو الحرف','The Letter Piano','بيانو داخل الحرف: الكحل والحواجب في الفتحة اللي فوق، ومحددات الشفاه في الدائرة. وقدامه الأقلام الجاهزة بنفس الأرقام، والعناية على الجنبين.'],
+l08:['المراية وتحتها الشاشة','Mirror Over Screen','مراية على مستوى الوجه داخل الحرف، وشاشة العروض تحته. الأقلام على جهة، والسيرومات على جهة، والبلسم والرغوة في الدائرة.',1],
+l09:['الشاشة وجنبها المراية','Screen Beside Mirror','شاشة العروض داخل الحرف، وجنبه مراية طويلة وقدامها الأقلام. تختار اللون وتجرّبه وتشوفه في نفس المكان.',1],
+l10:['خلفية المراية','Mirror Back','المراية ورا الحرف كله، وهي قطعتين منفصلة والفاصل مخفي ورا الحرف. لو انضربت وحدة تتغيّر لحالها.'],
+p01:['البيانو','The Piano','الستاند الرسمي نفسه، وكل قلم له خانة ورقم مثل مفاتيح البيانو: الكحل والحواجب فوق، ومحددات الشفاه تحت. الخلفية لون واحد، فأي قلم جديد يدخل بدون تغيير. ومن ورا الخانات المربعة فيها الأقلام الجاهزة بنفس الرقم.'],
+p02:['تصوّري مع بيلورا','Photo Moment','تكتب اسمها ورقمها وتضغط ابدئي، والكاميرا تعدّ لها. وبعد موافقتها توصلها الصورة على الواتساب بخلفية بيلورا، ومعها كود خصم للموقع.',1],
 b01:['عمود القلم','Pencil Column','قلم شفاه بطول 192 سم وعليه مراية، وجنبه العناية وفوقها رفّين أقلام.'],
 b02:['بوابة الأقلام','Pencil Gate','قلمين كبار مثل البوابة، وبينهم العناية والأقلام، والشاشة فوقهم.',1],
 b03:['المقلمة','Pencil Cup','كوب كبير فيه خمسة أقلام، وعلى حافته كل الدرجات، وتحته العناية من كل جهة.'],
@@ -88,9 +96,12 @@ e07:['الحجر الوردي','Rose Onyx','جدار حجر وردي مضيء، 
 e08:['الصدفة','The Shell','ثلاث ألواح على شكل صدفة، ومعها لؤلؤة وسيروم الهيالورونيك وكاونترين. ومن فوق تنشاف الأرضية صدفة كبيرة وفيها حرف B ذهبي.'],
 e09:['بوابة B','The B Gate','حرف B كبير برفوفه، ووراه قوس من الحجر الوردي، وكاونترين على الجنبين. وعلى الأرض حرف B ذهبي ينشاف من فوق.'],
 e10:['الممشى','The Walk','طريق واحد مرسوم على الأرض يمر على كل المنتجات: إزالة المكياج، ثم تنظيف البشرة، ثم السيروم، ثم المكياج. ثلاث كاونترات مستقيمة وجدار واحد.']};
-const IDS=Object.keys(SET),src=id=>`img/st/n/${id}.webp`,TW={l01:1,l02:1,l03:1},cnt=id=>id[0]==='e'?NB:TW[id]?36:NF,mid=id=>id[0]==='e'?8:TW[id]?4:12,no=id=>IDS.filter(i=>i[0]===id[0]).indexOf(id)+1;
+const IDS=Object.keys(SET),src=id=>`img/st/n/${id}.webp`,TW={l01:1,l02:1,l03:1,p01:1},cnt=id=>id[0]==='e'?NB:TW[id]?36:NF,mid=id=>id[0]==='e'?8:id==='p01'?2:TW[id]?4:12,no=id=>IDS.filter(i=>i[0]===id[0]).indexOf(id)+1;
 /* pencils shown closed with their own cap, or some open to try and the rest closed */
-const CAP={};'a03 a06 b02 b05 b08 b10 d01 d03 l04'.split(' ').forEach(i=>CAP[i]='الأقلام مقفلة بغطاها، مثل ما تنباع');'a04 a07 b01 b09 d08 l01 l02 l03'.split(' ').forEach(i=>CAP[i]='أقلام مفتوحة للتجربة، والباقي مقفل بغطاه');
+const CAP={};'a03 a06 b02 b05 b08 b10 d01 d03 l04'.split(' ').forEach(i=>CAP[i]='الأقلام مقفلة بغطاها، مثل ما تنباع');'a04 a07 b01 b09 d08 l01 l02 l03 l08 l09 l10 p02'.split(' ').forEach(i=>CAP[i]='أقلام مفتوحة للتجربة، والباقي مقفل بغطاه');
+'p01 l06 l07'.split(' ').forEach(i=>CAP[i]='أقلام البيانو مفتوحة للتجربة، والجاهزة في الخانات تحت نفس الرقم');
+/* close looks shown next to the piano and the photo stand */
+const NEAR=[['p01','piano','البيانو عن قرب','لكل قلم خانة ورقم'],['l07','stock','رقمها جاهز','تشوف الرقم وتاخذه بنفسها'],['p01','try','جرّبي وامسحي','مناديل بالماء وبلسم مفتوح']];
 const m_=v=>(v/100).toLocaleString('en',{maximumFractionDigits:2});
 const dims=id=>{const d=DIM[id];return!d?'':id[0]==='e'?`<bdi>${m_(d[0])} × ${m_(d[1])}</bdi> متر`:`ارتفاع ${d[2]} وعرض ${d[0]} سم`;};
 /* all turning views of one stand arrive as one file, widest steps first, and show up while it is still loading */
@@ -108,25 +119,25 @@ function pack(id){
   return k;}
 function Gallery(root,REDUCE){
   const $=q=>root.querySelector(q),grid=$('#sgrid'),tabs=$('#stabs'),lead=$('#slead'),scr=$('#sscr'),vw=document.getElementById('sview'),V=q=>vw.querySelector(q),cv=V('canvas'),c=cv.getContext('2d');
-  let fam='a',only=false,cur=null,fr=[],top=null,pos=0,target=0,t0=0,touched=false,key='',raf=0,back=null,isTop=false;
+  let fam='l',only=false,cur=null,fr=[],top=null,pos=0,target=0,t0=0,touched=false,key='',raf=0,back=null,isTop=false;
   tabs.innerHTML=Object.entries(FAM).map(([k,f])=>`<button type="button" role="tab" data-k="${k}">${f[0]}<small>${IDS.filter(i=>i[0]===k).length}</small></button>`).join('');
   const now0=()=>performance.now();
   const shown=()=>IDS.filter(i=>i[0]===fam&&(!only||SET[i][3]));
   function list(){tabs.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===fam;b.setAttribute('aria-selected',on);b.classList.toggle('on',on);});lead.textContent=FAM[fam][2];scr.setAttribute('aria-pressed',only);grid.className='sgrid'+(fam==='e'?' booths':'');
     grid.style.setProperty('--cols',[7,8].includes(shown().length)?4:5);
-    grid.innerHTML=shown().map(id=>{const s=SET[id];return`<button type="button" class="sc" data-id="${id}"><span class="si"><img src="${src(id)}" alt="${s[0]}" loading="lazy" decoding="async" width="${id[0]==='e'?840:690}" height="${id[0]==='e'?672:920}">${s[3]?'<i class="sbg">فيه شاشة</i>':TW[id]?'<i class="sbg">من الجهتين</i>':''}${id[0]==='e'?`<span class="tvw"><img src="img/st/n/${id}-top.webp" alt="${s[0]} من فوق" loading="lazy" decoding="async"><i>من فوق</i></span>`:''}</span><span class="sn"><em>${pad(no(id))}</em><b>${s[0]}</b><small>${dims(id)}</small></span></button>`;}).join('');}
+    grid.innerHTML=shown().map(id=>{const s=SET[id];return`<button type="button" class="sc" data-id="${id}"><span class="si"><img src="${src(id)}" alt="${s[0]}" loading="lazy" decoding="async" width="${id[0]==='e'?840:690}" height="${id[0]==='e'?672:920}">${s[3]?'<i class="sbg">فيه شاشة</i>':TW[id]?`<i class="sbg">${id==='p01'?'قدام وورا':'من الجهتين'}</i>`:''}${id[0]==='e'?`<span class="tvw"><img src="img/st/n/${id}-top.webp" alt="${s[0]} من فوق" loading="lazy" decoding="async"><i>من فوق</i></span>`:''}</span><span class="sn"><em>${pad(no(id))}</em><b>${s[0]}</b><small>${dims(id)}</small></span></button>`;}).join('')+(fam==='p'&&!only?NEAR.map(n=>`<button type="button" class="sc dt" data-id="${n[0]}"><span class="si"><img src="img/st/n/near-${n[1]}.webp" alt="${n[2]}" loading="lazy" decoding="async" width="690" height="920"></span><span class="sn"><b>${n[2]}</b><small>${n[3]}</small></span></button>`).join(''):'');}
   tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;fam=b.dataset.k;list();b.scrollIntoView({block:'nearest',inline:'center',behavior:REDUCE?'auto':'smooth'});};
   tabs.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!d)return;const k=Object.keys(FAM),n=k[(k.indexOf(fam)+d+k.length)%k.length];fam=n;list();tabs.querySelector(`[data-k=${n}]`).focus();});
   scr.onclick=()=>{only=!only;list();};
   /* moving the mouse over a card turns the stand */
-  if(matchMedia('(hover:hover)').matches&&!REDUCE){let hv=null,set={};grid.addEventListener('pointermove',e=>{const b=e.target.closest('.sc');if(!b||e.pointerType!=='mouse')return;const id=b.dataset.id,n=cnt(id),im=b.querySelector('img');if(hv!==b){if(hv){const o=hv.querySelector('img');o.src=src(hv.dataset.id);}hv=b;set=pack(id).fr;}
-      const r=b.getBoundingClientRect(),k=cl((e.clientX-r.left)/r.width),i=id[0]==='e'||TW[id]?Math.round(k*(n/3-1))*3:Math.round((1-k)*(n-1)/2)*2;if(ok(set[i])&&im.src!==set[i].src)im.src=set[i].src;});grid.addEventListener('pointerout',e=>{const b=e.target.closest('.sc');if(b&&!b.contains(e.relatedTarget)){b.querySelector('img').src=src(b.dataset.id);hv=null;}});}
+  if(matchMedia('(hover:hover)').matches&&!REDUCE){let hv=null,set={};grid.addEventListener('pointermove',e=>{const b=e.target.closest('.sc');if(!b||e.pointerType!=='mouse'||b.classList.contains('dt'))return;const id=b.dataset.id,n=cnt(id),im=b.querySelector('img');if(hv!==b){if(hv){const o=hv.querySelector('img');o.src=src(hv.dataset.id);}hv=b;set=pack(id).fr;}
+      const r=b.getBoundingClientRect(),k=cl((e.clientX-r.left)/r.width),i=id[0]==='e'||TW[id]?Math.round(k*(n/3-1))*3:Math.round((1-k)*(n-1)/2)*2;if(ok(set[i])&&im.src!==set[i].src)im.src=set[i].src;});grid.addEventListener('pointerout',e=>{const b=e.target.closest('.sc');if(b&&!b.classList.contains('dt')&&!b.contains(e.relatedTarget)){b.querySelector('img').src=src(b.dataset.id);hv=null;}});}
   grid.onclick=e=>{const b=e.target.closest('.sc');if(b)location.hash='#stand-'+b.dataset.id;};
   /* ---- the viewer */
   const size=()=>{const s=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*s);cv.height=Math.round(cv.clientHeight*s);key='';place();};
   /* height ruler beside the stand: closed storage under, goods at hand and eye level. Same camera as the pictures */
   const RU=V('.vr'),up=z=>.5+((z/100-1.36)*1.04+.325)/2.42;let rd=null;
-  const rul=d=>{rd=d[5]?d:null;RU.hidden=!rd;if(rd){RU.querySelector('.r1').textContent=rd[5];RU.querySelector('.r2').textContent=rd[6];place();}};
+  const rul=d=>{rd=d[5]&&d[0]<=150?d:null;/* a wide stand fills the picture; its heights are written below */RU.hidden=!rd;if(rd){RU.querySelector('.r1').textContent=rd[5];RU.querySelector('.r2').textContent=rd[6];place();}};
   function place(){if(!rd)return;const w=cv.clientWidth,h=cv.clientHeight,k=Math.min(w/690,h/920),iw=690*k,ih=920*k,Y=z=>up(z)*ih,b0=cv.parentNode.clientHeight-cv.offsetTop-h,x0=cv.offsetLeft+(w-iw)/2;RU.style.cssText=`left:${Math.max(10,x0-(w>iw+90?(w<700?48:30):0))}px;height:${Y(rd[6])-Y(0)}px;bottom:${b0+Y(0)}px`;RU.classList.toggle('tight',Y(rd[6])-Y(rd[5])<54);RU.classList.toggle('snug',Y(rd[6])-Y(rd[5])<26);RU.style.setProperty('--lo',(Y(rd[5])-Y(0))/(Y(rd[6])-Y(0))*100+'%');}
   function show(id){if(!SET[id])return false;const s=SET[id],n=cnt(id),first=!cur;cur=id;fam=id[0];if(only&&!s[3])only=false;list();
     V('.vn').textContent=`${FAM[fam][0]} ${pad(no(id))}`;V('.ve').textContent=s[1];V('h2').textContent=s[0];V('.vp').textContent=s[2];const d=DIM[id]||[];
@@ -138,10 +149,10 @@ function Gallery(root,REDUCE){
   function hide(){if(!cur)return;const id=cur;cur=null;fr=[];vw.classList.remove('on');document.documentElement.classList.remove('pso');setTimeout(()=>{if(!cur)vw.hidden=true;},260);const b=grid.querySelector(`[data-id=${id}]`)||back;if(b)b.focus({preventScroll:true});}
   const step=d=>{const L=shown(),i=L.indexOf(cur);history.replaceState(null,'','#stand-'+L[(i+d+L.length)%L.length]);show(L[(i+d+L.length)%L.length]);};
   const top_=v=>{isTop=v;const b=V('.vt');b.setAttribute('aria-pressed',v);b.textContent=v?'رجوع للتدوير':'من فوق';key='';};
-  drag(V('.vspin'),d=>{if(isTop)top_(false);touched=true;if(fam==='e'||TW[cur])target-=d*(TW[cur]?1.5:.9);else target=cl(target-d*1.2);});
+  drag(V('.vspin'),d=>{if(isTop)top_(false);touched=true;if(fam==='e'||TW[cur])target-=d*(cur==='p01'?.8:TW[cur]?1.5:.9);else target=cl(target-d*1.2);});
   function draw(t){const n=fr.length,B=fam==='e'||!!TW[cur];const N=B?n:n-1,m=mid(cur)/N;
     /* one look around on opening, then it rests on a sharp picture until she drags it */
-    if(!touched){if(REDUCE)target=m;else if(B){const k=cl((t-t0-500)/8000);const q=k<.5?2*k*k:1-2*(1-k)*(1-k);target=TW[cur]?m-2*q:-q;}else{const k=cl((t-t0-400)/3600);target=m+(1-m)*Math.sin(k*Math.PI*2)*(k<.5?1:1.7)*(1-k*.25);target=cl(target);}}
+    if(!touched){if(REDUCE)target=m;else if(B){const k=cl((t-t0-500)/8000);const q=k<.5?2*k*k:1-2*(1-k)*(1-k);target=TW[cur]?m-(cur==='p01'?1:2)*q:-q;}else{const k=cl((t-t0-400)/3600);target=m+(1-m)*Math.sin(k*Math.PI*2)*(k<.5?1:1.7)*(1-k*.25);target=cl(target);}}
     else if(!V('.vspin').classList.contains('held'))target=Math.round(target*N)/N;
     pos+=(target-pos)*.16;if(Math.abs(target-pos)<4e-4)pos=target;let f=B?((pos%1)+1)%1*n:pos*(n-1);if(touched&&Math.abs(target-pos)*N<.12)f=Math.round(f);let i=Math.floor(f),k=f-i,a,b;if(B){i%=n;a=fr[i];b=fr[(i+1)%n];}else{a=fr[Math.min(n-1,i)];b=fr[Math.min(n-1,i+1)];}
     const q=ss((k-.5)/.2+.5);let A=q<1?a:b,C=q>0&&q<1?b:null,al=q;if(isTop&&ok(top)){A=top;C=null;}if(!ok(A)){A=near(fr,Math.round(f)%n);C=null;}if(C&&!ok(C))C=null;const s=A?A.src+(C?C.src+al.toFixed(2):''):'';if(!A||s===key||!cv.width)return;key=s;
