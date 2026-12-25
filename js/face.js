@@ -12,10 +12,11 @@ uniform vec4 uV;            /* cx,cy,visible width and height in image uv */
 uniform sampler2D uD;       /* demonstration marks on the model: spots, fine lines, dryness */
 uniform vec4 uCareA;uniform vec3 uNeedA,uNeedB;uniform float uWetA,uAll,uSplit;uniform vec3 uK[4]; /* before state, and where the drops have landed */
 uniform vec3 uT,uBr,uKo,uLi;
-uniform vec3 uP;            /* reveal brow,kohl,lip */
-uniform float uWL,uCream,uMilk,uFoam,uWet,uTime,uBare,uHasM,uPhoto,uClean,uEx,uOrig;
+uniform vec4 uP,uPP;        /* reveal: brow, kohl above, lip, kohl below · and the shade that was there before */
+uniform vec3 uKl,uBrP,uKoP,uKlP,uLiP;
+uniform vec2 uGl,uMat,uPure;uniform float uSO; /* dew, less shine, impurities (before, after) · split against the first photo */
+uniform float uCream,uMilk,uFoam,uWet,uTime,uBare,uHasM,uPhoto,uClean,uEx,uOrig;
 uniform vec4 uCare;         /* clear skin, dark spots, fine lines, plump dew */
-uniform vec3 uNl;            /* customer photo: her own natural lip colour */
 const vec3 W=vec3(.2126,.7152,.0722);
 const vec3 R=vec3(.650,.300,.189);
 float lum(vec3 c){return dot(c,W);}
@@ -25,7 +26,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(7.1,3.7);a*=.5;}return s;}
 float rev(float p,float s){return smoothstep(s-.018,s+.018,p*1.05-.02);}
 /* translucent pigment: never lighter than the skin allows, takes on its warmth */
-const vec3 LT=vec3(1.17,1.,.84); /* warm studio light on the pigment */
+const vec3 LT=vec3(1.08,1.,.90); /* warm studio light on the pigment, deep skin only */
 vec3 pig(vec3 P,float lim){P*=LT;float ls=lum(uT),lp=max(lum(P),1e-4);float dk=clamp(1.-ls/lum(R),0.,1.);
   vec3 ch=uT/ls;vec3 w=P*mix(vec3(1.),ch,.40+.42*dk);w*=lp/max(lum(w),1e-4);
   float mx=lim*ls*pow(clamp(lp/.15,.05,1.),.42);return w*min(1.,mx/lp);}
@@ -45,16 +46,17 @@ vec3 care(vec2 u,float m,vec4 k){
   for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a));vec3 t=src(u+d*e*3.6,m);float w=smoothstep(.20,.05,abs(lum(t)-y));S+=t*w;ws+=w;
     t=src(u+d.yx*e*12.,m);w=smoothstep(.17,.04,abs(lum(t)-y));M+=t*w;wm+=w;t=src(u+d*e*27.,m);w=smoothstep(.15,.03,abs(lum(t)-y));B+=t*w;wb+=w;}
   S/=ws;M/=wm;B=(B+M*wm)/(wb+wm);vec3 mid=S-B,fine=g-S;float dn=step(lum(mid),0.);
-  g-=mid*clamp(k.x*mix(.48,.74,dn)+k.y*dn*.42+k.z*.16,0.,.92)*(uPhoto>.5?.66:1.);g-=fine*step(lum(fine),0.)*k.z*(uPhoto>.5?.30:.42);return g;}
+  g-=mid*clamp((uPhoto>.5?k.x*.46+k.y*.16+k.z*.20:k.x*mix(.48,.74,dn)+k.y*dn*.42+k.z*.16),0.,.92)*(uPhoto>.5?.84:1.);g-=fine*step(lum(fine),0.)*k.z*(uPhoto>.5?.46:.42);return g;}
 void main(){
   vec2 u=uV.xy+(vec2(q.x,1.-q.y)-.5)*uV.zw;
-  float M_clean=0.,M_cream=0.,M_foam=0.;vec3 m0=vec3(0.);if(uHasM>.5)m0=texture2D(uM,u).rgb*(1.-uOrig);
+  float og=uOrig;if(uSplit>=0.&&uSO>.5)og=max(og,step(uSplit,q.x));
+  float M_clean=0.,M_cream=0.,M_foam=0.;vec3 m0=vec3(0.);if(uHasM>.5)m0=texture2D(uM,u).rgb*(1.-og);
   vec3 A=texture2D(uA,u).rgb,B=texture2D(uB,u).rgb,C=texture2D(uC,u).rgb;
-  float cm=max(uClean,m0.g)*(1.-uOrig);float kk=1.;
+  float cm=max(uClean,m0.g)*(1.-og);float CR=clamp(C.b*2.,0.,1.),FO=clamp(C.b*2.-1.,0.,1.);C.b=FO; /* cream goes over lids and lips, foam and care stay off them */float kk=1.;
   if(uSplit>=0.)kk=1.-step(uSplit,q.x);
   else if(uAll<1.){kk=uAll;vec2 pw=u*vec2(${IW}.,${IH}.);float wb=26.*(vn(pw*.016)-.5)+12.*(vn(pw*.05)-.5);for(int i=0;i<4;i++){float rr=uK[i].z;if(rr>1.)kk=max(kk,1.-smoothstep(rr*.80,rr,length(pw-uK[i].xy)+wb*min(1.,rr/120.)));}}
-  vec4 ck=mix(uCareA,uCare,kk)*(1.-uOrig);vec3 nd=uPhoto>.5?vec3(0.):mix(uNeedA,uNeedB,kk);float wet=mix(uWetA,uWet,kk);float hr=smoothstep(.0,.25,A.b),cw=C.b*A.r*(1.-hr);
-  if(uPhoto>.5&&cm>.5)K=clamp(vec3(ck.y*.94+ck.z*.15+ck.w*.08,ck.z*.90+ck.y*.12+ck.w*.30,ck.y*.85),0.,.95)*(1.-hr);
+  vec4 ck=mix(uCareA,uCare,kk)*(1.-og);float dw_=mix(uGl.x,uGl.y,kk)*(1.-og),mt=mix(uMat.x,uMat.y,kk)*(1.-og),pu_=mix(uPure.x,uPure.y,kk)*(1.-og);vec3 nd=uPhoto>.5?vec3(0.):mix(uNeedA,uNeedB,kk);float wet=mix(uWetA,uWet,kk);float hr=smoothstep(.0,.25,A.b),cw=C.b*A.r*(1.-hr)*(1.-smoothstep(.1,.6,A.g));
+  if(uPhoto>.5&&cm>.5)K=clamp(vec3(ck.y*.72+ck.z*.12+ck.w*.08+pu_*.24,ck.z*.74+ck.y*.06+ck.w*.36+pu_*.04,ck.y*.78+ck.z*.18+ck.w*.26+pu_*.16),0.,.88)*(1.-hr);
   vec3 c=src(u,cm); /* balm reveals the clean version of the photo */
   if(cw>.01&&max(max(ck.x,ck.y),ck.z)>.001){vec3 g=care(u,cm,ck);c=mix(c,g,cw);}
   float nm=max(max(nd.x,nd.y),nd.z);vec3 dm=vec3(0.);
@@ -79,26 +81,26 @@ void main(){
     vec2 el=(u*vec2(${IW}.,${IH}.)-vec2(u.x<.4994?624.:1010.,774.))/vec2(104.,44.);c*=1.-.30*dk*(1.-smoothstep(.75,1.05,length(el)));}
   vec3 o=uPhoto>.5?c:mix(c,t,A.r);
   float qn=clamp(lum(o)/ls,0.,1.4);
-  if(uHasM>.5){M_clean=m0.g;M_cream=m0.r*C.b;M_foam=m0.b*C.b;}
+  if(uHasM>.5){M_clean=m0.g;M_cream=m0.r*CR;M_foam=m0.b*C.b;}
   float keep=(1.-M_clean)*(1.-uBare);
   vec3 bare=o;
-  /* ---- brows */
-  float mb=uP.x<=0.?0.:A.b*rev(uP.x,B.b);
-  vec3 pb=pig(uBr,.52)*mix(.42,1.18,smoothstep(.05,.95,qn));
-  o=mix(o,pb,mb*.92*keep);
-  /* ---- kohl */
-  float rk=uP.y<=0.?0.:rev(uP.y,B.b);
-  float mu=B.r*(1.-uWL)*rk,mw=B.g*rk;
-  vec3 pk=pig(uKo,.40)*mix(.36,.82,smoothstep(.03,.10,lum(uKo)))*mix(.7,1.12,qn);
-  o=mix(o,pk,mu*.96*keep);
-  vec3 pw=uWL>.5?uKo*mix(vec3(1.),uT/R,(uPhoto>.5?.75:.25)*dk)*.93:pk;
-  o=mix(o,pw,mw*mix(.9,.86,uWL)*keep);
-  /* ---- lips: one even colour edge to edge */
-  float rlp=uP.z<=0.?0.:rev(uP.z,B.b);
-  float D=C.r*2.;
-  vec3 nl=vec3(.521,.133,.097)*mix(vec3(1.),uT/R,.85);if(uPhoto>.5)nl=uNl;vec3 PL=uLi*LT*pow(uT/R,vec3(.62*dk));PL=mix(PL,nl,.14+.08*dk);{float y=lum(PL);PL=max(vec3(0.),mix(vec3(y),PL,1.12+.10*dk*(1.-smoothstep(.5,.9,(PL.r-PL.b)/max(PL.r,1e-3)))));float mx=ls*(1.2+.35*dk);if(dk>.02)PL*=min(1.,mix(1.,mx/y,min(1.,dk*2.)));}
-  vec3 pl=PL*pow(clamp(D,.05,1.7),1.08)*(1.-.20*C.g)+vec3(1.,.9,.88)*max(0.,D-1.16)*.20;
-  o=mix(o,pl,smoothstep(.12,.75,A.g)*rlp*.93*keep);
+  /* ---- the pencils: on the skin each shade reads exactly as it does on the pencil. Only on deep skin a brown that is lighter than the skin takes a little of its warmth, so it never turns grey */
+  float gy=smoothstep(.04,.46,dk);
+  if((uP.x>0.||uPP.x>0.)&&A.b>.004){float mean=0.;for(int i=0;i<10;i++){float a=float(i)*2.4,r=sqrt(float(i)+.5)*5.2;mean+=lum(pow(texture2D(uF,u+vec2(cos(a)*1.7,sin(a)*.8)*r/vec2(${IW}.,${IH}.)).rgb,vec3(2.2)));}
+    float y0=lum(pow(texture2D(uF,u).rgb,vec3(2.2))),hr_=clamp(pow((y0+.004)/(mean*.1+.004),.70),.42,1.45),lk=y0/max(lum(uBr),.01),un=.05+.31*smoothstep(.03,.15,lk)+.56*smoothstep(.30,1.05,lk);if(uPhoto<.5){hr_=mix(.62,1.22,smoothstep(.05,.95,qn));un=.90;}
+    float wS=smoothstep(.86,.38,ls);vec3 sc_=uT/ls;
+    #define BR(c) (mix(c,lum(c)*sc_,wS*.88*smoothstep(.03,.10,lum(c)))*mix(1.,.70,wS))
+    vec3 b0=mix(BR(uBrP),pig(uBrP,.52)*.92,gy*.6)*hr_,b1=mix(BR(uBr),pig(uBr,.52)*.92,gy*.6)*hr_;
+    o=mix(o,b0,A.b*uPP.x*un*keep);o=mix(o,b1,(uP.x<=0.?0.:A.b*rev(uP.x,B.b))*un*keep);}
+  if(uP.y>0.||uPP.y>0.||uP.w>0.||uPP.w>0.){float kt=mix(.70,1.,qn),kx=uPhoto>.5?clamp(uEx*1.08,.55,1.)*.95:1.;
+    #define NB(c) mix(c,lum(c)*vec3(1.04,1.,.97),.75*(1.-step(.05,lum(c))))
+    #define KH(c0) KH_(NB(c0))
+    #define KH_(c) (mix(c,mix(pig(c,.40),c*.8,step(lum(c),.05)),gy*(1.-step(.4,lum(c))))*mix(kt,kx,step(.4,lum(c))))
+    o=mix(o,KH(uKoP),B.r*uPP.y*.96*keep);o=mix(o,KH(uKo),B.r*(uP.y<=0.?0.:rev(uP.y,B.b))*.96*keep);
+    o=mix(o,KH(uKlP),B.g*uPP.w*.93*keep);o=mix(o,KH(uKl),B.g*(uP.w<=0.?0.:rev(uP.w,B.b))*.93*keep);}
+  /* ---- lips: one even colour edge to edge, the lips' own light on top */
+  if(uP.z>0.||uPP.z>0.){float D=C.r*2.,lt_=pow(clamp(D,.05,1.7),.92)*(1.-.10*C.g),lm=smoothstep(.12,.75,A.g)*.97*keep;vec3 sh=vec3(1.,.95,.94)*max(0.,D-1.22)*.10;
+    o=mix(o,uLiP*lt_+sh,lm*uPP.z);o=mix(o,uLi*lt_+sh,lm*(uP.z<=0.?0.:rev(uP.z,B.b)));}
   if(uHasM>.5){
     vec2 e=vec2(1.6/${IW}.,1.6/${IH}.);vec2 pu=u*vec2(${IW}.,${IH}.)/100.;
     float form=mix(mix(.74,1.04,smoothstep(.25,1.5,rl)),.97,smoothstep(.0,.35,A.b));
@@ -122,7 +124,7 @@ void main(){
       vec2 fp=pu+vec2(0.,uTime*.012);
       float n0=fbm(fp*.8),n1=fbm((fp+vec2(.1,0))*.8),n2=fbm((fp+vec2(0,.1))*.8);
       vec4 b1=bub(fp,1.5,uTime*.5),b2=bub(fp+3.,3.7,uTime*.6),b3=bub(fp+8.,8.5,uTime*.7);
-      float s1=texture2D(uM,u+vec2(e.x*9.,0)).b*texture2D(uC,u+vec2(e.x*9.,0)).b-texture2D(uM,u-vec2(e.x*9.,0)).b*texture2D(uC,u-vec2(e.x*9.,0)).b,s2=texture2D(uM,u+vec2(0,e.y*9.)).b*texture2D(uC,u+vec2(0,e.y*9.)).b-texture2D(uM,u-vec2(0,e.y*9.)).b*texture2D(uC,u-vec2(0,e.y*9.)).b;
+      float s1=texture2D(uM,u+vec2(e.x*9.,0)).b*max(0.,texture2D(uC,u+vec2(e.x*9.,0)).b*2.-1.)-texture2D(uM,u-vec2(e.x*9.,0)).b*max(0.,texture2D(uC,u-vec2(e.x*9.,0)).b*2.-1.),s2=texture2D(uM,u+vec2(0,e.y*9.)).b*max(0.,texture2D(uC,u+vec2(0,e.y*9.)).b*2.-1.)-texture2D(uM,u-vec2(0,e.y*9.)).b*max(0.,texture2D(uC,u-vec2(0,e.y*9.)).b*2.-1.);
       vec3 Lf=normalize(vec3(-.42,-.62,.64));
       vec3 N=normalize(vec3(-s1*1.9-(n1-n0)*9.,-s2*1.9-(n2-n0)*9.,1.));N=normalize(N+vec3(b3.xy*.42,0.)+vec3(b2.xy*.55,0.)*step(.45,b2.w));
       float df=smoothstep(-.15,.88,dot(N,Lf));
@@ -137,18 +139,22 @@ void main(){
     }
   }
   /* ---- clean, dewy finish */
-  float wt=wet*(1.-uOrig),rs=rl;vec3 dew=mix(vec3(1.,.95,.92),uT/max(max(uT.r,uT.g),uT.b),.55*dk);
-  if(uPhoto>.5&&max(wt,ck.w)>.001&&A.r>.02){rs=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;rs+=lum(pow(src(u+vec2(cos(a),sin(a))*vec2(9./${IW}.,9./${IH}.),cm),vec3(2.2)));}rs=mix(rl,rs/8./ls,.8);}float sk=uPhoto>.5?1.-hr*.9:1.; /* no dew on brows or a beard */
+  float wt=wet*(1.-og),rs=rl;vec3 dew=mix(vec3(1.,.95,.92),uT/max(max(uT.r,uT.g),uT.b),.55*dk);
+  if(uPhoto>.5&&max(max(wt,ck.w),max(dw_,mt))>.001&&A.r>.02){rs=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;rs+=lum(pow(src(u+vec2(cos(a),sin(a))*vec2(9./${IW}.,9./${IH}.),cm),vec3(2.2)));}rs=mix(rl,rs/8./ls,.8);}float sk=uPhoto>.5?1.-hr*.9:1.; /* no dew on brows or a beard */
   if(wt>.001){float g=smoothstep(.95,1.9,rs)*A.r*(1.-A.g);float pw_=uPhoto>.5?.62:1.;o+=dew*g*.16*wt*mix(1.,.6,dk)*sk*pw_;o=mix(o,o*1.05,A.r*wt*sk*pw_);}
-  if(ck.w>.001){float g=smoothstep(.86,1.45,rs)*A.r*C.b;float pw_=uPhoto>.5?.50:1.;o+=dew*g*g*(.066+.040*ls)*ck.w*sk*pw_;o=mix(o,o*1.035,A.r*ck.w*sk*pw_);}
+  if(ck.w>.001){float g=smoothstep(.86,1.45,rs)*A.r*C.b;float pw_=uPhoto>.5?.60:1.;o+=dew*g*g*(.066+.040*ls)*ck.w*sk*pw_;o=mix(o,o*1.035,A.r*ck.w*sk*pw_);}
+  /* less oily shine: only the glare goes down, the skin under it keeps its tone */
+  if(mt>.001){float y=lum(o)/ls,z=y>1.12?(1.12+(y-1.12)*.45)/y:1.;float w=mt*A.r*(1.-A.g)*sk*(1.-hr)*C.b;o*=mix(1.,z,w);y=lum(o);o=mix(o,uT*(y/ls),w*.55*smoothstep(1.08,1.5,y/ls+(1.-z)));}
+  /* moisture: light gathers softly on the high points of the face, stronger where the photo is already lit */
+  if(dw_>.001){float h=C.g*(1.-smoothstep(.02,.3,A.g))*A.r*sk*smoothstep(.30,1.05,rs);o+=dew*h*dw_*(.050+.16*sqrt(ls))*(.78+.44*smoothstep(.9,1.3,rl))*(1.-.62*smoothstep(1.35,2.1,rl));o=mix(o,o*1.03,dw_*A.r*sk*(1.-A.g)*.8);}
   gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);
 }`;
 const lin=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255].map(v=>Math.pow(v,2.2));};
 let IMG=null;
-const loadImgs=()=>IMG||(IMG=Promise.all(['face','mk-a','mk-b','mk-c'].map(n=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=BASE+'img/'+n+'.webp';}))));
+const loadImgs=()=>IMG||(IMG=Promise.all(['face','mk-a','mk-b','mk-c'].map(n=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=BASE+'img/'+n+'.webp'+(n==='mk-c'?'?v=7':'');}))));
 class Face{
   constructor(cv,opt={}){this.cv=cv;this.opt=opt;this.view={cx:.5,cy:.5,s:1};this.dirty=true;this.ready=false;
-    this.s={skin:'#d29478',brow:'#75584f',kohl:'#303233',lip:'#9b6761',p:[0,0,0],wl:0,cream:0,milk:0,foam:0,wet:0,bare:0,clean:0};}
+    this.s={skin:'#d29478',brow:'#75584f',kohl:'#303233',lip:'#9b6761',p:[0,0,0,0],cream:0,milk:0,foam:0,wet:0,bare:0,clean:0};}
   async init(){
     const o={alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:!!this.opt.keep};
     const gl=this.cv.getContext('webgl2',o)||this.cv.getContext('webgl',o);if(!gl)throw Error('no webgl');this.gl=gl;
@@ -158,7 +164,7 @@ class Face{
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-    this.u={};['uF','uA','uB','uC','uM','uV','uT','uBr','uKo','uLi','uP','uWL','uCream','uMilk','uFoam','uWet','uTime','uBare','uHasM','uPhoto','uClean','uNl','uN','uEx','uOrig','uCare','uCareA','uNeedA','uNeedB','uWetA','uAll','uSplit','uK','uD'].forEach(n=>this.u[n]=gl.getUniformLocation(pr,n));
+    this.u={};['uF','uA','uB','uC','uM','uV','uT','uBr','uKo','uLi','uP','uPP','uKl','uBrP','uKoP','uKlP','uLiP','uGl','uMat','uPure','uSO','uCream','uMilk','uFoam','uWet','uTime','uBare','uHasM','uPhoto','uClean','uN','uEx','uOrig','uCare','uCareA','uNeedA','uNeedB','uWetA','uAll','uSplit','uK','uD'].forEach(n=>this.u[n]=gl.getUniformLocation(pr,n));
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
     this.tx=[];this.two=two;im.forEach((m,i)=>{gl.activeTexture(gl.TEXTURE0+i);const t=this.tx[i]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);
       const mip=two&&i===0;if(mip)gl.generateMipmap(gl.TEXTURE_2D);
@@ -194,9 +200,9 @@ class Face{
   draw(){const gl=this.gl,u=this.u,s=this.s,v=this.view;gl.viewport(0,0,this.cv.width,this.cv.height);
     if(this.mc&&this.md){gl.activeTexture(gl.TEXTURE4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,this.mc);this.md=false;}
     const ar=this.cv.width/this.cv.height*IH/IW,z=1/v.s*Math.min(1,ar),zy=1/v.s*Math.min(1,1/ar);const cx=Math.min(1-z/2,Math.max(z/2,v.cx)),cy=Math.min(1-zy/2,Math.max(zy/2,v.cy));this.vc=[cx,cy,z,zy];
-    gl.uniform4f(u.uV,cx,cy,z,zy);gl.uniform3fv(u.uT,lin(s.skin));gl.uniform3fv(u.uBr,lin(s.brow));gl.uniform3fv(u.uKo,lin(s.kohl));gl.uniform3fv(u.uLi,lin(s.lip));gl.uniform3fv(u.uP,s.p);
-    gl.uniform1f(u.uWL,s.wl);gl.uniform1f(u.uCream,s.cream);gl.uniform1f(u.uMilk,s.milk);gl.uniform1f(u.uFoam,s.foam);gl.uniform1f(u.uWet,s.wet);gl.uniform1f(u.uBare,s.bare);
-    gl.uniform1f(u.uTime,(performance.now()/1000)%1000);gl.uniform1f(u.uHasM,this.mc?1:0);gl.uniform1f(u.uPhoto,this.photo?1:0);gl.uniform1f(u.uClean,s.clean||0);gl.uniform1f(u.uEx,this.photo?this.photo.ex:1);gl.uniform1f(u.uOrig,s.orig||0);gl.uniform4fv(u.uCare,s.care||[0,0,0,0]);gl.uniform4fv(u.uCareA,s.careA||s.care||[0,0,0,0]);gl.uniform3fv(u.uNeedB,s.need||[0,0,0]);gl.uniform3fv(u.uNeedA,s.needA||s.need||[0,0,0]);gl.uniform1f(u.uWetA,s.wetA===undefined?s.wet:s.wetA);gl.uniform1f(u.uAll,s.all===undefined?1:s.all);gl.uniform1f(u.uSplit,s.split===undefined?-1:s.split);gl.uniform3fv(u.uK,s.land||[0,0,0,0,0,0,0,0,0,0,0,0]);gl.uniform3fv(u.uNl,this.photo?this.photo.lip:[.5,.13,.1]);gl.drawArrays(gl.TRIANGLES,0,3);}
+    gl.uniform4f(u.uV,cx,cy,z,zy);gl.uniform3fv(u.uT,lin(s.skin));gl.uniform3fv(u.uBr,lin(s.brow));gl.uniform3fv(u.uKo,lin(s.kohl));gl.uniform3fv(u.uLi,lin(s.lip));{const P4=[s.p[0]||0,s.p[1]||0,s.p[2]||0,s.p[3]||0];gl.uniform4fv(u.uP,P4);}gl.uniform4fv(u.uPP,s.pp||[0,0,0,0]);[['uKl',s.kl||s.kohl],['uBrP',s.browP||s.brow],['uKoP',s.kohlP||s.kohl],['uKlP',s.klP||s.kohl],['uLiP',s.lipP||s.lip]].forEach(([n,v])=>gl.uniform3fv(u[n],lin(v)));{const g=s.glow||0,m=s.matte||0,q=s.pure||0;gl.uniform2f(u.uGl,s.glowA===undefined?g:s.glowA,g);gl.uniform2f(u.uMat,s.matteA===undefined?m:s.matteA,m);gl.uniform2f(u.uPure,s.pureA===undefined?q:s.pureA,q);}gl.uniform1f(u.uSO,s.so||0);
+    gl.uniform1f(u.uCream,s.cream);gl.uniform1f(u.uMilk,s.milk);gl.uniform1f(u.uFoam,s.foam);gl.uniform1f(u.uWet,s.wet);gl.uniform1f(u.uBare,s.bare);
+    gl.uniform1f(u.uTime,(performance.now()/1000)%1000);gl.uniform1f(u.uHasM,this.mc?1:0);gl.uniform1f(u.uPhoto,this.photo?1:0);gl.uniform1f(u.uClean,s.clean||0);gl.uniform1f(u.uEx,this.photo?this.photo.ex:1);gl.uniform1f(u.uOrig,s.orig||0);gl.uniform4fv(u.uCare,s.care||[0,0,0,0]);gl.uniform4fv(u.uCareA,s.careA||s.care||[0,0,0,0]);gl.uniform3fv(u.uNeedB,s.need||[0,0,0]);gl.uniform3fv(u.uNeedA,s.needA||s.need||[0,0,0]);gl.uniform1f(u.uWetA,s.wetA===undefined?s.wet:s.wetA);gl.uniform1f(u.uAll,s.all===undefined?1:s.all);gl.uniform1f(u.uSplit,s.split===undefined?-1:s.split);gl.uniform3fv(u.uK,s.land||[0,0,0,0,0,0,0,0,0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,3);}
   /* image px → css px inside the canvas */
   at(x,y){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1,1];return[((x/IW-v[0])/v[2]+.5)*r.width,((y/IH-v[1])/v[3]+.5)*r.height,r.width/IW/v[2]];}
   from(px,py){const r=this.cv.getBoundingClientRect(),v=this.vc||[.5,.5,1,1];return[((px/r.width-.5)*v[2]+v[0])*IW,((py/r.height-.5)*v[3]+v[1])*IH];}

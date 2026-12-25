@@ -10,6 +10,17 @@ let LIP={x0:664,x1:976,y:1192,h:46},GEO={cx:818,cy:890,rx:350,ry:500},PHOTO=null
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),toHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const at=(pts,t)=>{t=cl(t)*(pts.length-1);const i=Math.min(pts.length-2,Math.floor(t)),f=t-i;return[mix(pts[i][0],pts[i+1][0],f),mix(pts[i][1],pts[i+1][1],f)];};
 
+/* what each product leaves on the skin, taken from its page. Balm: make-up gone, skin moist. Foam: oil, impurities and last traces gone, skin fresh.
+   Serums start from the washed skin and show about a month of steady use */
+const LOOK={balm:{wet:.42,glow:.95,matte:0,pure:.10,care:[.25,0,0,0]},foam:{wet:.10,glow:.24,matte:1,pure:1,care:[.55,.08,.10,0]},base:{wet:.03,glow:.03,matte:.70,pure:.9,care:[.45,0,.05,0]},bare:{wet:.16,glow:.34,matte:.5,pure:.8,care:[.65,.10,.10,0]}},LK=['wet','glow','matte','pure','care'],zero={wet:0,glow:0,matte:0,pure:0,care:[0,0,0,0]};
+const mixl=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],k)):mix(a,b,k),take=s=>{const o={};LK.forEach(q=>o[q]=s[q]);return o;},wearL=(s,a,b,k)=>LK.forEach(q=>s[q]=mixl(a[q],b[q],k));
+/* before | after line over a mirror: she drags it, or it moves by itself */
+function divider(m,cmp,stop){const D={held:false},hb=cmp.querySelector('button');
+  D.split=v=>{m.s.split=v;cmp.hidden=v<0;if(v>=0){cmp.style.setProperty('--x',v*100+'%');hb.setAttribute('aria-valuenow',Math.round(v*100));}const f=Host.face;if(v>=0&&f&&f.ready&&m.px()){f.draw();f.dirty=false;}else if(f)f.dirty=true;};
+  const mv=e=>{const q=m.el.getBoundingClientRect();D.split(cl((e.clientX-q.left)/q.width,.03,.97));};
+  m.el.addEventListener('pointerdown',e=>{if(cmp.hidden||cmp.classList.contains('auto')||e.target.closest('.pchip'))return;D.held=true;stop();m.el.setPointerCapture(e.pointerId);if(e.pointerType==='mouse'||hb.contains(e.target))mv(e);});m.el.addEventListener('pointermove',e=>{if(D.held)mv(e);});['pointerup','pointercancel','lostpointercapture'].forEach(n=>m.el.addEventListener(n,()=>{D.held=false;}));
+  hb.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?.05:e.key==='ArrowLeft'?-.05:0;if(d){e.preventDefault();stop();D.split(cl(m.s.split+d,.03,.97));}});return D;}
+
 /* ---------- shared live face ---------- */
 const Host={face:null,cur:null,list:[],err:false,
   add(m){this.list.push(m);const io=new IntersectionObserver(e=>{m.r=e[0].intersectionRatio;m.on=e[0].isIntersecting;if(m.on){m.el.classList.add('near');this.boot();}this.pick();},{rootMargin:'60% 0px',threshold:[0,.1,.25,.4,.55,.7,.85,1]});io.observe(m.el);},
@@ -21,7 +32,7 @@ const Host={face:null,cur:null,list:[],err:false,
 };
 class Mirror{
   constructor(el,s){this.el=el;this.still=document.createElement('canvas');this.still.className='still';this.view={cx:.5,cy:.5,s:1};this.to=VIEW.full;this.r=0;
-    this.s=Object.assign({skin:SKINS[2][1],brow:PEN[303].c,kohl:PEN[101].c,lip:PEN[208].c,p:[0,0,0],wl:0,cream:0,milk:0,foam:0,wet:0,bare:0,clean:0,orig:0,care:[0,0,0,0]},s);}
+    this.s=Object.assign({skin:SKINS[2][1],brow:PEN[303].c,kohl:PEN[101].c,lip:PEN[208].c,kl:PEN[101].c,p:[0,0,0,0],pp:[0,0,0,0],split:-1,so:0,glow:0,matte:0,pure:0,cream:0,milk:0,foam:0,wet:0,bare:0,clean:0,orig:0,care:[0,0,0,0]},s);}
   move(dt,sp=4.2){const v=this.view,t=this.to,k=REDUCE?1:1-Math.exp(-dt*sp);const d=Math.abs(v.cx-t[0])+Math.abs(v.cy-t[1])+Math.abs(v.s-t[2]);if(d>.0004){v.cx=mix(v.cx,t[0],k);v.cy=mix(v.cy,t[1],k);v.s=mix(v.s,t[2],k);Host.face.dirty=true;}}
   px(){return Host.cur===this;}
 }
@@ -30,9 +41,11 @@ function tween(ms,fn){return new Promise(r=>{const t0=performance.now();(functio
 
 /* ---------- makeup try-on ---------- */
 function tryOn(P,o){
-  const byCode=c=>P.find(p=>p.code===c),T={brow:'304',kohl:'101',liner:'202'},IDX={brow:0,kohl:1,liner:2},KEY={brow:'brow',kohl:'kohl',liner:'lip'};
+  const byCode=c=>P.find(p=>p.code===c),T={brow:'304',kohl:'101',liner:'202'},IDX={brow:[0],kohl:[1,3],liner:[2]},COL=[['brow','browP'],['kohl','kohlP'],['lip','lipP'],['kl','klP']];
+  /* kohl sits in two places. Black and brown go above and below; beige opens the eye from below only and leaves the line above as it is */
+  let K={u:'101',l:'101'};const parts=t=>t==='kohl'&&T.kohl==='102'?[3]:IDX[t],code_=i=>i===0?T.brow:i===2?T.liner:i===1?K.u:K.l;
   const m=new Mirror($('mirT'),{skin:SKINS[2][1]}),pen=$('tpen');let tab='brow',tok=0,penS={a:0,x:0,y:0,r:0,ta:0};
-  const setShade=t=>{m.s[KEY[t]]=PEN[T[t]].c;if(t==='kohl')m.s.wl=T.kohl==='102'?1:0;if(Host.face)Host.face.dirty=true;};['brow','kohl','liner'].forEach(setShade);
+  const setShade=t=>{parts(t).forEach(i=>m.s[COL[i][0]]=PEN[T[t]].c);if(Host.face)Host.face.dirty=true;};['brow','kohl','liner'].forEach(setShade);
   /* where the pencil tip sits for a reveal value s */
   function tip(t,s){let x,y;
     if(t==='brow'){if(s<=.47)[x,y]=at(PATH.browL,(s-.02)/.45);else if(s<.53){const a=at(PATH.browL,1),b=at(PATH.browR,0),k=ss((s-.47)/.06);x=mix(a[0],b[0],k);y=mix(a[1],b[1],k)-Math.sin(k*Math.PI)*40;}else[x,y]=at(PATH.browR,(s-.53)/.45);y+=Math.sin(s*210)*7;}
@@ -46,28 +59,28 @@ function tryOn(P,o){
     pen.style.transform=`translate3d(${cx-q.tx*k}px,${cy+off}px,0) rotate(${penS.r}deg)`;}
   let last=null;
   m.tick=dt=>{m.move(dt);drawPen(dt);};
-  async function apply(t,quick){const id=++tok,ok=()=>id===tok;const i=IDX[t],code=T[t],wl=code==='102';
+  async function apply(t,quick){const id=++tok,ok=()=>id===tok;const ix=parts(t),code=T[t],low=t==='kohl'&&code==='102';
     m.s.bare=0;$('ba').setAttribute('aria-pressed','false');pen.dataset.c=code;pen.src='img/pen-'+code+'.webp';
-    m.to=t==='kohl'?VIEW.kL:VIEW[t];const s0=t==='kohl'&&wl?.26:.01;placePen(...tip(t,s0),t);
-    /* fade the previous shade out before drawing the new one */
-    if(m.s.p[i]>0){const old=m.s.p[i];await tween(260,k=>{if(ok())m.fadeOut=k;});if(!ok())return false;}
-    m.s.p[i]=0;setShade(t);Host.face.dirty=true;
-    await wait(REDUCE?0:520);if(!ok())return false;penS.ta=1;await wait(REDUCE?0:260);if(!ok())return false;
-    const dur=REDUCE?1:t==='kohl'?(wl?2300:3300):t==='brow'?2700:2900;
-    await tween(dur,k=>{if(!ok())return;let s;if(t==='kohl'&&wl)s=k<.46?mix(.26,.49,k/.46):k<.54?mix(.49,.76,(k-.46)/.08):mix(.76,1,(k-.54)/.46);else s=mix(0,1,k);
-      const[x,y]=tip(t,s);placePen(x,y,t);m.s.p[i]=(s+.02)/1.05;if(t==='kohl')m.to=s>.485?VIEW.kR:VIEW.kL;Host.face.dirty=true;});
-    if(!ok())return false;m.s.p[i]=1;Host.face.dirty=true;penS.ta=0;if(t==='kohl')m.to=VIEW.kohl;await wait(quick?500:1100);if(!ok())return false;m.to=VIEW.full;await wait(quick?500:750);return ok();}
+    m.to=t==='kohl'?VIEW.kL:VIEW[t];placePen(...tip(t,low?.26:.01),t);
+    /* the shade before stays where it is until the pencil goes over it */
+    ix.forEach(i=>{const[c,q]=COL[i];if(m.s.p[i]>=.5||!m.s.pp[i])m.s[q]=m.s[c];m.s.pp[i]=m.s.p[i]>0||m.s.pp[i]?1:0;m.s.p[i]=0;});if(t==='kohl')K=low?{u:m.s.p[1]>0||m.s.pp[1]?K.u:null,l:code}:{u:code,l:code};setShade(t);ui();
+    await wait(REDUCE?0:620);if(!ok())return false;penS.ta=1;await wait(REDUCE?0:260);if(!ok())return false;
+    const dur=REDUCE?1:t==='kohl'?(low?2300:3300):t==='brow'?2700:2900;
+    await tween(dur,k=>{if(!ok())return;let s;if(low)s=k<.46?mix(.26,.49,k/.46):k<.54?mix(.49,.76,(k-.46)/.08):mix(.76,1,(k-.54)/.46);else s=mix(0,1,k);
+      const[x,y]=tip(t,s);placePen(x,y,t);ix.forEach(i=>m.s.p[i]=(s+.02)/1.05);if(t==='kohl')m.to=s>.485?VIEW.kR:VIEW.kL;Host.face.dirty=true;});
+    if(!ok())return false;ix.forEach(i=>{m.s.p[i]=1;m.s.pp[i]=0;});Host.face.dirty=true;penS.ta=0;if(t==='kohl')m.to=VIEW.kohl;await wait(quick?500:1100);if(!ok())return false;m.to=VIEW.full;await wait(quick?500:750);return ok();}
   const list=t=>P.filter(p=>p.type===t).sort((a,b)=>a.code.localeCompare(b.code)),shortName=p=>p.name.split(/[–-]/).pop().trim();
   function ui(){const p=byCode(T[tab]);
     document.querySelectorAll('#ttabs button').forEach(b=>{const on=b.dataset.t===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
-    $('tshades').innerHTML=list(tab).map(x=>`<button type="button" data-c="${x.code}" class="${x.code===T[tab]?'on':''}" aria-pressed="${x.code===T[tab]}"><i style="background:${PEN[x.code].c}"></i><b>${x.code}</b><span>${o.esc(shortName(x))}</span></button>`).join('');
+    const two=tab==='kohl'&&K.u!==K.l,on_=c=>tab==='kohl'?K.u===c||K.l===c:c===T[tab];
+    $('tshades').innerHTML=list(tab).map(x=>`<button type="button" data-c="${x.code}" class="${on_(x.code)?'on':''}" aria-pressed="${on_(x.code)}"><i style="background:${PEN[x.code].c}"></i><b>${x.code}${two&&on_(x.code)?`<u>${K.u===x.code?'فوق':'تحت'}</u>`:''}</b><span>${o.esc(shortName(x))}</span></button>`).join('')+(tab==='kohl'?'<p class="thint">الأسود والبني فوق العين وتحتها. والبيج تحت بس، وتقدرين تجمعينه مع اللي فوق.</p>':'');
     $('tsel').innerHTML=`<img src="${o.esc(p.img)}" alt=""><div><h3>${o.esc(p.name)}</h3><p>${o.esc(p.sub)}</p></div><div class="tbx">${o.pbox(p)}</div>`;
-    const L=['brow','kohl','liner'].map(t=>byCode(T[t])),sum=L.reduce((a,x)=>a+x.price,0);
+    const L=[...new Set([T.brow,K.u,K.l,T.liner].filter(Boolean))].map(byCode),sum=L.reduce((a,x)=>a+x.price,0);
     $('look').innerHTML=`<div class="lk">${L.map(x=>`<span><i style="background:${PEN[x.code].c}"></i>${x.code}</span>`).join('')}</div>${o.addB(L,`إضافة الإطلالة للسلة · ${o.money(sum)} ر.س`,'line')}`;}
   $('tskins').innerHTML=SKINS.map(([n,c],i)=>`<button type="button" data-i="${i}" aria-label="بشرة ${n}"><i style="background:${c}"></i><span>${n}</span></button>`).join('');
   let si=2;const skinUI=()=>document.querySelectorAll('#tskins button').forEach((b,i)=>{b.classList.toggle('on',i===si);b.setAttribute('aria-pressed',i===si);});skinUI();
   $('tskins').onclick=e=>{const b=e.target.closest('button');if(!b)return;si=+b.dataset.i;skinUI();const a=hex(m.s.skin),z=hex(SKINS[si][1]);const id=tryOn.sk=(tryOn.sk||0)+1;tween(REDUCE?1:650,k=>{if(id!==tryOn.sk)return;const h=toHex(a.map((v,i)=>mix(v,z[i],ss(k))));if(PHOTO)return;Host.list.forEach(x=>x.s.skin=h);if(Host.face)Host.face.dirty=true;});};
-  const settle=()=>{for(const t in T)if(t!==tab&&m.s.p[IDX[t]]<1){const i=IDX[t];setShade(t);m.s.p[i]=1;}};
+  const settle=()=>{for(const t in T)if(t!==tab)IDX[t].forEach(i=>{const c=code_(i);if(c&&m.s.p[i]<1){m.s[COL[i][0]]=PEN[c].c;m.s.p[i]=1;m.s.pp[i]=0;}});};
   $('ttabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;ui();if(Host.face&&!busy){m.to=VIEW[tab];clearTimeout(tryOn.z);tryOn.z=setTimeout(()=>{if(!busy)m.to=VIEW.full;},1800);}};
   let busy=false;
   $('tshades').onclick=async e=>{const b=e.target.closest('button');if(!b||!Host.face)return;auto=false;T[tab]=b.dataset.c;ui();settle();busy=true;const r=await apply(tab);if(r)busy=false;
@@ -78,20 +91,23 @@ function tryOn(P,o){
     for(const t of['brow','kohl','liner']){if(!auto||id!==gen)return;tab=t;ui();if(!await apply(t,true))return;}busy=false;}
   new IntersectionObserver(en=>{seen=en[0].isIntersecting;demo();},{threshold:.4}).observe(m.el);
   /* new face in the mirror: start from a clean look */
-  tryOn.reset=()=>{gen++;tok++;ran=false;auto=true;busy=false;penS.a=penS.ta=0;pen.style.visibility='hidden';m.s.p=[0,0,0];m.s.bare=0;$('ba').setAttribute('aria-pressed','false');m.s.clean=PHOTO?1:0;m.s.care=PHOTO?[.75,0,0,0]:[0,0,0,0];m.s.wet=PHOTO?.28:0;Host.list.forEach(x=>x.s.skin=PHOTO?PHOTO.skin:SKINS[si][1]);m.to=VIEW.full;m.view.cx=m.view.cy=.5;m.view.s=1;tab='brow';ui();demo();};
-  Host.add(m);window.__try={m,apply,T,ui,setTab:t=>{tab=t;ui();}};
+  tryOn.reset=()=>{gen++;tok++;ran=false;auto=true;busy=false;penS.a=penS.ta=0;pen.style.visibility='hidden';m.s.p=[0,0,0,0];m.s.pp=[0,0,0,0];K=T.kohl==='102'?{u:null,l:'102'}:{u:T.kohl,l:T.kohl};m.s.bare=0;$('ba').setAttribute('aria-pressed','false');m.s.clean=PHOTO?1:0;wearL(m.s,zero,PHOTO?LOOK.bare:zero,1);Host.list.forEach(x=>x.s.skin=PHOTO?PHOTO.skin:SKINS[si][1]);m.to=VIEW.full;m.view.cx=m.view.cy=.5;m.view.s=1;tab='brow';ui();demo();};
+  Host.add(m);window.__try={m,apply,T,ui,get K(){return K;},setTab:t=>{tab=t;ui();}};
 }
 
 /* ---------- cleansing ritual on the skin ---------- */
 function wash(P,o){
   const MW=410,MH=512,mk=document.createElement('canvas');mk.width=MW;mk.height=MH;const g=mk.getContext('2d',{willReadFrequently:false});
-  const m=new Mirror($('mirW'),{p:[1,1,1],cream:1,foam:1});m.mask=mk;
+  const m=new Mirror($('mirW'),{p:[1,1,1,1],cream:1,foam:1,so:1});m.mask=mk;
   const ring=$('wring'),bt=$('wbot'),steps=[...document.querySelectorAll('#wsteps li')],bar=$('wbar');
   let step=0,cov=new Set(),run=0,manual=0,pos=null,prev=null,held=false,tool=0,done=false,flow=false,touched=0;['pointerdown','wheel','touchmove','keydown'].forEach(t=>addEventListener(t,()=>touched=performance.now(),{passive:true}));
   const cells=()=>{const a=[];for(let y=0;y<9;y++)for(let x=0;x<7;x++)if(((x*.909-2.727)/3)**2+((y-4)/4.76)**2<1)a.push(x+','+y);return new Set(a);},CELLS=cells();
   const cell=(x,y)=>Math.round(((x-GEO.cx)/GEO.rx*350+318)/106)+','+Math.round(((y-GEO.cy)/GEO.ry*500+420)/105);
-  function reset(){g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,MW,MH);up();cov.clear();m.s.milk=0;m.s.wet=0;m.s.orig=0;m.s.care=[0,0,0,0];wba(false);m.s.p=PHOTO?[0,0,0]:[1,1,1];m.s.skin=PHOTO?PHOTO.skin:m.s.skin;m.s.cream=1;m.s.foam=1;done=false;says('');}
-  const wend=$('wend').firstElementChild,says=t=>{if(t)wend.textContent=t;$('wend').classList.toggle('on',!!t);},wba=on=>{$('wba').hidden=!on;$('wba').setAttribute('aria-pressed','false');};
+  function reset(){g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,MW,MH);up();cov.clear();m.s.milk=0;m.s.orig=0;wearL(m.s,zero,zero,1);dv.split(-1);m.s.p=PHOTO?[0,0,0,0]:[1,1,1,1];m.s.skin=PHOTO?PHOTO.skin:m.s.skin;m.s.cream=1;m.s.foam=1;done=false;says('');}
+  const wend=$('wend').firstElementChild,says=t=>{if(t)wend.textContent=t;$('wend').classList.toggle('on',!!t);},cmp=$('wcmp'),dv=divider(m,cmp,()=>{sweep++;});let sweep=0;
+  /* before and after of her own face, side by side */
+  async function show(ok,stay){const id=++sweep,go=()=>ok()&&id===sweep;cmp.classList.toggle('auto',!stay);if(REDUCE){dv.split(.5);if(!stay){await wait(1500);if(ok())dv.split(-1);}return;}
+    await tween(1000,k=>{if(go())dv.split(mix(1,.5,ss(k)));});if(!go())return;await wait(stay?500:1100);if(!go())return;if(stay)await tween(1700,k=>{if(go()&&!dv.held)dv.split(.5+.17*Math.sin(k*Math.PI*2)*(1-k*.3));});else{await tween(800,k=>{if(go())dv.split(mix(.5,1,ss(k)));});if(ok())dv.split(-1);}}
   const up=()=>{if(Host.face&&m.px())Host.face.mask(mk);};
   function stamp(x,y){const X=x/IW*MW,Y=y/IH*MH,z=PHOTO?Math.max(1,(GEO.rx/350+GEO.ry/500)/2):1;const dab=(R,c)=>{R*=z;const q=g.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,c[0]);q.addColorStop(.55,c[1]);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(X-R,Y-R,R*2,R*2);};
     g.globalCompositeOperation='lighter';if(step===1){dab(30,['rgba(255,0,0,.20)','rgba(255,0,0,.09)']);dab(27,['rgba(0,255,0,.34)','rgba(0,255,0,.20)']);}else dab(35,['rgba(0,0,255,.24)','rgba(0,0,255,.11)']);
@@ -109,16 +125,16 @@ function wash(P,o){
     tool=0;if(id!==run)return;
     /* the last bare spots fill in, so the cream reaches the hairline, the temples and the jaw on every face */
     let k0=0;await tween(REDUCE?1:620,k=>{if(id!==run)return;const d=Math.round((k-k0)*(n===1?235:255));if(d<1)return;k0=k;g.globalCompositeOperation='lighter';g.fillStyle=n===1?`rgb(${d},0,0)`:`rgb(0,0,${d})`;g.fillRect(0,0,MW,MH);up();});}
-  async function play(from=1){const id=++run,ok=()=>id===run;manual=0;held=false;$('wplay').hidden=true;if(from===1)reset();else if(from===3){g.globalCompositeOperation='source-over';g.fillStyle='rgb(0,255,0)';g.fillRect(0,0,MW,MH);up();m.s.wet=.55;m.s.orig=0;m.s.care=[0,0,0,0];wba(false);says('');}
+  async function play(from=1){const id=++run,ok=()=>id===run;manual=0;held=false;$('wplay').hidden=true;if(from===1)reset();else if(from===3){g.globalCompositeOperation='source-over';g.fillStyle='rgb(0,255,0)';g.fillRect(0,0,MW,MH);up();wearL(m.s,zero,LOOK.balm,1);m.s.orig=0;dv.split(-1);says('');}
     if(from<=1){m.to=[.5,.44,1.16];await rubStep(1,id);if(!ok())return;
       g.globalCompositeOperation='lighter';g.fillStyle='rgb(0,255,0)';g.fillRect(0,0,MW,MH);up();await wait(350);if(!ok())return;}
     if(from<=2){setStep(2);if(from===2){reset();g.globalCompositeOperation='source-over';g.fillStyle='rgb(200,255,0)';g.fillRect(0,0,MW,MH);up();}
       await tween(2000,k=>{if(ok()){m.s.milk=ss(k);prog(.35+k*.08);if(Host.face)Host.face.dirty=true;}});if(!ok())return;await wait(300);
-      await tween(1700,k=>{if(ok()){rinse(ss(k));m.s.wet=.62*ss(k*1.3-.3);prog(.43+k*.07);}});if(!ok())return;m.s.milk=0;says(PHOTO&&PHOTO.man?'الشوائب ذابت، والبشرة مترطبة':'المكياج ذاب، والبشرة مترطبة');await wait(REDUCE?300:1900);if(!ok())return;says('');}
+      await tween(1700,k=>{if(ok()){rinse(ss(k));wearL(m.s,zero,LOOK.balm,ss(k*1.3-.3));prog(.43+k*.07);}});if(!ok())return;m.s.milk=0;m.to=VIEW.full;says(PHOTO&&PHOTO.man?'الشوائب راحت، والبشرة مترطبة':'المكياج راح، والبشرة مترطبة');await wait(REDUCE?300:1500);if(!ok())return;says('');await show(ok,false);if(!ok())return;m.to=[.5,.44,1.16];}
     if(from<=3){await wait(250);if(!ok())return;await rubStep(3,id);if(!ok())return;await wait(450);}
     if(!ok())return;setStep(4);if(from===4){g.globalCompositeOperation='source-over';g.fillStyle='rgb(0,255,200)';g.fillRect(0,0,MW,MH);up();}
-    await tween(2300,k=>{if(ok()){rinse(ss(k));m.s.wet=mix(from===4?0:.62,.34,ss(k));m.s.care=[ss(k*1.2-.2),0,0,0];prog(.85+k*.15);}});if(!ok())return;
-    m.to=VIEW.full;done=true;steps.forEach(l=>{l.classList.add('ok');l.classList.remove('on');});says('بشرة نظيفة ونقية');wba(true);$('wplay').hidden=false;$('wnext').hidden=false;
+    const L0=from===4?LOOK.balm:take(m.s);await tween(2300,k=>{if(ok()){rinse(ss(k));wearL(m.s,L0,LOOK.foam,ss(k*1.2-.2));prog(.85+k*.15);}});if(!ok())return;
+    m.to=VIEW.full;done=true;steps.forEach(l=>{l.classList.add('ok');l.classList.remove('on');});$('wplay').hidden=false;$('wnext').hidden=false;says('بشرة نظيفة ونقية');await wait(REDUCE?300:1500);if(!ok())return;says('');await show(ok,true);if(!ok())return;
     if(flow&&PHOTO){flow=false;const t0=performance.now();await wait(3000);if(ok()&&m.on&&m.r>.55&&touched<t0&&!document.hidden)$('serum').scrollIntoView({behavior:REDUCE?'auto':'smooth'});}}
   m.tick=(dt,n)=>{m.move(dt,3);const f=Host.face;f.live=!done&&step>0&&!REDUCE;
     const show=(e,on)=>{const a=+(e.dataset.a||0),b=a+((on?1:0)-a)*(1-Math.exp(-dt*8));e.dataset.a=b;e.style.opacity=b;e.style.visibility=b<.01?'hidden':'visible';};
@@ -132,7 +148,6 @@ function wash(P,o){
   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){el.dataset.hover=1;prev=null;}});el.addEventListener('pointerleave',()=>{delete el.dataset.hover;prev=null;});
   steps.forEach((l,i)=>l.querySelector('button').onclick=async()=>{await Host.boot();if(Host.face){Host.claim(m);play(i+1);}});
   $('wplay').onclick=()=>play(1);
-  $('wba').onclick=()=>{const b=$('wba'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$('wend').classList.toggle('on',!on);const a=m.s.orig;tween(REDUCE?1:360,k=>{m.s.orig=mix(a,on?1:0,ss(k));if(Host.face)Host.face.dirty=true;});};
   wash.reset=()=>{run++;tool=0;step=0;pos=null;reset();$('wnext').hidden=true;$('wplay').hidden=false;prog(0);steps.forEach(l=>l.classList.remove('on','ok'));m.to=VIEW.full;m.view.cx=m.view.cy=.5;m.view.s=1;};
   wash.start=()=>{ran=flow=true;Host.claim(m);play(1);};
   reset();let ran=false;
@@ -151,16 +166,18 @@ const SKQ=[['dry','جافة','الهيالورونيك مناسب خاصة لل�
 const GOQ=[['C','تصبغات وآثار حبوب'],['C','بهتان ولون غير موحد'],['B','خطوط رفيعة وتجاعيد'],['B','مرونة ونعومة أقل'],['H','جفاف ونقص ترطيب']];
 function serums(P,o){
   const m=new Mirror($('mirS'),{skin:SKINS[2][1]}),by=id=>P.find(p=>p.id===id),box=$('sdrop'),cards=$('scards'),quiz=$('squiz'),out=$('sout'),tag=$('sendt');
-  let open='',pick=[],skin='',goal=[],tok=0;const NI={C:0,B:1,H:2},ST=['care','need','wet'],cmp=$('scmp');
-  /* the look of the skin: serums already on, and concerns still waiting. Concerns are drawn on the model only, never on a customer's photo */
-  const look=(on,todo=[])=>{const t={care:[PHOTO?.12:.45,0,0,0],wet:PHOTO?.04:.1,need:[0,0,0]};on.forEach(id=>{const k=SER[id].k,c=t.care,up=(i,v)=>{c[i]=Math.max(c[i],v);};if(k==='C'){up(0,.95);up(1,1);up(3,.45);t.wet=Math.max(t.wet,.35);}if(k==='B'){up(0,.85);up(2,1);up(3,.4);t.wet=Math.max(t.wet,.35);}if(k==='H'){up(0,.75);up(2,.35);up(3,1);t.wet=Math.max(t.wet,.85);}});if(!PHOTO)todo.forEach(id=>{t.need[NI[SER[id].k]]=1;});return t;};
-  const mixl=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],k)):mix(a,b,k),paint=()=>{if(Host.face)Host.face.dirty=true;};
+  let open='',pick=[],skin='',goal=[],tok=0;const NI={C:0,B:1,H:2},ST=['care','need','wet','glow','matte','pure'],cmp=$('scmp');
+  /* the look of the skin: the washed skin, what each serum adds, and concerns still waiting. Concerns are drawn on the model only, never on a customer's photo */
+  const look=(on,todo=[])=>{const b=PHOTO?LOOK.base:{wet:.1,glow:0,matte:0,pure:0,care:[.45,0,0,0]},t={care:b.care.slice(),wet:b.wet,need:[0,0,0],glow:b.glow,matte:b.matte,pure:b.pure};on.forEach(id=>{const k=SER[id].k,c=t.care,up=(i,v)=>{c[i]=Math.max(c[i],v);},g=v=>{t.glow=Math.max(t.glow,v);};if(k==='C'){up(0,1);up(1,1);up(3,.45);g(.42);t.wet=Math.max(t.wet,.30);}if(k==='B'){up(0,.9);up(2,1);up(3,.4);g(.30);t.wet=Math.max(t.wet,.30);}if(k==='H'){up(0,.75);up(2,.42);up(3,1);g(1);t.matte=.1;t.wet=Math.max(t.wet,.70);}});if(!PHOTO)todo.forEach(id=>{t.need[NI[SER[id].k]]=1;});return t;};
+  /* reading her skin: rings settle on the places that really show something in the photo, then the drops go to work there */
+  const WHERE={fh:'الجبهة',ey:'حول العين',ck:'الخدين',mo:'حول الفم',ch:'الذقن'},marked=k=>{const q=PHOTO&&PHOTO.read;return q?(k==='H'?['ck','fh']:q[k].slice(0,2)).flatMap(w=>q.at[w]):[];},rings=L=>{m.el.querySelectorAll('.rdot').forEach(e=>e.remove());L.forEach(([x,y],i)=>{const e=document.createElement('i');e.className='rdot';e._x=x*IW;e._y=y*IH;e.style.animationDelay=i*.09+'s';m.el.append(e);});seat();},seat=()=>{if(m.px()&&Host.face)m.el.querySelectorAll('.rdot').forEach(e=>{const[a,b]=Host.face.at(e._x,e._y);e.style.left=a+'px';e.style.top=b+'px';});};
+  const found=k=>{const q=PHOTO&&PHOTO.read;if(!q)return'';if(k==='H')return'الترطيب يبان هنا';const L=q[k].slice(0,2).map(w=>WHERE[w]);return L.length?(k==='C'?'تفاوت لون: ':'خطوط رفيعة: ')+L.join(' و'):k==='C'?'لون متناسق، والفرق في الإشراقة':'بشرة ملساء، والفرق في النعومة';};
+  const paint=()=>{if(Host.face)Host.face.dirty=true;};
   const setA=t=>{ST.forEach(q=>m.s[q+'A']=t[q]);paint();},setB=t=>{ST.forEach(q=>m.s[q]=t[q]);paint();},both=t=>{setA(t);setB(t);m.s.all=1;m.s.land=Array(12).fill(0);};
   const ease=(t,ms,ok)=>{const a={};ST.forEach(q=>a[q]=m.s[q]);return tween(REDUCE?1:ms,k=>{if(!ok())return;k=ss(k);const x={};ST.forEach(q=>x[q]=mixl(a[q],t[q],k));both(x);});};
   /* camera: on phones the window is wide, so the whole face down to the chin stays inside it */
   const wide=()=>m.el.clientWidth/m.el.clientHeight>.9,full=()=>wide()?[.5,(GEO.cy+20)/IH,1]:VIEW.full,cam=i=>wide()?[.5,i?(GEO.cy+80)/IH:0,1]:[.5,.45,1.14];
-  /* before | after */
-  const split=v=>{m.s.split=v;cmp.hidden=v<0;if(v>=0){cmp.style.setProperty('--x',v*100+'%');cmp.querySelector('button').setAttribute('aria-valuenow',Math.round(v*100));}const f=Host.face;if(v>=0&&f&&f.ready&&m.px()){f.draw();f.dirty=false;}else paint();};
+  const dv=divider(m,cmp,()=>{tok++;}),split=dv.split;
   const say=t=>{if(t)tag.textContent=t;$('send').classList.toggle('on',!!t);};
   /* the three serums share one cap; the tube shows each serum's own colour. Everything is loaded once and stays */
   const DR={};IDS.forEach(id=>{const S=o.srm[id],d=document.createElement('div'),q=document.createElement('div');d.className='sdp';q.className='sdd';d.innerHTML=`<img src="img/pip-${S.k}.png" alt=""><img src="img/cap-C.png" alt="">`;q.innerHTML=o.drop(S.c,'sd'+S.k);box.append(d,q);DR[id]={S,d,q};});
@@ -183,18 +200,14 @@ function serums(P,o){
       land(i,D,ok);await wait(i===3?120:60);}
     if(px&&ok())await tween(320,k=>{if(ok())put(px[0]+40*k,px[1]-60*k,1-k);});}
   /* show these serums on the face: first the concern, then the drops, then before and after side by side */
-  async function wear(ids,drops){const id=++tok,ok=()=>id===tok;split(-1);wipe();say('');await Host.boot();if(!Host.face||!ok())return;Host.claim(m);if(!PHOTO&&ids.length)await Promise.race([Host.face.marks(),wait(5000)]);if(!ok())return;
+  async function wear(ids,drops){const id=++tok,ok=()=>id===tok;split(-1);wipe();say('');rings([]);m.el.classList.remove('read');await Host.boot();if(!Host.face||!ok())return;Host.claim(m);if(!PHOTO&&ids.length)await Promise.race([Host.face.marks(),wait(5000)]);if(!ok())return;
     if(!ids.length){m.to=full();await ease(look([]),500,ok);return;}
     let done=ids.filter(i=>!drops.includes(i));
-    if(drops.length){m.to=cam(0);await ease(look(done,drops),520,ok);if(!ok())return;say('قبل');await wait(REDUCE?0:750);
-      for(const[n,d]of drops.entries()){if(!ok())return;const rest=drops.slice(n+1),nx=[...done,d];both(look(done,[d,...rest]));setB(look(nx,rest));m.s.all=0;say(SER[d].n);await drip(d,ok);if(!ok())return;await wait(REDUCE?0:450);await tween(REDUCE?1:800,k=>{if(ok()){m.s.all=ss(k);paint();}});if(!ok())return;both(look(nx,rest));done=nx;}}
+    if(drops.length){m.to=cam(0);await ease(look(done,drops),520,ok);if(!ok())return;say('قبل');await wait(REDUCE?0:500);
+      for(const[n,d]of drops.entries()){if(!ok())return;const rest=drops.slice(n+1),nx=[...done,d];both(look(done,[d,...rest]));setB(look(nx,rest));m.s.all=0;const kk=SER[d].k;if(PHOTO&&!REDUCE){m.to=wide()?[.5,(GEO.cy+90)/IH,1]:VIEW.full;m.el.classList.add('read');say('نقرأ البشرة');await wait(1100);m.el.classList.remove('read');if(!ok())return;rings(marked(kk));say(found(kk));await wait(1900);if(!ok())return;}rings([]);say(SER[d].n);await drip(d,ok);if(!ok())return;await wait(REDUCE?0:450);await tween(REDUCE?1:800,k=>{if(ok()){m.s.all=ss(k);paint();}});if(!ok())return;both(look(nx,rest));done=nx;}}
     else await ease(look(ids),400,ok);
     if(!ok())return;say('');m.to=full();both(look(ids));setA(look([],ids));
-    if(REDUCE){split(.5);return;}await tween(1000,k=>{if(ok())split(mix(1,.5,ss(k)));});if(!ok())return;await wait(500);await tween(1700,k=>{if(ok()&&!held)split(.5+.17*Math.sin(k*Math.PI*2)*(1-k*.3));});}
-  /* she drags the line herself */
-  let held=false;const mv=e=>{const q=m.el.getBoundingClientRect();split(cl((e.clientX-q.left)/q.width,.03,.97));},hb=cmp.querySelector('button');
-  m.el.addEventListener('pointerdown',e=>{if(cmp.hidden||e.target.closest('.pchip'))return;held=true;tok++;m.el.setPointerCapture(e.pointerId);if(e.pointerType==='mouse'||e.target===hb)mv(e);});m.el.addEventListener('pointermove',e=>{if(held)mv(e);});['pointerup','pointercancel','lostpointercapture'].forEach(n=>m.el.addEventListener(n,()=>{held=false;}));
-  hb.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?.05:e.key==='ArrowLeft'?-.05:0;if(d){e.preventDefault();tok++;split(cl(m.s.split+d,.03,.97));}});
+    if(REDUCE){split(.5);return;}await tween(1000,k=>{if(ok())split(mix(1,.5,ss(k)));});if(!ok())return;await wait(500);await tween(1700,k=>{if(ok()&&!dv.held)split(.5+.17*Math.sin(k*Math.PI*2)*(1-k*.3));});}
   /* wording for her or for him */
   const g=(f,m)=>PHOTO&&PHOTO.man?m:f,sunny=s=>s.sun?g(...s.sun):'';
   function draw(){
@@ -220,19 +233,19 @@ function serums(P,o){
   const foc=q=>{const e=$('serum').querySelector(q);if(e)e.focus({preventScroll:true});};
   cards.onclick=e=>{const k=e.target.closest('[data-k]'),s=e.target.closest('[data-s]');if(k){toggle(k.dataset.k);foc(`#scards [data-k="${k.dataset.k}"]`);}else if(s){const id=s.dataset.s,was=open===id;open=was?'':id;draw();foc(`#scards [data-s="${id}"]`);seeCard();if(!was)wear(pick.includes(id)?pick:[id],[id]);else wear(pick,[]);}};
   out.onclick=e=>{const k=e.target.closest('[data-k]');if(k){open='';toggle(k.dataset.k);toMir();}};
-  m.tick=dt=>{m.move(dt,3.4);Host.face.live=false;};
-  serums.reset=()=>{tok++;open='';pick=[];skin='';goal=[];wipe();split(-1);say('');mode(false);draw();both(look([]));Object.assign(m.s,{p:[0,0,0],clean:PHOTO?1:0});if(PHOTO)m.s.skin=PHOTO.skin;m.to=full();[m.view.cx,m.view.cy,m.view.s]=m.to;};
-  serums.reset();Host.add(m);window.__ser={m,wear,state:()=>({open,pick,skin,goal})};
+  m.tick=dt=>{m.move(dt,3.4);Host.face.live=false;seat();};
+  serums.reset=()=>{tok++;open='';pick=[];skin='';goal=[];wipe();split(-1);say('');mode(false);draw();both(look([]));Object.assign(m.s,{p:[0,0,0,0],clean:PHOTO?1:0});rings([]);m.el.classList.remove('read');if(PHOTO)m.s.skin=PHOTO.skin;m.to=full();[m.view.cx,m.view.cy,m.view.s]=m.to;};
+  serums.reset();Host.add(m);window.__ser={m,wear,look,state:()=>({open,pick,skin,goal})};
 }
 
 /* swap the model for her photo (null puts the model back and wipes every copy) */
 async function setPhoto(p,who){
   if(p){await Host.boot();if(!Host.face||!Host.face.ready)return false;try{Host.face.setPhoto(p);}catch(e){Host.face.clearPhoto();return false;}
-    PHOTO={skin:p.skin,man:who==='m'};PATH=p.PATH;VIEW=p.VIEW;LIP=p.LIP;GEO=p.GEO;}
+    PHOTO={skin:p.skin,man:who==='m',read:p.read};PATH=p.PATH;VIEW=p.VIEW;LIP=p.LIP;GEO=p.GEO;}
   else{PHOTO=null;({PATH,VIEW,LIP,GEO}=MODEL);if(Host.face)Host.face.clearPhoto();Host.list.forEach(m=>{m.still.width=m.still.height=0;});}
   const f=Host.face;wash.reset();serums.reset();tryOn.reset();if(f){f.dirty=true;Host.list.forEach(m=>{const c=m.still;c.width=c.height=0;});if(f.ready)f.draw();}
   words(!!(PHOTO&&PHOTO.man));return true;}
 /* the ritual text speaks to him or to her */
 function words(man){document.querySelectorAll('[data-man]').forEach(e=>{if(!e.dataset.her)e.dataset.her=e.textContent;e.textContent=man?e.dataset.man:e.dataset.her;});}
-window.BelloraStudio={init(P,o){wash(P,o);serums(P,o);tryOn(P,o);},Host,setPhoto,start:()=>wash.start(),get photo(){return !!PHOTO;}};
+window.BelloraStudio={LOOK,init(P,o){wash(P,o);serums(P,o);tryOn(P,o);},Host,setPhoto,start:()=>wash.start(),get photo(){return !!PHOTO;}};
 })();
